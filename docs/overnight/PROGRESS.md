@@ -62,7 +62,7 @@ Backend ของ Phase 2 ครบแล้ว (Task 1–10) และ frontend
 ## รอบที่ 1 ต่อ (ต่อเนื่องหลังผู้ใช้สั่งให้รันต่อ, ถึง ~13:55 UTC)
 - Task 12, 12b, 13, 14 เสร็จ: คิวคำขอยืม/งานซ่อม (b019f05), แท็บซ่อม + แจ้งซ่อม/บำรุงรักษา (c76fd7e), หน้า "ของฉัน" (d125adc) — ติ๊กครบทุก checkbox ในแผน
 - Stage E: ผู้รีวิวอิสระ opus ตรวจ `origin/feature/phase-0-1..HEAD` → `docs/overnight/phase-2-review.md`
-  - **P2-01 (High)** ยกเลิกคำขอยืมทับผลอนุมัติ: ยืนยันด้วยเทสต์ที่ล้ม แล้วแก้ด้วยการล็อกแถว (commit ดูด้านล่าง); ไม่พบ Critical
+  - **P2-01 (High)** ยกเลิกคำขอยืมทับผลอนุมัติ: ยืนยันด้วยเทสต์ที่ล้ม แล้วแก้ด้วยการล็อกแถว (commit bcd2658); ไม่พบ Critical
   - Medium/Low ที่ยังไม่แก้ รายชื่อใน review (โดยเฉพาะ P2-02 การยืมกับ unassign/transfer, P2-03 DTO ที่ USER ได้รับ, P2-04 endpoint เขียน Phase 1 ที่ยังเชื่อ token)
 - **ผลทดสอบสุดท้ายที่รันจริง:** backend 605 ผ่าน / 0 ไม่ผ่าน; frontend 182 ผ่าน (26 ไฟล์), `npm run build` สำเร็จ, `npm run lint` 0 error (4 warning เดิม)
 
