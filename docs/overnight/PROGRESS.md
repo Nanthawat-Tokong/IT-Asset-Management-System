@@ -1,7 +1,7 @@
 # ความคืบหน้างานข้ามคืน (Phase 2–5)
 
 STATUS: IN_PROGRESS
-(รอบล่าสุด 19:03–19:32 UTC: ทำข้อ 1,2,3,4,5,6,7 ในรายการ "ขั้นถัดไป" เดิมเสร็จแล้ว — ดูหัวข้อ "รอบ Stage I ครั้งที่ 3" ท้ายไฟล์; ขั้นถัดไปจริงคือ compose smoke ซ้ำบนเครื่องที่ build report-service ได้ แล้วให้ผู้รีวิวอิสระตรวจทั้งโปรเจกต์รอบสุดท้ายก่อนเขียน DONE)
+(รอบ 20:04–~20:30 UTC: baseline + compose smoke + รีวิวอิสระรอบสุดท้ายเสร็จ ไม่พบ Critical/High — ดูหัวข้อ "รอบ Stage I ครั้งที่ 4" ท้ายไฟล์; ขั้นถัดไป: (a) settings `alert.daily_run_time` และ `alert.email_recipients_role` ให้ worker/digest อ่านจากตั้งค่า (b) SMTP รองรับ TLS/login ผ่าน config (c) แก้ Low 6,7,8,9 ใน final-review-2.md (d) แล้วเขียน DONE) (รอบก่อนหน้า 19:03–19:32 UTC: ทำข้อ 1,2,3,4,5,6,7 ในรายการ "ขั้นถัดไป" เดิมเสร็จแล้ว — ดูหัวข้อ "รอบ Stage I ครั้งที่ 3" ท้ายไฟล์; ขั้นถัดไปจริงคือ compose smoke ซ้ำบนเครื่องที่ build report-service ได้ แล้วให้ผู้รีวิวอิสระตรวจทั้งโปรเจกต์รอบสุดท้ายก่อนเขียน DONE)
 ขั้นตอนปัจจุบัน: Stage I (ปิดโปรเจกต์) — Phase 5 complete แล้ว, รีวิวทั้งโปรเจกต์เสร็จ (`docs/overnight/final-review.md`), High ที่พบ (F-1) แก้แล้ว; ยังเหลือ "requirement ที่ขาด" ตามรีวิว จึงยังไม่เขียน DONE
 ขั้นถัดไป (ตามลำดับ): (1) รายงาน #6 แถวว่างของรายการ FOUND (F-5/phase-5 M2) — แก้ jrxml ให้กรองที่ระดับข้อมูล; (2) ล็อกแถว asset ตอนเปิดรอบตรวจนับกันชนกับการจำหน่าย (phase-5 M3); (3) F-3: mask license key ใน `raw_scan` ให้ครบ (re-mask/verify ใน LicenseKeyMaintenance); (4) F-8: เทสต์ audit ของ loan/repair/movement/disposal + เปลี่ยนเทสต์ mask ของ stock count เดิมให้ไม่ว่างเปล่า (M1); (5) พิมพ์ฉลาก QR จากการเลือกหลายแถวในหน้ารายการทรัพย์สิน; (6) F-4 เอกสาร/ตัวเลือกให้ API บนเครื่องเรียก report-service ได้ใน dev; (7) F-7 ย้าย endpoint เขียนของ Phase 1 ไปใช้ StaffGuard; จากนั้นรัน compose smoke ซ้ำและเขียน DONE
 หมายเหตุ: ผู้ใช้สั่ง "ทำต่อไปเลย" หลังรอบก่อนเขียน DONE (DONE เดิมหมายถึงเฉพาะ Phase 2) จึงเปลี่ยนเป็น IN_PROGRESS
@@ -172,3 +172,14 @@ STATUS: IN_PROGRESS
 29. `docker-compose.dev-ports.yml` เป็นทางเลือก opt-in เพื่อให้ API บนเครื่องเรียก report-service ได้ โดยไม่แตะ compose หลัก (สเปกห้ามเปิดพอร์ต)
 30. ยังไม่แก้: phase-4 M1 (เขตเวลา JVM — รายงานปัจจุบันไม่พิมพ์เวลา timestamp จึงผลกระทบจำกัด), phase-4 M3 (`report_ro` อ่าน password_hash/plaintext key ได้ — ต้องจำกัดสิทธิ์ระดับคอลัมน์ ซึ่งเสี่ยงทำรายงานพังเมื่อเพิ่มคอลัมน์), F-9, race (a) และ (b) ข้างบน
 31. ยังไม่ได้ทำ: Postman/README (ห้ามแก้), เขียน DONE — ยังไม่ได้รัน compose smoke ครบวงจรซ้ำและยังไม่มีรีวิวอิสระทั้งโปรเจกต์รอบสุดท้ายหลังแก้เหล่านี้
+
+
+## รอบ Stage I ครั้งที่ 4 (20:04–~20:30 UTC)
+ไม่มี commit โค้ดในรอบนี้ — ตรวจยืนยันและรีวิวอย่างเดียว
+**ผลทดสอบที่รันจริง:** backend `dotnet test` = **756 ผ่าน / 0 ไม่ผ่าน**; frontend vitest = **202 ผ่าน (32 ไฟล์)**, `npm run build` สำเร็จ, `npm run lint` 0 error (4 warning เดิม); report-service JUnit = **21 ผ่าน / 0 ไม่ผ่าน**
+**Smoke (รันจริง):** postgres+mailhog ผ่าน compose, report-service รันจาก jar ที่ build บนเครื่อง + runtime image (build ใน docker ยังติด TLS proxy: `mvn dependency:go-offline` ล้มเหลวแม้ใส่ CA ของ proxy), API `dotnet run` → login admin, assign asset (200 + movement), เปิดรอบตรวจนับ, สแกนข้อความไม่รู้จัก (NOT_FOUND เก็บข้อความดิบ; ไม่ใส่ locationId ได้ 400), ปิดรอบ, PDF ทะเบียนทรัพย์สิน (37 KB) และผลตรวจนับ (27 KB) ได้ `%PDF-`; รายงานไม่ล็อกอิน 401; ยิง report-service ตรงๆ ไม่มี token 404. **MailHog ได้ 0 ฉบับ** เพราะไม่มี endpoint สั่งรันสแกนทันที (รอบ 18:xx เคยพิสูจน์ SMTP จริงด้วยเทสต์ชั่วคราว) จึงยังไม่ได้ยืนยันอีเมลซ้ำใน smoke นี้
+**รีวิวอิสระ (opus):** `docs/overnight/final-review-2.md` — ไม่พบ Critical/High; Medium 3, Low 12, และ requirement ที่ขาด/ทำบางส่วนตามรายการ จึงยังไม่เขียน DONE
+
+### Decisions to confirm (รอบนี้)
+32. ยังไม่เขียน DONE เพราะ settings (เวลารัน/ผู้รับอีเมล) และ SMTP TLS ยังขาดตามสเปก; Postman/OpenAPI ห้ามแก้ใน run นี้ (อยู่ใน OWNER-CHECKLIST)
+33. `report_ro` อ่านตารางลับได้ (Medium 1) — ยังไม่แก้ ควรทำ column-level grant ก่อน production
