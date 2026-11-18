@@ -48,6 +48,36 @@ public sealed class StockCountsService(AppDbContext db, StaffGuard guard, TimePr
         return await GetCoreAsync(count.Id, ct);
     }
 
+    public async Task<StockCountDto> CloseAsync(Guid id, CancellationToken ct)
+    {
+        var actor = await guard.RequireAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var now = timeProvider.GetUtcNow();
+        // The status flip is the lock: a second close (or a scan racing it) sees a closed round.
+        var closed = await db.StockCounts
+            .Where(s => s.Id == id && s.Status == StockCountStatus.Open)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(c => c.Status, StockCountStatus.Closed)
+                .SetProperty(c => c.ClosedAt, now)
+                .SetProperty(c => c.UpdatedAt, now)
+                .SetProperty(c => c.UpdatedBy, actor.Id), ct);
+        if (closed == 0)
+        {
+            throw await db.StockCounts.AnyAsync(s => s.Id == id, ct)
+                ? new DomainException(Messages.StockCountClosed)
+                : new NotFoundException();
+        }
+
+        await db.StockCountItems
+            .Where(i => i.StockCountId == id && i.Result == StockCountResult.Pending)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(i => i.Result, StockCountResult.Missing)
+                .SetProperty(i => i.UpdatedAt, now)
+                .SetProperty(i => i.UpdatedBy, actor.Id), ct);
+        await transaction.CommitAsync(ct);
+        return await GetCoreAsync(id, ct);
+    }
+
     public async Task<PagedResult<StockCountDto>> ListAsync(PageQuery page, CancellationToken ct)
     {
         await guard.RequireAsync(ct);

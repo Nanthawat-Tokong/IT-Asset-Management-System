@@ -30,6 +30,9 @@ public static class StockCountsEndpoints
         group.MapGet("/{id:guid}", async (Guid id, StockCountsService counts, CancellationToken ct) =>
             Results.Ok(await counts.GetAsync(id, ct)));
 
+        group.MapPost("/{id:guid}/close", async (Guid id, StockCountsService counts, CancellationToken ct) =>
+            Results.Ok(await counts.CloseAsync(id, ct)));
+
         group.MapPost("/{id:guid}/scans", async (Guid id, ScanRequest request, StockCountsService counts, CancellationToken ct) =>
                 Results.Ok(await counts.ScanAsync(id, request, ct)))
             .WithValidation<ScanRequest>();

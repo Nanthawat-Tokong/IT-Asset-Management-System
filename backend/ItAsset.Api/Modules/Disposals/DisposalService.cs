@@ -6,6 +6,7 @@ using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Depreciation;
 using ItAsset.Api.Modules.Loans;
 using ItAsset.Api.Modules.Maintenance;
+using ItAsset.Api.Modules.StockCounts;
 using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Modules.Disposals;
@@ -70,6 +71,13 @@ public sealed class DisposalService(AppDbContext db, StaffGuard guard, TimeProvi
             loan.Status = LoanStatus.Cancelled;
             loan.DecisionNote = Messages.LoanClosedByDisposal;
         }
+
+        // A disposed asset cannot be counted: drop it from an open round unless it was already scanned.
+        // One conditional DELETE, so a scan landing at the same moment is either kept or removed whole.
+        await db.StockCountItems
+            .Where(i => i.AssetId == assetId && i.Result == StockCountResult.Pending
+                && db.StockCounts.Any(s => s.Id == i.StockCountId && s.Status == StockCountStatus.Open))
+            .ExecuteDeleteAsync(ct);
 
         db.Disposals.Add(new Disposal
         {

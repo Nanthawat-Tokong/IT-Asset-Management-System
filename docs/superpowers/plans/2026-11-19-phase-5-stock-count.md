@@ -27,9 +27,9 @@
 - [x] commit `feat(stock-count): scan assets into a round`
 
 ## Task 3: ปิดรอบ + จำหน่ายระหว่างรอบ
-- [ ] เทสต์ล้ม: close → PENDING เป็น MISSING, ปิดซ้ำ/สแกนหลังปิด 409; จำหน่าย asset PENDING ในรอบเปิด → item ถูกลบ; asset ที่สแกนแล้วไม่ถูกลบ
-- [ ] `POST /stock-counts/{id}/close`, แก้ `DisposalService`
-- [ ] commit `feat(stock-count): close rounds and handle disposal during a count`
+- [x] เทสต์ล้ม: close → PENDING เป็น MISSING, ปิดซ้ำ/สแกนหลังปิด 409; จำหน่าย asset PENDING ในรอบเปิด → item ถูกลบ; asset ที่สแกนแล้วไม่ถูกลบ
+- [x] `POST /stock-counts/{id}/close`, แก้ `DisposalService`
+- [x] commit `feat(stock-count): close rounds and handle disposal during a count`
 
 ## Task 4: รายงาน #6 ผลตรวจนับ
 - [ ] เทสต์ JUnit ล้ม: render PDF+XLSX จากข้อมูลตัวอย่าง (สรุปจำนวนตามผล + รายการ MISSING/MISPLACED); `stock-count-result.jrxml`
