@@ -18,6 +18,7 @@ using ItAsset.Api.Modules.MasterData;
 using ItAsset.Api.Modules.Me;
 using ItAsset.Api.Modules.Movements;
 using ItAsset.Api.Modules.Notifications;
+using ItAsset.Api.Modules.Reports;
 using ItAsset.Api.Modules.Users;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -56,6 +57,7 @@ builder.Services.AddMaintenanceModule();
 builder.Services.AddDepreciationModule();
 builder.Services.AddDisposalsModule();
 builder.Services.AddNotificationsModule();
+builder.Services.AddReportsModule();
 builder.Services.AddScoped<DevSeeder>();
 
 var app = builder.Build();
@@ -109,6 +111,7 @@ api.MapMaintenanceEndpoints();
 api.MapDepreciationEndpoints();
 api.MapDisposalEndpoints();
 api.MapNotificationEndpoints();
+api.MapReportsEndpoints();
 api.MapMeEndpoints();
 api.MapAuditEndpoints();
 

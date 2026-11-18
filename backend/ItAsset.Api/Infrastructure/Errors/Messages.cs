@@ -27,4 +27,9 @@ public static class Messages
     public const string NotInWarranty = "ทรัพย์สินนี้อยู่นอกระยะประกัน ไม่สามารถส่งผู้ขายได้";
     public const string DisposalDateInFuture = "วันที่จำหน่ายต้องไม่เกินวันนี้";
     public const string LoanClosedByDisposal = "ปิดคำขอเนื่องจากทรัพย์สินถูกจำหน่าย";
+    public const string ReportServiceUnavailable = "ระบบรายงานไม่พร้อมใช้งาน";
+    public const string ReportParamRequired = "กรุณาระบุค่านี้";
+    public const string ReportParamInvalid = "ค่าไม่ถูกต้อง";
+    public const string ReportDateRange = "วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น";
+    public const string ReportFormatInvalid = "รูปแบบไฟล์ไม่ถูกต้องหรือรายงานนี้ไม่รองรับ";
 }

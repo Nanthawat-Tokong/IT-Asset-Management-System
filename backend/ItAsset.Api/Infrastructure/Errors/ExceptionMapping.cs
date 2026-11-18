@@ -14,6 +14,7 @@ public static class ExceptionMapping
         ForbiddenException f => Error(403, f.Message),
         NotFoundException n => Error(404, n.Message),
         DomainException d => Error(409, d.Message),
+        ServiceUnavailableException u => Error(503, u.Message),
         // Thrown for unreadable bodies/parameters when ThrowOnBadRequest is on (Development).
         BadHttpRequestException => Error(400, Messages.ValidationFailed),
         // DbUpdateConcurrencyException derives from DbUpdateException, so it must be matched first.

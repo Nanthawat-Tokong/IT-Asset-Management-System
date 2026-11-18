@@ -33,6 +33,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public TestClock Clock { get; } = new();
 
+    public FakeReportHandler ReportService { get; } = new();
+
     public RecordingEmailSender Mail => Services.GetRequiredService<RecordingEmailSender>();
 
     public TestData Data => new(this);
@@ -68,6 +70,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         Clock.Reset();
         Mail.Reset();
+        ReportService.Reset();
     }
 
     /// <summary>Client on https://localhost so Secure cookies (refresh token) round-trip like in a browser.</summary>
@@ -200,6 +203,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:SigningKey", "test-signing-key-that-is-long-enough-0123456789");
         builder.UseSetting("RateLimit:LoginPermitPerMinute", "1000");
         builder.UseSetting("Alerts:WorkerEnabled", "false");
+        builder.UseSetting("ReportService:BaseUrl", "http://report.test");
+        builder.UseSetting("ReportService:Token", "test-report-token");
+        builder.UseSetting("ReportService:QrBaseUrl", "https://assets.example.test");
         builder.UseSetting("LicenseKeys:ActiveKeyId", "1");
         builder.UseSetting("LicenseKeys:Keys:1", LicenseEncryptionKey);
 
@@ -208,6 +214,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.RemoveAll<ItAsset.Api.Modules.Alerts.IEmailSender>();
             services.AddSingleton<RecordingEmailSender>();
             services.AddSingleton<ItAsset.Api.Modules.Alerts.IEmailSender>(sp => sp.GetRequiredService<RecordingEmailSender>());
+            services.AddHttpClient(ItAsset.Api.Modules.Reports.ReportClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => ReportService);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
 

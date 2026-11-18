@@ -14,3 +14,6 @@ public sealed class ValidationFailedException(string field, string message) : Ex
 {
     public string Field { get; } = field;
 }
+
+/// <summary>A service the API depends on is down or too slow (HTTP 503). Everything else keeps working.</summary>
+public sealed class ServiceUnavailableException(string message) : Exception(message);

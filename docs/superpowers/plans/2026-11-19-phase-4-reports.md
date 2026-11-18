@@ -41,9 +41,9 @@
 - [x] commit `feat(reports): containerise the report service with a read-only database role`
 
 ## Task 6: API `GET /reports/{key}` (proxy)
-- [ ] เทสต์ล้ม (xUnit, ใช้ HttpMessageHandler ปลอม): USER 403/ไม่ล็อกอิน 401/สิทธิ์ถูกถอน 403; key/format/พารามิเตอร์ผิด 400; #8 xlsx → 400; สำเร็จ stream ไฟล์ + `Content-Disposition` + audit EXPORT; report-service ล่ม/timeout → 503 ข้อความมาตรฐาน; ส่งหัว token ไปด้วย
-- [ ] `ReportsModule`, `ReportClient` (timeout 30 วินาที), ตัวเลือก `ReportService:BaseUrl|Token`
-- [ ] commit `feat(reports): export reports through the API`
+- [x] เทสต์ล้ม (xUnit, ใช้ HttpMessageHandler ปลอม): USER 403/ไม่ล็อกอิน 401/สิทธิ์ถูกถอน 403; key/format/พารามิเตอร์ผิด 400; #8 xlsx → 400; สำเร็จ stream ไฟล์ + `Content-Disposition` + audit EXPORT; report-service ล่ม/timeout → 503 ข้อความมาตรฐาน; ส่งหัว token ไปด้วย
+- [x] `ReportsModule`, `ReportClient` (timeout 30 วินาที), ตัวเลือก `ReportService:BaseUrl|Token`
+- [x] commit `feat(reports): export reports through the API`
 
 ## Task 7: แดชบอร์ด API
 - [ ] เทสต์ล้ม: `GET /dashboard/summary` (Staff) = จำนวนตามสถานะ/ประเภท/หน่วยงาน, มูลค่ารวม, มูลค่าตามบัญชีรวม (จาก view ณ วันนี้), ใกล้หมดประกัน 30 วัน, งานซ่อมค้าง, คำขอยืมรออนุมัติ; USER 403; ไม่รวม DISPOSED ในจำนวนที่ใช้งาน
