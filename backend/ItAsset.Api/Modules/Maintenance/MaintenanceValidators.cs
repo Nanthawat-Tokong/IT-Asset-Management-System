@@ -32,3 +32,16 @@ public sealed class CancelMaintenanceRequestValidator : AbstractValidator<Cancel
 {
     public CancelMaintenanceRequestValidator() => RuleFor(x => x.Note).MaximumLength(MaintenanceRules.MaxTextLength);
 }
+
+public sealed class RecordPreventiveRequestValidator : AbstractValidator<RecordPreventiveRequest>
+{
+    public RecordPreventiveRequestValidator()
+    {
+        RuleFor(x => x.AssetId).NotEmpty().WithMessage("กรุณาเลือกทรัพย์สิน");
+        RuleFor(x => x.PerformedOn).NotEmpty().WithMessage("กรุณาระบุวันที่ดำเนินการ");
+        RuleFor(x => x.Note).MaximumLength(MaintenanceRules.MaxTextLength);
+        RuleFor(x => x.Cost)
+            .GreaterThanOrEqualTo(0).WithMessage("ค่าใช้จ่ายต้องไม่ติดลบ")
+            .PrecisionScale(MaintenanceRules.CostPrecision, MaintenanceRules.CostScale, true).WithMessage("ค่าใช้จ่ายไม่ถูกต้อง");
+    }
+}

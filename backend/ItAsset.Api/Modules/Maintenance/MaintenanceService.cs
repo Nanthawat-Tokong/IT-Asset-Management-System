@@ -79,6 +79,48 @@ public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimePr
         return await GetAsync(record.Id, ct);
     }
 
+    /// <summary>A job already done: recorded as resolved, and the asset's next due date is moved on.</summary>
+    public async Task<MaintenanceDto> RecordPreventiveAsync(RecordPreventiveRequest request, CancellationToken ct)
+    {
+        var actor = await guard.RequireAsync(ct);
+        if (request.PerformedOn > BangkokTime.Today(timeProvider))
+        {
+            throw new ValidationFailedException("performedOn", "วันที่ดำเนินการต้องไม่อยู่ในอนาคต");
+        }
+
+        var asset = await db.Assets.SingleOrDefaultAsync(a => a.Id == request.AssetId, ct) ?? throw new NotFoundException();
+        if (asset.Status == AssetStatus.Disposed)
+        {
+            throw new DomainException(Messages.AssetDisposedLocked);
+        }
+
+        var intervalMonths = await db.AssetCategories.AsNoTracking()
+            .Where(c => c.Id == asset.CategoryId)
+            .Select(c => c.MaintenanceIntervalMonths)
+            .SingleAsync(ct);
+        if (intervalMonths is > 0)
+        {
+            asset.NextMaintenanceDate = request.PerformedOn.AddMonths(intervalMonths.Value);
+        }
+
+        var now = timeProvider.GetUtcNow();
+        var record = new MaintenanceRecord
+        {
+            AssetId = asset.Id,
+            Kind = MaintenanceKind.Preventive,
+            Symptom = TextNormalize.TrimToNull(request.Note) ?? "บำรุงรักษาเชิงป้องกัน",
+            Status = MaintenanceStatus.Resolved,
+            ReportedBy = actor.Id,
+            AssignedTo = actor.Id,
+            Cost = request.Cost,
+            ReportedAt = now,
+            ResolvedAt = now,
+        };
+        db.MaintenanceRecords.Add(record);
+        await db.SaveChangesAsync(ct);
+        return await GetAsync(record.Id, ct);
+    }
+
     public Task<MaintenanceDto> StartAsync(Guid id, CancellationToken ct) =>
         ChangeAsync(id, ct, (record, asset, actor) =>
         {

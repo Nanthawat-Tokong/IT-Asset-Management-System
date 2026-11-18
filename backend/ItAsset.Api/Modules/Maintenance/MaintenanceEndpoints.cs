@@ -29,6 +29,13 @@ public static class MaintenanceEndpoints
         staff.MapGet("/", async ([AsParameters] MaintenanceListQuery filter, [AsParameters] PageQuery page, MaintenanceService maintenance, CancellationToken ct) =>
             Results.Ok(await maintenance.ListAsync(filter.Status, null, page, ct)));
 
+        staff.MapPost("/preventive", async (RecordPreventiveRequest request, MaintenanceService maintenance, CancellationToken ct) =>
+            {
+                var created = await maintenance.RecordPreventiveAsync(request, ct);
+                return Results.Created($"/api/v1/maintenance/{created.Id}", created);
+            })
+            .WithValidation<RecordPreventiveRequest>();
+
         staff.MapPost("/{id:guid}/start", async (Guid id, MaintenanceService maintenance, CancellationToken ct) =>
             Results.Ok(await maintenance.StartAsync(id, ct)));
 

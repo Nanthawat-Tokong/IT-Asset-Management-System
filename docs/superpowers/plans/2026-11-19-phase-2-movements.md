@@ -136,9 +136,9 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 **Interfaces:** `POST /maintenance/preventive {assetId, performedOn, note?, cost?}` (Staff)
 
-- [ ] เทสต์ล้ม: บันทึกเป็น RESOLVED ทันที (kind PREVENTIVE), `next_maintenance_date` = `performedOn` + `maintenance_interval_months` ของประเภท; ประเภทไม่กำหนดช่วง → ไม่ตั้ง next และคืนสำเร็จ; `performedOn` อนาคต → 400; ไม่เปลี่ยนสถานะ asset; asset DISPOSED → 409
-- [ ] เขียน service/endpoint → เทสต์ผ่าน
-- [ ] commit `feat(maintenance): record preventive maintenance and schedule the next one`
+- [x] เทสต์ล้ม: บันทึกเป็น RESOLVED ทันที (kind PREVENTIVE), `next_maintenance_date` = `performedOn` + `maintenance_interval_months` ของประเภท; ประเภทไม่กำหนดช่วง → ไม่ตั้ง next และคืนสำเร็จ; `performedOn` อนาคต → 400; ไม่เปลี่ยนสถานะ asset; asset DISPOSED → 409
+- [x] เขียน service/endpoint → เทสต์ผ่าน
+- [x] commit `feat(maintenance): record preventive maintenance and schedule the next one`
 
 ## Task 10: ทบทวนสิทธิ์ข้าม endpoint ของเฟส 2 (เทสต์ตารางสิทธิ์)
 
