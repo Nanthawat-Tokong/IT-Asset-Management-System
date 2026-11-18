@@ -32,3 +32,9 @@ public sealed record MyMaintenanceDto(
     string? Resolution,
     DateTimeOffset ReportedAt,
     DateTimeOffset? ResolvedAt);
+
+public sealed record SendToVendorRequest(string? VendorTicketNo);
+
+public sealed record ResolveRepairRequest(string? Resolution, decimal? Cost);
+
+public sealed record CancelMaintenanceRequest(string? Note);

@@ -128,9 +128,9 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 **Interfaces:** `POST /maintenance/{id}/start`, `/send-to-vendor {vendorTicketNo}`, `/resolve {resolution, cost?}`, `/cancel {note?}` (Staff)
 
-- [ ] เทสต์ล้ม: start → IN_PROGRESS, `assignedTo`=ผู้รับงาน, asset REPAIR + `status_before_repair`; start ที่ asset อยู่ REPAIR แล้ว (งานอื่น) → 409; send-to-vendor ต้อง IN_PROGRESS และ asset อยู่ในประกัน (`warrantyEnd >= วันนี้`) มิฉะนั้น 409; vendorTicketNo บังคับ; resolve จาก IN_PROGRESS/SENT_TO_VENDOR → RESOLVED, `resolvedAt`, cost ≥ 0, asset กลับ `status_before_repair` (ล้าง field นั้น); cancel จาก OPEN/IN_PROGRESS/SENT_TO_VENDOR → CANCELLED และคืนสถานะ asset ถ้าเคยเข้า REPAIR; เปลี่ยนสถานะย้อนกลับ/ข้ามขั้น → 409 `InvalidRequestState`; asset ที่ผู้ถือเปลี่ยนระหว่างซ่อมยังคงผู้ถือเดิม
-- [ ] เขียน service/endpoints → เทสต์ผ่าน
-- [ ] commit `feat(maintenance): run repairs from start to resolution`
+- [x] เทสต์ล้ม: start → IN_PROGRESS, `assignedTo`=ผู้รับงาน, asset REPAIR + `status_before_repair`; start ที่ asset อยู่ REPAIR แล้ว (งานอื่น) → 409; send-to-vendor ต้อง IN_PROGRESS และ asset อยู่ในประกัน (`warrantyEnd >= วันนี้`) มิฉะนั้น 409; vendorTicketNo บังคับ; resolve จาก IN_PROGRESS/SENT_TO_VENDOR → RESOLVED, `resolvedAt`, cost ≥ 0, asset กลับ `status_before_repair` (ล้าง field นั้น); cancel จาก OPEN/IN_PROGRESS/SENT_TO_VENDOR → CANCELLED และคืนสถานะ asset ถ้าเคยเข้า REPAIR; เปลี่ยนสถานะย้อนกลับ/ข้ามขั้น → 409 `InvalidRequestState`; asset ที่ผู้ถือเปลี่ยนระหว่างซ่อมยังคงผู้ถือเดิม
+- [x] เขียน service/endpoints → เทสต์ผ่าน
+- [x] commit `feat(maintenance): run repairs from start to resolution`
 
 ## Task 9: บำรุงรักษาเชิงป้องกัน (PREVENTIVE)
 

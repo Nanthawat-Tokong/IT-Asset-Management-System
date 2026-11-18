@@ -3,6 +3,8 @@ using ItAsset.Api.Infrastructure.Auth;
 using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Persistence;
+using ItAsset.Api.Infrastructure.Text;
+using ItAsset.Api.Infrastructure.Time;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Users;
 using Microsoft.EntityFrameworkCore;
@@ -75,6 +77,106 @@ public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimePr
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return await GetAsync(record.Id, ct);
+    }
+
+    public Task<MaintenanceDto> StartAsync(Guid id, CancellationToken ct) =>
+        ChangeAsync(id, ct, (record, asset, actor) =>
+        {
+            Require(record, MaintenanceStatus.Open);
+            if (asset.Status is not (AssetStatus.Spare or AssetStatus.InUse))
+            {
+                throw new DomainException(Messages.InvalidAssetState);
+            }
+
+            record.Status = MaintenanceStatus.InProgress;
+            record.AssignedTo = actor.Id;
+            asset.StatusBeforeRepair = asset.Status;
+            asset.Status = AssetStatus.Repair;
+        });
+
+    public Task<MaintenanceDto> SendToVendorAsync(Guid id, SendToVendorRequest request, CancellationToken ct) =>
+        ChangeAsync(id, ct, (record, asset, _) =>
+        {
+            Require(record, MaintenanceStatus.InProgress);
+            var today = BangkokTime.Today(timeProvider);
+            if (asset.WarrantyEnd is not { } end || end < today || (asset.WarrantyStart is { } start && start > today))
+            {
+                throw new DomainException(Messages.NotInWarranty);
+            }
+
+            record.Status = MaintenanceStatus.SentToVendor;
+            record.VendorTicketNo = request.VendorTicketNo!.Trim();
+        });
+
+    public Task<MaintenanceDto> ResolveAsync(Guid id, ResolveRepairRequest request, CancellationToken ct) =>
+        ChangeAsync(id, ct, (record, asset, _) =>
+        {
+            Require(record, MaintenanceStatus.InProgress, MaintenanceStatus.SentToVendor);
+            record.Status = MaintenanceStatus.Resolved;
+            record.Resolution = request.Resolution!.Trim();
+            record.Cost = request.Cost;
+            record.ResolvedAt = timeProvider.GetUtcNow();
+            RestoreAsset(asset);
+        });
+
+    public Task<MaintenanceDto> CancelAsync(Guid id, CancelMaintenanceRequest request, CancellationToken ct) =>
+        ChangeAsync(id, ct, (record, asset, _) =>
+        {
+            Require(record, MaintenanceStatus.Open, MaintenanceStatus.InProgress, MaintenanceStatus.SentToVendor);
+            var started = record.Status != MaintenanceStatus.Open;
+            record.Status = MaintenanceStatus.Cancelled;
+            record.Resolution = TextNormalize.TrimToNull(request.Note);
+            if (started)
+            {
+                RestoreAsset(asset);
+            }
+        });
+
+    private static void Require(MaintenanceRecord record, params MaintenanceStatus[] allowed)
+    {
+        if (!allowed.Contains(record.Status))
+        {
+            throw new DomainException(Messages.InvalidRequestState);
+        }
+    }
+
+    private static void RestoreAsset(Asset asset)
+    {
+        if (asset.Status != AssetStatus.Repair)
+        {
+            return;
+        }
+
+        asset.Status = asset.StatusBeforeRepair is AssetStatus.InUse or AssetStatus.Spare
+            ? asset.StatusBeforeRepair.Value
+            : asset.HolderUserId is null ? AssetStatus.Spare : AssetStatus.InUse;
+        asset.StatusBeforeRepair = null;
+    }
+
+    /// <summary>
+    /// Locks the job so two changes to it run one after the other, loads its asset (guarded by the row version),
+    /// applies the change and saves both in one transaction.
+    /// </summary>
+    private async Task<MaintenanceDto> ChangeAsync(
+        Guid id, CancellationToken ct, Action<MaintenanceRecord, Asset, User> change)
+    {
+        var actor = await guard.RequireAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var record = await db.MaintenanceRecords
+            .FromSql($"SELECT * FROM maintenance_records WHERE id = {id} FOR UPDATE")
+            .AsTracking()
+            .SingleOrDefaultAsync(ct)
+            ?? throw new NotFoundException();
+        var asset = await db.Assets.SingleAsync(a => a.Id == record.AssetId, ct);
+        if (asset.Status == AssetStatus.Disposed)
+        {
+            throw new DomainException(Messages.AssetDisposedLocked);
+        }
+
+        change(record, asset, actor);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return await GetAsync(id, ct);
     }
 
     public async Task<PagedResult<MaintenanceDto>> ListAsync(string? status, Guid? assetId, PageQuery page, CancellationToken ct)

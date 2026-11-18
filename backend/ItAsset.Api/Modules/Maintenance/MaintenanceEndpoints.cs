@@ -29,6 +29,21 @@ public static class MaintenanceEndpoints
         staff.MapGet("/", async ([AsParameters] MaintenanceListQuery filter, [AsParameters] PageQuery page, MaintenanceService maintenance, CancellationToken ct) =>
             Results.Ok(await maintenance.ListAsync(filter.Status, null, page, ct)));
 
+        staff.MapPost("/{id:guid}/start", async (Guid id, MaintenanceService maintenance, CancellationToken ct) =>
+            Results.Ok(await maintenance.StartAsync(id, ct)));
+
+        staff.MapPost("/{id:guid}/send-to-vendor", async (Guid id, SendToVendorRequest request, MaintenanceService maintenance, CancellationToken ct) =>
+                Results.Ok(await maintenance.SendToVendorAsync(id, request, ct)))
+            .WithValidation<SendToVendorRequest>();
+
+        staff.MapPost("/{id:guid}/resolve", async (Guid id, ResolveRepairRequest request, MaintenanceService maintenance, CancellationToken ct) =>
+                Results.Ok(await maintenance.ResolveAsync(id, request, ct)))
+            .WithValidation<ResolveRepairRequest>();
+
+        staff.MapPost("/{id:guid}/cancel", async (Guid id, CancelMaintenanceRequest request, MaintenanceService maintenance, CancellationToken ct) =>
+                Results.Ok(await maintenance.CancelAsync(id, request, ct)))
+            .WithValidation<CancelMaintenanceRequest>();
+
         api.MapGet("/assets/{id:guid}/maintenance", async (Guid id, [AsParameters] PageQuery page, MaintenanceService maintenance, CancellationToken ct) =>
                 Results.Ok(await maintenance.ListAsync(null, id, page, ct)))
             .WithTags("Maintenance")

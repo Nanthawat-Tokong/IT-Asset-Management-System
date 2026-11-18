@@ -24,4 +24,5 @@ public static class Messages
     public const string NothingChanged = "ไม่มีการเปลี่ยนแปลง";
     public const string AssetNotAvailable = "ทรัพย์สินที่เลือกไม่พร้อมให้ยืม (ต้องเป็นสถานะสำรองและตรงประเภทที่ขอ)";
     public const string TargetNotFound = "ไม่พบข้อมูลที่เลือกหรือถูกปิดใช้งาน";
+    public const string NotInWarranty = "ทรัพย์สินนี้อยู่นอกระยะประกัน ไม่สามารถส่งผู้ขายได้";
 }
