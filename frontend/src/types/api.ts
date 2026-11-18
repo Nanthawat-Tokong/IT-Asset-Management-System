@@ -134,6 +134,123 @@ export interface AuditLogDto {
   ip: string | null
 }
 
+export interface AssetListItemDto {
+  id: string
+  assetCode: string
+  govAssetNo: string | null
+  categoryName: string
+  brand: string
+  model: string
+  serialNumber: string | null
+  status: AssetStatus
+  locationName: string
+  departmentName: string | null
+  holderName: string | null
+  warrantyEnd: string | null
+}
+
+export interface AssetDetailDto {
+  id: string
+  assetCode: string
+  govAssetNo: string | null
+  categoryId: string
+  categoryName: string
+  categoryKind: CategoryKind
+  brand: string
+  model: string
+  spec: string | null
+  serialNumber: string | null
+  purchaseDate: string | null
+  purchasePrice: number | null
+  vendorId: string | null
+  vendorName: string | null
+  vendorServiceDeskPhone: string | null
+  contractId: string | null
+  contractNo: string | null
+  warrantyStart: string | null
+  warrantyEnd: string | null
+  licenseKey: string | null
+  licenseExpiry: string | null
+  locationId: string
+  locationName: string
+  departmentId: string | null
+  departmentName: string | null
+  holderUserId: string | null
+  holderName: string | null
+  status: AssetStatus
+  nextMaintenanceDate: string | null
+  qrRaw: string | null
+  notes: string | null
+  rowVersion: number
+  createdAt: string
+  updatedAt: string
+}
+
+/** The fields that can be edited after an asset exists. */
+export interface AssetEditableFields {
+  categoryId: string
+  brand: string
+  model: string
+  spec: string | null
+  serialNumber: string | null
+  govAssetNo: string | null
+  purchaseDate: string | null
+  purchasePrice: number | null
+  vendorId: string | null
+  contractId: string | null
+  warrantyStart: string | null
+  warrantyEnd: string | null
+  licenseKey: string | null
+  licenseExpiry: string | null
+  nextMaintenanceDate: string | null
+  qrRaw: string | null
+  notes: string | null
+}
+
+export interface CreateAssetRequest extends AssetEditableFields {
+  locationId: string
+  departmentId: string | null
+  holderUserId: string | null
+  status: AssetStatus
+}
+
+export interface UpdateAssetRequest extends AssetEditableFields {
+  rowVersion: number
+}
+
+export interface GovAssetNoProposal {
+  proposal: string | null
+}
+
+export interface QrParseResult {
+  systemAssetCode: string | null
+  serialNumber: string | null
+  brand: string | null
+  model: string | null
+  warrantyStart: string | null
+  warrantyEnd: string | null
+  contractNo: string | null
+  vendorName: string | null
+  vendorCode: string | null
+  serviceDeskPhone: string | null
+  departmentName: string | null
+  specExtras: string | null
+  isRecognized: boolean
+}
+
+export interface ExistingAssetRef {
+  id: string
+  assetCode: string
+}
+
+export interface ParseQrResponse {
+  parsed: QrParseResult
+  vendorId: string | null
+  contractId: string | null
+  departmentId: string | null
+  existingAsset: ExistingAssetRef | null
+}
+
 export interface ProblemDetails {
   status?: number
   title?: string
