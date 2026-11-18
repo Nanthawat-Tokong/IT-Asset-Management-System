@@ -15,6 +15,8 @@ const ADMINISTRATION = 'ผู้ดูแลระบบ'
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'ทรัพย์สิน', to: '/assets', roles: STAFF_ROLES },
+  { label: 'คำขอยืม', to: '/loans', roles: STAFF_ROLES },
+  { label: 'งานซ่อม', to: '/maintenance', roles: STAFF_ROLES },
   { label: 'ทรัพย์สินของฉัน', to: '/me', roles: ALL_ROLES },
   { label: 'หน่วยงาน', to: '/master/departments', roles: STAFF_ROLES, group: MASTER_DATA },
   { label: 'สถานที่', to: '/master/locations', roles: STAFF_ROLES, group: MASTER_DATA },

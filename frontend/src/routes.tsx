@@ -16,6 +16,8 @@ import { ContractsPage } from './features/masterdata/ContractsPage'
 import { DepartmentsPage } from './features/masterdata/DepartmentsPage'
 import { LocationsPage } from './features/masterdata/LocationsPage'
 import { VendorsPage } from './features/masterdata/VendorsPage'
+import { LoanQueuePage } from './features/loans/LoanQueuePage'
+import { MaintenanceQueuePage } from './features/maintenance/MaintenanceQueuePage'
 import { MyAssetsPage } from './features/me/MyAssetsPage'
 import { UsersPage } from './features/users/UsersPage'
 import { AppLayout } from './layout/AppLayout'
@@ -51,6 +53,8 @@ export const routes: RouteObject[] = [
                       { path: '/assets/new', element: <AssetFormPage /> },
                       { path: '/assets/:id', element: <AssetDetailPage /> },
                       { path: '/assets/:id/edit', element: <AssetFormPage /> },
+                      { path: '/loans', element: <LoanQueuePage /> },
+                      { path: '/maintenance', element: <MaintenanceQueuePage /> },
                       { path: '/master/departments', element: <DepartmentsPage /> },
                       { path: '/master/locations', element: <LocationsPage /> },
                       { path: '/master/categories', element: <CategoriesPage /> },

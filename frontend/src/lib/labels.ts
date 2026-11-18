@@ -45,3 +45,19 @@ export const movementTypeLabel = {
   LOAN_OUT: 'ให้ยืม',
   LOAN_RETURN: 'รับคืน',
 } as const
+
+export const loanStatusLabel = {
+  PENDING: 'รออนุมัติ',
+  APPROVED: 'อนุมัติแล้ว (กำลังยืม)',
+  REJECTED: 'ไม่อนุมัติ',
+  RETURNED: 'คืนแล้ว',
+  CANCELLED: 'ยกเลิก',
+} as const
+
+export const maintenanceStatusLabel = {
+  OPEN: 'รอรับงาน',
+  IN_PROGRESS: 'กำลังซ่อม',
+  SENT_TO_VENDOR: 'ส่งผู้ขายแล้ว',
+  RESOLVED: 'เสร็จสิ้น',
+  CANCELLED: 'ยกเลิก',
+} as const

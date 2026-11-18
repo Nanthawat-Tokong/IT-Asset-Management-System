@@ -158,9 +158,15 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 ## Task 12: Frontend — คิวคำขอยืมและคิวงานซ่อม (Staff)
 
-- [ ] เทสต์ล้ม: `LoanQueuePage` กรองสถานะ, อนุมัติเลือกเครื่อง SPARE ในประเภทที่ขอ (ค้นด้วย `/assets?status=SPARE&categoryId=`), ปฏิเสธต้องกรอกเหตุผล, รับคืน; `MaintenanceQueuePage` ปุ่มตามสถานะ (รับงาน / ส่งผู้ขาย แสดงเบอร์ Service Desk + สัญญาเมื่ออยู่ในประกัน / เสร็จสิ้น + ค่าใช้จ่าย / ยกเลิก); แท็บ "ซ่อม" บนรายละเอียดทรัพย์สิน; ฟอร์มบำรุงรักษาเชิงป้องกัน
-- [ ] เพิ่ม route (`RequireRole STAFF`) และเมนู "คำขอยืม", "งานซ่อม" ใน `nav.ts` (+ เทสต์ `visibleNav`) → ผ่าน
-- [ ] commit `feat(web): staff queues for loan requests and maintenance`
+- [x] เทสต์ล้ม: `LoanQueuePage` กรองสถานะ, อนุมัติเลือกเครื่อง SPARE ในประเภทที่ขอ (ค้นด้วย `/assets?status=SPARE&categoryId=`), ปฏิเสธต้องกรอกเหตุผล, รับคืน; `MaintenanceQueuePage` ปุ่มตามสถานะ (รับงาน / ส่งผู้ขาย แสดงเบอร์ Service Desk + สัญญาเมื่ออยู่ในประกัน / เสร็จสิ้น + ค่าใช้จ่าย / ยกเลิก)
+- [x] เพิ่ม route (`RequireRole STAFF`) และเมนู "คำขอยืม", "งานซ่อม" ใน `nav.ts` (+ เทสต์ `visibleNav`) → ผ่าน
+- [x] commit `feat(web): staff queues for loan requests and maintenance`
+
+## Task 12b: แท็บ "ซ่อม" บนรายละเอียดทรัพย์สิน + แจ้งซ่อม/บำรุงรักษาเชิงป้องกันโดยเจ้าหน้าที่
+
+- [ ] เทสต์ล้ม: แท็บแสดงงานซ่อมของ asset นั้น; ปุ่ม "แจ้งซ่อม" (ส่ง `POST /maintenance`) และ "บันทึกบำรุงรักษา" (`POST /maintenance/preventive`, วันที่ไม่เกินวันนี้) แสดงข้อความ 409 จากเซิร์ฟเวอร์
+- [ ] เขียน component → ผ่าน, build + lint
+- [ ] commit `feat(web): maintenance tab, repair report and preventive maintenance on the asset page`
 
 ## Task 13: Frontend — หน้า "ของฉัน" (ทุกบทบาท)
 

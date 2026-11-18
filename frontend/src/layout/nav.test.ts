@@ -13,10 +13,12 @@ describe('visibleNav', () => {
     expect(paths).not.toContain('/admin/audit')
     expect(paths).toContain('/assets')
     expect(paths).toContain('/master/vendors')
+    expect(paths).toContain('/loans')
+    expect(paths).toContain('/maintenance')
   })
 
-  it('shows all nine pages to an admin', () => {
-    expect(visibleNav('ADMIN')).toHaveLength(9)
+  it('shows all eleven pages to an admin', () => {
+    expect(visibleNav('ADMIN')).toHaveLength(11)
   })
 })
 

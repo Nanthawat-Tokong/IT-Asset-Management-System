@@ -306,3 +306,43 @@ export interface MovementDto {
   performedAt: string
   note: string | null
 }
+
+export type LoanStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED'
+
+export interface LoanRequestDto {
+  id: string
+  requesterName: string
+  categoryId: string
+  categoryName: string
+  assetCode: string | null
+  purpose: string
+  startDate: string
+  dueDate: string
+  status: LoanStatus
+  decisionNote: string | null
+  decidedAt: string | null
+  returnedAt: string | null
+  createdAt: string
+}
+
+export type MaintenanceStatus = 'OPEN' | 'IN_PROGRESS' | 'SENT_TO_VENDOR' | 'RESOLVED' | 'CANCELLED'
+
+export interface MaintenanceDto {
+  id: string
+  assetId: string
+  assetCode: string
+  assetName: string
+  kind: 'REPAIR' | 'PREVENTIVE'
+  symptom: string
+  status: MaintenanceStatus
+  reportedByName: string
+  assignedToName: string | null
+  vendorTicketNo: string | null
+  cost: number | null
+  resolution: string | null
+  reportedAt: string
+  resolvedAt: string | null
+  warrantyEnd: string | null
+  serviceDeskPhone: string | null
+  contractNo: string | null
+}
