@@ -1,0 +1,18 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Editors
+.idea/
+
+# Environment files (keep the example)
+.env
+.env.*
+!.env.example
