@@ -289,3 +289,20 @@ export interface ProblemDetails {
   traceId?: string
   code?: string
 }
+
+export type MovementType = 'ASSIGN' | 'UNASSIGN' | 'TRANSFER' | 'LOAN_OUT' | 'LOAN_RETURN'
+
+export interface MovementDto {
+  id: string
+  type: MovementType
+  fromHolderName: string | null
+  toHolderName: string | null
+  fromLocationName: string | null
+  toLocationName: string | null
+  fromDepartmentName: string | null
+  toDepartmentName: string | null
+  loanRequestId: string | null
+  performedByName: string
+  performedAt: string
+  note: string | null
+}

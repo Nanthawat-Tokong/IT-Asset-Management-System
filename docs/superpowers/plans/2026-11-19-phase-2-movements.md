@@ -152,9 +152,9 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 **Interfaces:** hooks ใน `features/movements/api.ts` (`useMovements`, `useAssign`, `useUnassign`, `useTransfer`), ปุ่ม/Dialog บน `AssetDetailPage` (เห็นเฉพาะ STAFF/ADMIN, ซ่อนเมื่อ DISPOSED)
 
-- [ ] เทสต์ (Vitest + Testing Library) ล้ม: แท็บแสดงประวัติ; กด "มอบหมาย" เลือกผู้ถือ (ใช้ `UserPicker`) แล้วเรียก API; ปุ่มที่ไม่ตรงสถานะถูกซ่อน (SPARE: มอบหมาย/โอนย้าย, IN_USE: คืนเข้าคลัง/โอนย้าย); 409 แสดงข้อความไทยจาก ProblemDetails; หลังสำเร็จ invalidate query ของ asset
-- [ ] เขียน component → เทสต์ผ่าน, `npm run build` + `npm run lint`
-- [ ] commit `feat(web): assign, unassign and transfer assets and show their history`
+- [x] เทสต์ (Vitest + Testing Library) ล้ม: แท็บแสดงประวัติ; กด "มอบหมาย" เลือกผู้ถือ (ใช้ `UserPicker`) แล้วเรียก API; ปุ่มที่ไม่ตรงสถานะถูกซ่อน (SPARE: มอบหมาย/โอนย้าย, IN_USE: คืนเข้าคลัง/โอนย้าย); 409 แสดงข้อความไทยจาก ProblemDetails; หลังสำเร็จ invalidate query ของ asset
+- [x] เขียน component → เทสต์ผ่าน, `npm run build` + `npm run lint`
+- [x] commit `feat(web): assign, unassign and transfer assets and show their history`
 
 ## Task 12: Frontend — คิวคำขอยืมและคิวงานซ่อม (Staff)
 
