@@ -1,8 +1,26 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Modal } from './Modal'
 import { inputClass, primaryButton } from './styles'
 
 type Tab = 'camera' | 'paste'
+
+// The decoder reads a picture the size of the scan box on this view. Vendor stickers hold
+// long Thai text, so the view stays large and is only shrunk on screen.
+const SCAN_VIEW_WIDTH = 960
+const SCAN_BOX_RATIO = 0.9
+
+const REAR_CAMERA = { facingMode: 'environment' }
+
+const SCAN_CONFIG = {
+  fps: 10,
+  // Stickers are never mirrored, so a second attempt on each picture would only slow scanning.
+  disableFlip: true,
+  qrbox(viewWidth: number, viewHeight: number) {
+    const side = Math.floor(Math.min(viewWidth, viewHeight) * SCAN_BOX_RATIO)
+    return { width: side, height: side }
+  },
+  videoConstraints: { ...REAR_CAMERA, width: { ideal: 1920 }, height: { ideal: 1080 } },
+}
 
 interface QrScanDialogProps {
   open: boolean
@@ -64,10 +82,46 @@ function ScanContent({ onClose, onResult }: Omit<QrScanDialogProps, 'open'>) {
   )
 }
 
+/** Shrinks the large scanner view to the width of its frame, and keeps the frame as tall as the result. */
+function useFitToFrame() {
+  const frameRef = useRef<HTMLDivElement>(null)
+  const viewRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const frame = frameRef.current
+    const view = viewRef.current
+    if (!frame || !view) return
+
+    const fit = () => {
+      const scale = frame.clientWidth / SCAN_VIEW_WIDTH
+      view.style.transform = `scale(${scale})`
+      frame.style.height = `${Math.round(view.offsetHeight * scale)}px`
+    }
+    fit()
+
+    // Waiting for the next frame stops this resize from triggering the observer while it reports.
+    let pending = 0
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(pending)
+      pending = requestAnimationFrame(fit)
+    })
+    observer.observe(frame)
+    observer.observe(view)
+
+    return () => {
+      cancelAnimationFrame(pending)
+      observer.disconnect()
+    }
+  }, [])
+
+  return { frameRef, viewRef }
+}
+
 function CameraReader({ onResult }: { onResult(text: string): void }) {
   const readerId = `qr-reader-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const [error, setError] = useState<string | null>(null)
   const onResultRef = useRef(onResult)
+  const { frameRef, viewRef } = useFitToFrame()
 
   useEffect(() => {
     onResultRef.current = onResult
@@ -93,8 +147,8 @@ function CameraReader({ onResult }: { onResult(text: string): void }) {
         }
 
         await scanner.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 250, height: 250 } },
+          REAR_CAMERA,
+          SCAN_CONFIG,
           (decodedText) => {
             if (handled) return
             handled = true
@@ -120,7 +174,9 @@ function CameraReader({ onResult }: { onResult(text: string): void }) {
 
   return (
     <div>
-      <div id={readerId} className="overflow-hidden rounded-md bg-slate-100" />
+      <div ref={frameRef} className="overflow-hidden rounded-md bg-slate-100">
+        <div id={readerId} ref={viewRef} style={{ width: SCAN_VIEW_WIDTH, transformOrigin: 'top left' }} />
+      </div>
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-700">
           {error}
