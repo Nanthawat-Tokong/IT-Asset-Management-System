@@ -65,6 +65,7 @@ const qrResponse: ParseQrResponse = {
     serviceDeskPhone: '02-111-2222',
     departmentName: null,
     specExtras: null,
+    unreadWarranty: null,
     isRecognized: true,
   },
   vendorId: null,

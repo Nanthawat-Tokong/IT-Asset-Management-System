@@ -18,6 +18,7 @@ const parsed: QrParseResult = {
   serviceDeskPhone: 'Voice 1133/Tel.02-202-1133',
   departmentName: 'ฝ่ายพัฒนาระบบธุรกิจหลัก',
   specExtras: 'ขนาดหน้าจอ: 23.8 นิ้ว (PC Type2)',
+  unreadWarranty: null,
   isRecognized: true,
 }
 
@@ -103,6 +104,18 @@ describe('applyQrResult', () => {
     )
 
     expect(values.brand).toBe('Dell')
+  })
+
+  it('reports warranty text that could not be read', () => {
+    const { values, notices } = applyQrResult(
+      { ...matched, parsed: { ...parsed, warrantyStart: null, warrantyEnd: null, unreadWarranty: '3 ปี' } },
+      emptyAssetValues,
+      RAW,
+    )
+
+    expect(values.warrantyEnd).toBe('')
+    expect(notices).toEqual([expect.objectContaining({ kind: 'warranty-unread' })])
+    expect(notices[0].text).toContain('3 ปี')
   })
 
   it('shows the raw text and changes nothing else when the QR is not understood', () => {

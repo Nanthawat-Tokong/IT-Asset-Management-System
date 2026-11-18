@@ -2,7 +2,7 @@ import type { ParseQrResponse } from '../../types/api'
 import type { AssetFormValues } from './assetSchema'
 
 export interface QrNotice {
-  kind: 'vendor-missing' | 'contract-missing' | 'department-missing' | 'existing-asset' | 'unrecognized'
+  kind: 'vendor-missing' | 'contract-missing' | 'department-missing' | 'existing-asset' | 'unrecognized' | 'warranty-unread'
   text: string
   assetId?: string
   /** The scanned text, shown so staff can check it and fill the form by hand. */
@@ -37,6 +37,12 @@ function buildNotices(response: ParseQrResponse, rawText: string): QrNotice[] {
   }
   if (parsed.departmentName && !departmentId) {
     notices.push({ kind: 'department-missing', text: `ไม่พบหน่วยงาน "${parsed.departmentName}" ในระบบ กรุณาเลือกเอง` })
+  }
+  if (parsed.unreadWarranty) {
+    notices.push({
+      kind: 'warranty-unread',
+      text: `อ่านวันที่รับประกันจาก QR ไม่ได้ ("${parsed.unreadWarranty}") กรุณาตรวจสอบและกรอกเอง`,
+    })
   }
   if (!parsed.isRecognized) {
     notices.push({ kind: 'unrecognized', text: 'อ่านข้อมูลจาก QR ไม่ได้ กรุณาตรวจสอบข้อความและกรอกข้อมูลเอง', rawText })

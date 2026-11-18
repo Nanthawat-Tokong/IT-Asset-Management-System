@@ -235,6 +235,7 @@ export interface QrParseResult {
   serviceDeskPhone: string | null
   departmentName: string | null
   specExtras: string | null
+  unreadWarranty: string | null
   isRecognized: boolean
 }
 
