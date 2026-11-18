@@ -1,7 +1,9 @@
 using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Modules.MasterData.Categories;
+using ItAsset.Api.Modules.MasterData.Contracts;
 using ItAsset.Api.Modules.MasterData.Departments;
 using ItAsset.Api.Modules.MasterData.Locations;
+using ItAsset.Api.Modules.MasterData.Vendors;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ItAsset.Api.Tests.Infrastructure;
@@ -38,5 +40,24 @@ public sealed class TestData(ApiFactory factory)
             GovCodePrefix = govCodePrefix,
             UsefulLifeYears = usefulLifeYears,
             IsActive = isActive,
+        });
+
+    public Task<Vendor> CreateVendorAsync(
+        string name = "บริษัท ทดสอบ จำกัด",
+        string? vendorCode = null,
+        string? serviceDeskPhone = null) =>
+        InsertAsync(new Vendor { Name = name, VendorCode = vendorCode, ServiceDeskPhone = serviceDeskPhone });
+
+    public Task<Contract> CreateContractAsync(
+        Guid vendorId,
+        string contractNo = "C-001/2568",
+        DateOnly? start = null,
+        DateOnly? end = null) =>
+        InsertAsync(new Contract
+        {
+            ContractNo = contractNo,
+            VendorId = vendorId,
+            StartDate = start ?? new DateOnly(2025, 4, 1),
+            EndDate = end ?? new DateOnly(2028, 3, 31),
         });
 }

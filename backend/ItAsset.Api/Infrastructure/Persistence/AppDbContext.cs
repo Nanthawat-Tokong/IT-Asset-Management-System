@@ -1,8 +1,10 @@
 using ItAsset.Api.Infrastructure.Audit;
 using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.MasterData.Categories;
+using ItAsset.Api.Modules.MasterData.Contracts;
 using ItAsset.Api.Modules.MasterData.Departments;
 using ItAsset.Api.Modules.MasterData.Locations;
+using ItAsset.Api.Modules.MasterData.Vendors;
 using ItAsset.Api.Modules.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +18,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<AssetCategory> AssetCategories => Set<AssetCategory>();
+    public DbSet<Vendor> Vendors => Set<Vendor>();
+    public DbSet<Contract> Contracts => Set<Contract>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 

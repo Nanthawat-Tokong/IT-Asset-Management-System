@@ -1,0 +1,115 @@
+using System.Net;
+using System.Net.Http.Json;
+using ItAsset.Api.Infrastructure.Http;
+using ItAsset.Api.Modules.MasterData.Contracts;
+using ItAsset.Api.Modules.Users;
+using ItAsset.Api.Tests.Infrastructure;
+
+namespace ItAsset.Api.Tests.MasterData;
+
+[Collection(ApiCollection.Name)]
+public class ContractsTests(ApiFactory factory) : IAsyncLifetime
+{
+    private const string Url = "/api/v1/contracts";
+    private static readonly DateOnly Start = new(2025, 4, 1);
+    private static readonly DateOnly End = new(2028, 3, 31);
+
+    public Task InitializeAsync() => factory.ResetDatabaseAsync();
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    private static SaveContractRequest Contract(Guid vendorId, string no = "C-001/2568", DateOnly? end = null) =>
+        new(no, vendorId, Start, end ?? End, "สัญญาบำรุงรักษา");
+
+    private static Task<HttpResponseMessage> PostAsync(HttpClient client, SaveContractRequest request) =>
+        client.PostAsJsonAsync(Url, request, ApiJson.Options);
+
+    [Fact]
+    public async Task Crud_roundtrip_returns_vendor_name()
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        var vendor = await factory.Data.CreateVendorAsync("บริษัท เอ จำกัด");
+
+        var created = await PostAsync(staff, Contract(vendor.Id));
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+        var contract = await created.ReadJsonAsync<ContractDto>();
+        contract.VendorName.Should().Be("บริษัท เอ จำกัด");
+        contract.StartDate.Should().Be(Start);
+
+        var updated = await staff.PutAsJsonAsync($"{Url}/{contract.Id}", Contract(vendor.Id, "C-002/2568"), ApiJson.Options);
+        updated.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await updated.ReadJsonAsync<ContractDto>()).ContractNo.Should().Be("C-002/2568");
+
+        (await staff.DeleteAsync($"{Url}/{contract.Id}")).StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task Contract_requires_existing_vendor()
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+
+        var response = await PostAsync(staff, Contract(Guid.NewGuid()));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Errors!["vendorId"].Should().Equal("ไม่พบผู้ขายที่เลือก");
+    }
+
+    [Fact]
+    public async Task End_before_start_returns_400()
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        var vendor = await factory.Data.CreateVendorAsync();
+
+        var response = await PostAsync(staff, Contract(vendor.Id, end: Start.AddDays(-1)));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Errors!["endDate"].Should().Equal("วันสิ้นสุดต้องไม่ก่อนวันเริ่ม");
+    }
+
+    [Fact]
+    public async Task Contract_no_whitespace_is_normalized()
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        var vendor = await factory.Data.CreateVendorAsync();
+
+        var response = await PostAsync(staff, Contract(vendor.Id, " จพ.(สบส.)  038/2568 "));
+
+        (await response.ReadJsonAsync<ContractDto>()).ContractNo.Should().Be("จพ.(สบส.) 038/2568");
+    }
+
+    [Fact]
+    public async Task Duplicate_contract_no_returns_409()
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        var vendor = await factory.Data.CreateVendorAsync();
+        await factory.Data.CreateContractAsync(vendor.Id, "C-001/2568");
+
+        var response = await PostAsync(staff, Contract(vendor.Id, "C-001/2568"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await response.ReadProblemAsync()).Detail.Should().Be("เลขที่สัญญา 'C-001/2568' มีอยู่แล้ว");
+    }
+
+    [Fact]
+    public async Task List_filters_by_vendor()
+    {
+        var user = await factory.CreateClientAsAsync(UserRole.User);
+        var first = await factory.Data.CreateVendorAsync("บริษัท หนึ่ง");
+        var second = await factory.Data.CreateVendorAsync("บริษัท สอง");
+        await factory.Data.CreateContractAsync(first.Id, "A-1");
+        await factory.Data.CreateContractAsync(second.Id, "B-1");
+
+        var page = await (await user.GetAsync($"{Url}?vendorId={second.Id}")).ReadJsonAsync<PagedResult<ContractDto>>();
+
+        page.Items.Select(c => c.ContractNo).Should().Equal("B-1");
+    }
+
+    [Fact]
+    public async Task User_role_cannot_write()
+    {
+        var user = await factory.CreateClientAsAsync(UserRole.User);
+        var vendor = await factory.Data.CreateVendorAsync();
+
+        (await PostAsync(user, Contract(vendor.Id))).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+}

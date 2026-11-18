@@ -2,8 +2,10 @@ using System.Text.RegularExpressions;
 using FluentValidation;
 using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Modules.MasterData.Categories;
+using ItAsset.Api.Modules.MasterData.Contracts;
 using ItAsset.Api.Modules.MasterData.Departments;
 using ItAsset.Api.Modules.MasterData.Locations;
+using ItAsset.Api.Modules.MasterData.Vendors;
 
 namespace ItAsset.Api.Modules.MasterData;
 
@@ -15,6 +17,8 @@ public static class MasterDataEndpoints
         api.MapDepartments();
         api.MapLocations();
         api.MapCategories();
+        api.MapVendors();
+        api.MapContracts();
         return api;
     }
 }
