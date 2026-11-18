@@ -1,10 +1,12 @@
 # ความคืบหน้างานข้ามคืน (Phase 2–5)
 
 STATUS: IN_PROGRESS
-ขั้นตอนปัจจุบัน: Stage G เสร็จ (Phase 4 complete) → ถัดไป Stage H (Phase 5: ตรวจนับ)
-ขั้นถัดไป: เริ่ม Task 1 ของ `docs/superpowers/plans/2026-11-19-phase-5-stock-count.md` (แผนเขียนแล้ว) — ตาราง stock_counts/stock_count_items + เปิดรอบ; จากนั้นสแกน, ปิดรอบ, รายงาน #6 (เพิ่มใน report-service + `ReportDefinitions`), frontend, ตรวจปิดเฟส; แล้ว Stage I (docker compose ทั้งชุด + smoke test + รีวิวทั้งโปรเจกต์ + OWNER-CHECKLIST ภาษาไทย)
+ขั้นตอนปัจจุบัน: Stage I (ปิดโปรเจกต์) — Phase 5 complete แล้ว, รีวิวทั้งโปรเจกต์เสร็จ (`docs/overnight/final-review.md`), High ที่พบ (F-1) แก้แล้ว; ยังเหลือ "requirement ที่ขาด" ตามรีวิว จึงยังไม่เขียน DONE
+ขั้นถัดไป (ตามลำดับ): (1) รายงาน #6 แถวว่างของรายการ FOUND (F-5/phase-5 M2) — แก้ jrxml ให้กรองที่ระดับข้อมูล; (2) ล็อกแถว asset ตอนเปิดรอบตรวจนับกันชนกับการจำหน่าย (phase-5 M3); (3) F-3: mask license key ใน `raw_scan` ให้ครบ (re-mask/verify ใน LicenseKeyMaintenance); (4) F-8: เทสต์ audit ของ loan/repair/movement/disposal + เปลี่ยนเทสต์ mask ของ stock count เดิมให้ไม่ว่างเปล่า (M1); (5) พิมพ์ฉลาก QR จากการเลือกหลายแถวในหน้ารายการทรัพย์สิน; (6) F-4 เอกสาร/ตัวเลือกให้ API บนเครื่องเรียก report-service ได้ใน dev; (7) F-7 ย้าย endpoint เขียนของ Phase 1 ไปใช้ StaffGuard; จากนั้นรัน compose smoke ซ้ำและเขียน DONE
 หมายเหตุ: ผู้ใช้สั่ง "ทำต่อไปเลย" หลังรอบก่อนเขียน DONE (DONE เดิมหมายถึงเฉพาะ Phase 2) จึงเปลี่ยนเป็น IN_PROGRESS
 
+**Phase 2, 3, 4 complete** (รีวิวใน phase-2/3/4-review.md)
+**Phase 5 complete** — รีวิว `docs/overnight/phase-5-review.md` (High 2 ข้อ: audit ของ scan/close/dispose และ mask key ของ asset ที่ตรงกัน — แก้แล้ว commit f1868e7)
 **Phase 3 complete** — รีวิว `docs/overnight/phase-3-review.md` (ไม่พบ Critical/High)
 **Phase 4 complete** — รีวิว `docs/overnight/phase-4-review.md` (ไม่พบ Critical/High; Medium M1–M3 ควรแก้ก่อน production โดยเฉพาะ M1 เขตเวลา และ M3 สิทธิ์อ่านความลับของ role รายงาน)
 
@@ -123,3 +125,25 @@ STATUS: IN_PROGRESS
 21. แดชบอร์ดเป็นหน้าแรกของ ADMIN/STAFF (เดิมคือรายการทรัพย์สิน) — แก้เทสต์ `nav.test.ts` และ `LoginPage.test.tsx` ตามนั้น
 22. API ที่รันบนเครื่อง (ไม่ใช่ใน compose) เข้า report-service ไม่ได้เพราะไม่เปิดพอร์ตตามสเปก; ใช้ compose รันทั้งชุดใน Stage I
 23. Medium M1–M3 ใน phase-4-review.md ยังไม่แก้
+
+
+## รอบ Phase 5 gate + Stage I (18:03–~18:35 UTC)
+รอบก่อนหน้า (16:03) ทำ Phase 5 Task 1–5 แล้วหมดเวลาโดยไม่ได้อัปเดต PROGRESS; รอบนี้รับต่อและพบว่า LOCK ค้าง (>2 ชม.) จึงเข้ารับงาน
+| งาน | commit |
+|---|---|
+| Phase 5 gate: แก้ H1 audit (scan/close/dispose) + H2 mask key ของ asset ที่สแกนตรง | f1868e7 |
+| F-1 (High): unassign/เปลี่ยนผู้ถือ ขณะมีคำขอยืมอนุมัติ → 409; F-2: mask key ใน symptom/resolution ของงานซ่อม | 2219afb |
+| Settings API `GET/PUT /settings` (admin, ตรวจสิทธิ์จาก DB, validate, audit) | feat(settings) |
+| หน้า "ตั้งค่าระบบ" (`/admin/settings`) | feat(web): settings page |
+
+**ผลทดสอบที่รันจริง (หลังแก้ล่าสุด):** backend `dotnet test` = **714 ผ่าน / 0 ไม่ผ่าน**; frontend vitest = **201 ผ่าน (32 ไฟล์)**, `npm run build` สำเร็จ, `npm run lint` 0 error; report-service JUnit = **19 ผ่าน / 0 ไม่ผ่าน** (รันก่อนแก้ backend รอบนี้ ไม่ได้แก้ report-service)
+
+**Smoke test (รันจริงกับ Postgres+MailHog ใน docker, API `dotnet run`, report-service ใน docker):** login → มอบหมาย asset (movement) → เปิดรอบตรวจนับ → สแกนรหัสระบบ (MISPLACED) และข้อความที่ไม่รู้จัก (NOT_FOUND พร้อมข้อความดิบ) → ปิดรอบ → ดาวน์โหลด PDF ผลตรวจนับและทะเบียนทรัพย์สิน (ภาษาไทยแสดงถูก) → ส่งอีเมลผ่าน SMTP จริงถึง MailHog สำเร็จ (ทดสอบผ่านเทสต์ชั่วคราวที่ลบแล้ว เพราะไม่มี endpoint สั่งรันสแกนทันที; ทั้งตัว worker รายวันที่เรียก digest ครอบคลุมด้วยเทสต์ double)
+- ยังไม่ได้ทดสอบ: `docker compose build report-service` — Maven ในคอนเทนเนอร์ติด TLS ของ proxy sandbox (`PKIX path building failed`); ใช้ jar ที่ build บนเครื่อง + runtime image เดียวกันแทน (ใน OWNER-CHECKLIST แล้ว)
+- สภาพแวดล้อมเพิ่ม: ต้องสร้าง `~/.docker-java.properties` (`api.version=1.44`) ก่อนรัน JUnit; pull `maven:3.9-eclipse-temurin-21`, `eclipse-temurin:21-jre` ผ่าน mirror.gcr.io/library; user dev ทั้งหมดรหัส `P@ssw0rd!`; API prefix คือ `/api/v1`
+
+### Decisions to confirm (รอบนี้)
+24. คำขอยืมที่อนุมัติแล้ว: บล็อกการ unassign และการเปลี่ยนผู้ถือ (โอนย้ายสถานที่/หน่วยงานยังทำได้) แทนการปิดคำขออัตโนมัติ — เลือกทางอนุรักษ์นิยม (แก้ F-1/P2-02)
+25. Settings API มีเฉพาะ `alertThresholdsDays` (ส่วน run-time และ role ผู้รับอีเมลยังกำหนดผ่าน config/ค่าคงที่)
+26. mask key ของ asset ที่ตรงกับการสแกนใช้ key ปัจจุบันเท่านั้น (key ที่ตั้งทีหลังไม่ถูก re-mask ย้อนหลังใน `raw_scan`) — F-3 ยังเปิดอยู่
+27. รายการที่เหลือจาก final-review.md (Medium/Low) ที่ยังไม่แก้: UTC ในรายงาน, ไม่มี connection pool/timeout ใน report-service, `report_ro` อ่าน password hash/plaintext key ได้ (M3 phase-4), ไม่มี catch-up ของรอบ 07:00 ที่พลาด, QrBaseUrl ไม่ถูกตรวจ, Loki/Grafana ของ report-service, Postman/README
