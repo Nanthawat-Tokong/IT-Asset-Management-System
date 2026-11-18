@@ -1,3 +1,8 @@
+import { createBrowserRouter, RouterProvider } from 'react-router'
+import { routes } from './routes'
+
+const router = createBrowserRouter(routes)
+
 export default function App() {
-  return <main className="p-6 text-lg font-semibold">ระบบจัดการครุภัณฑ์ไอที</main>
+  return <RouterProvider router={router} />
 }

@@ -1,0 +1,120 @@
+import type { AuthResponse, ProblemDetails } from '../types/api'
+
+const API_PREFIX = '/api/v1'
+const REFRESH_LOCK = 'itasset-refresh'
+
+export class ApiError extends Error {
+  status: number
+  title?: string
+  detail?: string
+  errors?: Record<string, string[]>
+  traceId?: string
+  code?: string
+
+  constructor(init: ProblemDetails & { status: number }) {
+    super(init.detail ?? init.title ?? `HTTP ${init.status}`)
+    this.name = 'ApiError'
+    this.status = init.status
+    this.title = init.title
+    this.detail = init.detail
+    this.errors = init.errors
+    this.traceId = init.traceId
+    this.code = init.code
+  }
+}
+
+export interface ApiFetchOptions {
+  method?: string
+  json?: unknown
+  signal?: AbortSignal
+}
+
+// The access token lives only in memory; the refresh token is an HttpOnly cookie.
+let accessToken: string | null = null
+let onAuthFailure: () => void = () => {}
+let refreshInFlight: Promise<AuthResponse | null> | null = null
+
+export function setAccessToken(token: string | null): void {
+  accessToken = token
+}
+
+export function setAuthFailureHandler(handler: () => void): void {
+  onAuthFailure = handler
+}
+
+/**
+ * Gets a new access token from the refresh cookie, or null when the session is over.
+ * Refresh tokens are single use, so tabs take turns: a tab reusing a spent token would end the session.
+ */
+export function refreshSession(): Promise<AuthResponse | null> {
+  refreshInFlight ??= withRefreshLock(requestRefresh).finally(() => {
+    refreshInFlight = null
+  })
+  return refreshInFlight
+}
+
+export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+  let response = await send(path, options)
+
+  if (response.status === 401 && !path.startsWith('/auth/')) {
+    const session = await refreshSession()
+    if (session) {
+      response = await send(path, options)
+    }
+    if (!session || response.status === 401) {
+      onAuthFailure()
+    }
+  }
+
+  if (!response.ok) {
+    throw await toApiError(response)
+  }
+
+  return (await readBody(response)) as T
+}
+
+function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+  const locks = globalThis.navigator?.locks
+  return locks ? (locks.request(REFRESH_LOCK, task) as Promise<T>) : task()
+}
+
+async function requestRefresh(): Promise<AuthResponse | null> {
+  const response = await fetch(`${API_PREFIX}/auth/refresh`, { method: 'POST', credentials: 'include' })
+  if (!response.ok) {
+    accessToken = null
+    return null
+  }
+
+  const session = (await response.json()) as AuthResponse
+  accessToken = session.accessToken
+  return session
+}
+
+function send(path: string, { method = 'GET', json, signal }: ApiFetchOptions): Promise<Response> {
+  const headers: Record<string, string> = {}
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`
+  if (json !== undefined) headers['Content-Type'] = 'application/json'
+
+  return fetch(`${API_PREFIX}${path}`, {
+    method,
+    headers,
+    credentials: 'include',
+    signal,
+    body: json === undefined ? undefined : JSON.stringify(json),
+  })
+}
+
+async function readBody(response: Response): Promise<unknown> {
+  const text = await response.text()
+  return text ? JSON.parse(text) : undefined
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  let problem: ProblemDetails = {}
+  try {
+    problem = (await readBody(response)) as ProblemDetails
+  } catch {
+    // A proxy error page is not JSON; the status alone still describes it.
+  }
+  return new ApiError({ ...problem, status: response.status })
+}

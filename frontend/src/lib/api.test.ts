@@ -1,0 +1,146 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { jsonResponse, mockFetch, problem } from '../test/helpers'
+import { ApiError, apiFetch, refreshSession, setAccessToken, setAuthFailureHandler } from './api'
+
+const session = { accessToken: 'new', expiresAt: '2030-01-01T00:00:00Z', user: { id: 'u1' } }
+
+function authHeader(init: RequestInit): string | undefined {
+  return (init.headers as Record<string, string>).Authorization
+}
+
+describe('apiFetch', () => {
+  beforeEach(() => {
+    setAccessToken('old')
+    setAuthFailureHandler(() => {})
+  })
+
+  it('adds the API prefix, credentials and bearer token', async () => {
+    const fetchMock = mockFetch(() => jsonResponse({ ok: true }))
+
+    await expect(apiFetch('/assets')).resolves.toEqual({ ok: true })
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/v1/assets')
+    expect(init?.credentials).toBe('include')
+    expect(authHeader(init!)).toBe('Bearer old')
+  })
+
+  it('sends JSON bodies', async () => {
+    const fetchMock = mockFetch(() => jsonResponse({}))
+
+    await apiFetch('/assets', { method: 'POST', json: { brand: 'HP' } })
+
+    const init = fetchMock.mock.calls[0][1]!
+    expect(init.method).toBe('POST')
+    expect(init.body).toBe('{"brand":"HP"}')
+    expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/json')
+  })
+
+  it('returns undefined for 204', async () => {
+    mockFetch(() => jsonResponse(undefined, 204))
+
+    await expect(apiFetch('/departments/1', { method: 'DELETE' })).resolves.toBeUndefined()
+  })
+
+  it('retries once after refreshing on 401', async () => {
+    let calls = 0
+    const fetchMock = mockFetch((path) => {
+      if (path === '/api/v1/auth/refresh') return jsonResponse(session)
+      calls += 1
+      return calls === 1 ? problem(401, 'กรุณาเข้าสู่ระบบ') : jsonResponse({ items: [] })
+    })
+
+    await expect(apiFetch('/assets')).resolves.toEqual({ items: [] })
+
+    const retry = fetchMock.mock.calls[2]
+    expect(retry[0]).toBe('/api/v1/assets')
+    expect(authHeader(retry[1]!)).toBe('Bearer new')
+  })
+
+  it('repeats the original body when retrying a save', async () => {
+    let saves = 0
+    const fetchMock = mockFetch((path) => {
+      if (path === '/api/v1/auth/refresh') return jsonResponse(session)
+      saves += 1
+      return saves === 1 ? problem(401, 'กรุณาเข้าสู่ระบบ') : jsonResponse({ id: 'a1' })
+    })
+
+    await apiFetch('/assets', { method: 'POST', json: { brand: 'HP' } })
+
+    expect(fetchMock.mock.calls[2][1]?.body).toBe('{"brand":"HP"}')
+  })
+
+  it('shares one refresh call across concurrent 401s', async () => {
+    const seen = new Map<string, number>()
+    const fetchMock = mockFetch((path) => {
+      if (path === '/api/v1/auth/refresh') return jsonResponse(session)
+      const count = (seen.get(path) ?? 0) + 1
+      seen.set(path, count)
+      return count === 1 ? problem(401, 'กรุณาเข้าสู่ระบบ') : jsonResponse({})
+    })
+
+    await Promise.all([apiFetch('/a'), apiFetch('/b'), apiFetch('/c')])
+
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/auth/refresh')).toHaveLength(1)
+  })
+
+  it('calls the auth failure handler when refresh fails', async () => {
+    const onFailure = vi.fn()
+    setAuthFailureHandler(onFailure)
+    mockFetch(() => problem(401, 'กรุณาเข้าสู่ระบบ'))
+
+    await expect(apiFetch('/assets')).rejects.toBeInstanceOf(ApiError)
+
+    expect(onFailure).toHaveBeenCalledOnce()
+  })
+
+  it('does not refresh for /auth/* calls', async () => {
+    const fetchMock = mockFetch(() => problem(401, 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'))
+
+    await expect(apiFetch('/auth/login', { method: 'POST', json: {} })).rejects.toMatchObject({ status: 401 })
+
+    expect(fetchMock).toHaveBeenCalledOnce()
+  })
+
+  it('throws ApiError with field errors on 400', async () => {
+    mockFetch(() => problem(400, 'ข้อมูลไม่ถูกต้อง', { code: ["รหัส 'IT' มีอยู่แล้ว"] }))
+
+    const error = await apiFetch('/departments').catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error).toMatchObject({
+      status: 400,
+      message: 'ข้อมูลไม่ถูกต้อง',
+      errors: { code: ["รหัส 'IT' มีอยู่แล้ว"] },
+      traceId: 'trace-1',
+    })
+  })
+
+  it('still throws ApiError when the error body is not JSON', async () => {
+    mockFetch(() => new Response('Bad gateway', { status: 502 }))
+
+    await expect(apiFetch('/assets')).rejects.toMatchObject({ status: 502 })
+  })
+})
+
+describe('refreshSession', () => {
+  it('stores the new token', async () => {
+    setAccessToken(null)
+    const fetchMock = mockFetch((path) => (path === '/api/v1/auth/refresh' ? jsonResponse(session) : jsonResponse({})))
+
+    await expect(refreshSession()).resolves.toMatchObject({ accessToken: 'new' })
+    await apiFetch('/assets')
+
+    expect(authHeader(fetchMock.mock.calls[1][1]!)).toBe('Bearer new')
+  })
+
+  it('returns null and forgets the token when refused', async () => {
+    setAccessToken('old')
+    const fetchMock = mockFetch((path) => (path === '/api/v1/auth/refresh' ? problem(401, 'x') : jsonResponse({})))
+
+    await expect(refreshSession()).resolves.toBeNull()
+    await apiFetch('/auth/me')
+
+    expect(authHeader(fetchMock.mock.calls[1][1]!)).toBeUndefined()
+  })
+})
