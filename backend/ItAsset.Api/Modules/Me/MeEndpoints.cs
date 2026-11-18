@@ -7,6 +7,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Modules.Me;
 
+/// <summary>What the person holding an asset may see. New fields must be safe for every user.</summary>
+public sealed record MyAssetDetailDto(
+    string AssetCode,
+    string? GovAssetNo,
+    string CategoryName,
+    string Brand,
+    string Model,
+    string? SerialNumber,
+    AssetStatus Status,
+    string LocationName,
+    string? DepartmentName,
+    DateOnly? WarrantyEnd,
+    string? ServiceDeskPhone);
+
 public static class MeEndpoints
 {
     public static RouteGroupBuilder MapMeEndpoints(this RouteGroupBuilder api)
@@ -26,6 +40,34 @@ public static class MeEndpoints
                     .Select(AssetsService.ToListItem)
                     .ToPagedResultAsync(page, ct);
                 return Results.Ok(assets);
+            });
+
+        // The answer is the same 404 for someone else's asset and for a code that does not exist,
+        // so asset codes cannot be probed through this address.
+        group.MapGet("/assets/by-code/{assetCode}", async (
+                string assetCode,
+                ICurrentUser currentUser,
+                AppDbContext db,
+                CancellationToken ct) =>
+            {
+                var userId = currentUser.UserId ?? throw new NotFoundException();
+                var code = assetCode.Trim().ToUpperInvariant();
+                var asset = await db.Assets.AsNoTracking()
+                    .Where(a => a.AssetCode == code && a.HolderUserId == userId && a.Status != AssetStatus.Disposed)
+                    .Select(a => new MyAssetDetailDto(
+                        a.AssetCode,
+                        a.GovAssetNo,
+                        a.Category.Name,
+                        a.Brand,
+                        a.Model,
+                        a.SerialNumber,
+                        a.Status,
+                        a.Location.Name,
+                        a.Department != null ? a.Department.Name : null,
+                        a.WarrantyEnd,
+                        a.Vendor != null ? a.Vendor.ServiceDeskPhone : null))
+                    .SingleOrDefaultAsync(ct);
+                return asset is null ? throw new NotFoundException() : Results.Ok(asset);
             });
 
         return api;

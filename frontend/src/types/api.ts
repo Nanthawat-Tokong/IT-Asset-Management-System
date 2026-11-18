@@ -158,6 +158,20 @@ export interface AssetListItemDto {
   warrantyEnd: string | null
 }
 
+export interface MyAssetDetailDto {
+  assetCode: string
+  govAssetNo: string | null
+  categoryName: string
+  brand: string
+  model: string
+  serialNumber: string | null
+  status: AssetStatus
+  locationName: string
+  departmentName: string | null
+  warrantyEnd: string | null
+  serviceDeskPhone: string | null
+}
+
 export interface AssetDetailDto {
   id: string
   assetCode: string

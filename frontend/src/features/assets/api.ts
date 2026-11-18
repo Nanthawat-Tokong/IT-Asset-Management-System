@@ -6,6 +6,7 @@ import type {
   AssetListItemDto,
   CreateAssetRequest,
   GovAssetNoProposal,
+  MyAssetDetailDto,
   Paged,
   ParseQrResponse,
   RevealedLicenseKey,
@@ -42,6 +43,14 @@ export function useMyAssets(params: QueryParams) {
     queryKey: [ASSETS_KEY, 'mine', params],
     queryFn: ({ signal }) => apiFetch<Paged<AssetListItemDto>>(`/me/assets${toQueryString(params)}`, { signal }),
     placeholderData: keepPreviousData,
+  })
+}
+
+export function useMyAssetByCode(code: string | undefined) {
+  return useQuery({
+    queryKey: [ASSETS_KEY, 'mine', 'by-code', code],
+    queryFn: ({ signal }) => apiFetch<MyAssetDetailDto>(`/me/assets/by-code/${encodeURIComponent(code ?? '')}`, { signal }),
+    enabled: Boolean(code),
   })
 }
 
