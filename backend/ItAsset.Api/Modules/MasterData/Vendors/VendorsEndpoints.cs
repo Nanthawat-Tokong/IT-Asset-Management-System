@@ -15,13 +15,13 @@ public static class VendorsEndpoints
 
     public static void MapVendors(this RouteGroupBuilder api)
     {
-        var group = api.MapGroup("/vendors").WithTags("MasterData");
+        var group = api.MapGroup("/vendors").WithTags("MasterData").RequireAuthorization(Policies.Staff);
 
         group.MapGet("/", ListAsync);
         group.MapGet("/{id:guid}", GetAsync);
-        group.MapPost("/", CreateAsync).WithValidation<SaveVendorRequest>().RequireAuthorization(Policies.Staff);
-        group.MapPut("/{id:guid}", UpdateAsync).WithValidation<SaveVendorRequest>().RequireAuthorization(Policies.Staff);
-        group.MapDelete("/{id:guid}", DeleteAsync).RequireAuthorization(Policies.Staff);
+        group.MapPost("/", CreateAsync).WithValidation<SaveVendorRequest>();
+        group.MapPut("/{id:guid}", UpdateAsync).WithValidation<SaveVendorRequest>();
+        group.MapDelete("/{id:guid}", DeleteAsync);
     }
 
     private static async Task<IResult> ListAsync(string? q, [AsParameters] PageQuery page, AppDbContext db, CancellationToken ct)

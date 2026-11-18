@@ -11,7 +11,7 @@ namespace ItAsset.Api.Modules.MasterData;
 
 public static class MasterDataEndpoints
 {
-    /// <summary>Reading is open to every signed-in user; each resource limits writing to Staff.</summary>
+    /// <summary>Vendors and contracts are for Staff only. The other lists can be read by anyone signed in, and written by Staff.</summary>
     public static RouteGroupBuilder MapMasterDataEndpoints(this RouteGroupBuilder api)
     {
         api.MapDepartments();

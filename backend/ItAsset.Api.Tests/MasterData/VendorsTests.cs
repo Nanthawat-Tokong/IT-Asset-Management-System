@@ -80,12 +80,44 @@ public class VendorsTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task User_role_can_read_but_not_write()
+    public async Task General_user_cannot_read_or_change_vendors()
     {
         var user = await factory.CreateClientAsAsync(UserRole.User);
+        var vendor = await factory.Data.CreateVendorAsync();
 
-        (await user.GetAsync(Url)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await user.GetAsync(Url)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await user.GetAsync($"{Url}/{vendor.Id}")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
         (await PostAsync(user, Vendor("บริษัท"))).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await user.PutAsJsonAsync($"{Url}/{vendor.Id}", Vendor("บริษัท"), ApiJson.Options)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await user.DeleteAsync($"{Url}/{vendor.Id}")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Theory]
+    [InlineData(UserRole.Admin)]
+    [InlineData(UserRole.Staff)]
+    public async Task Admin_and_staff_can_read_vendors(UserRole role)
+    {
+        var client = await factory.CreateClientAsAsync(role);
+        var vendor = await factory.Data.CreateVendorAsync();
+
+        (await client.GetAsync(Url)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await client.GetAsync($"{Url}/{vendor.Id}")).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Parallel_requests_each_get_the_answer_for_their_own_role()
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        var user = await factory.CreateClientAsAsync(UserRole.User);
+
+        var answers = await Task.WhenAll(Enumerable.Range(0, 20).Select(async i =>
+        {
+            var isStaff = i % 2 == 0;
+            var response = await (isStaff ? staff : user).GetAsync(Url);
+            return (isStaff, response.StatusCode);
+        }));
+
+        answers.Should().OnlyContain(a => a.StatusCode == (a.isStaff ? HttpStatusCode.OK : HttpStatusCode.Forbidden));
     }
 
     [Fact]

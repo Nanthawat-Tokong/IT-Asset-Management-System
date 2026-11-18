@@ -21,13 +21,13 @@ public static class ContractsEndpoints
 
     public static void MapContracts(this RouteGroupBuilder api)
     {
-        var group = api.MapGroup("/contracts").WithTags("MasterData");
+        var group = api.MapGroup("/contracts").WithTags("MasterData").RequireAuthorization(Policies.Staff);
 
         group.MapGet("/", ListAsync);
         group.MapGet("/{id:guid}", GetAsync);
-        group.MapPost("/", CreateAsync).WithValidation<SaveContractRequest>().RequireAuthorization(Policies.Staff);
-        group.MapPut("/{id:guid}", UpdateAsync).WithValidation<SaveContractRequest>().RequireAuthorization(Policies.Staff);
-        group.MapDelete("/{id:guid}", DeleteAsync).RequireAuthorization(Policies.Staff);
+        group.MapPost("/", CreateAsync).WithValidation<SaveContractRequest>();
+        group.MapPut("/{id:guid}", UpdateAsync).WithValidation<SaveContractRequest>();
+        group.MapDelete("/{id:guid}", DeleteAsync);
     }
 
     private static async Task<IResult> ListAsync(
