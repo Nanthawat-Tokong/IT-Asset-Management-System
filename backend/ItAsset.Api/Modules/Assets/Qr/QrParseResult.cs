@@ -14,7 +14,8 @@ public sealed record QrParseResult(
     string? ServiceDeskPhone = null,
     string? DepartmentName = null,
     string? SpecExtras = null,
-    string? UnreadWarranty = null)
+    string? UnreadWarranty = null,
+    bool HasLicenseKey = false)
 {
     /// <summary>False means nothing was understood: staff check the raw text and match it by hand.</summary>
     public bool IsRecognized =>
@@ -29,5 +30,6 @@ public sealed record QrParseResult(
         || VendorCode is not null
         || ServiceDeskPhone is not null
         || DepartmentName is not null
-        || SpecExtras is not null;
+        || SpecExtras is not null
+        || HasLicenseKey;
 }

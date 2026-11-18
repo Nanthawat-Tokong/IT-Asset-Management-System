@@ -55,11 +55,21 @@ public static partial class QrTextParser
             }
         }
 
-        return result with { SpecExtras = extras.Count > 0 ? string.Join('\n', extras) : null };
+        return result with
+        {
+            SpecExtras = extras.Count > 0 ? string.Join('\n', extras) : null,
+            HasLicenseKey = LicenseKeyText.Extract(string.Join('\n', lines)) is not null,
+        };
     }
 
     private static QrParseResult ReadLabel(QrParseResult result, string label, string value, List<string> extras)
     {
+        // The key itself never leaves through the parse result.
+        if (LicenseKeyText.IsLicenseLabel(label))
+        {
+            return result;
+        }
+
         if (SerialLabels.Contains(label))
         {
             return result with { SerialNumber = result.SerialNumber ?? value.ToUpperInvariant() };

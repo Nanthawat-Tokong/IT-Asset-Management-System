@@ -6,6 +6,7 @@ using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Infrastructure.Security;
 using ItAsset.Api.Infrastructure.Text;
 using ItAsset.Api.Infrastructure.Time;
+using ItAsset.Api.Modules.Assets.Qr;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -147,8 +148,15 @@ public sealed class AssetsService(
             throw new ValidationFailedException("holderUserId", ReferenceNotFound);
         }
 
-        await ApplyFieldsAsync(asset, request, ct);
-        StoreLicenseKey(asset, request.LicenseKey);
+        // A key scanned from a sticker is treated like a typed one. A typed key wins.
+        var licenseKey = TextNormalize.TrimToNull(request.LicenseKey) ?? LicenseKeyText.Extract(request.QrRaw);
+        if (licenseKey?.Length > AssetRules.MaxLicenseKeyLength)
+        {
+            throw new ValidationFailedException("licenseKey", "License Key ยาวเกินไป");
+        }
+
+        await ApplyFieldsAsync(asset, request, licenseKey, ct);
+        StoreLicenseKey(asset, licenseKey);
 
         // Last, so a rejected request does not use up a number.
         asset.AssetCode = await codes.NextAsync(ct);
@@ -160,7 +168,7 @@ public sealed class AssetsService(
     public async Task<AssetDetailDto> UpdateAsync(Guid id, UpdateAssetRequest request, CancellationToken ct)
     {
         var asset = await LoadForChangeAsync(id, request.RowVersion, ct);
-        await ApplyFieldsAsync(asset, request, ct);
+        await ApplyFieldsAsync(asset, request, CurrentLicenseKey(asset), ct);
         await db.SaveChangesAsync(ct);
         return await GetAsync(id, ct);
     }
@@ -168,13 +176,8 @@ public sealed class AssetsService(
     /// <summary>The only way to read a key. A reveal that cannot be recorded does not happen.</summary>
     public async Task<RevealedLicenseKey> RevealLicenseKeyAsync(Guid id, CancellationToken ct)
     {
-        var stored = await db.Assets.AsNoTracking()
-            .Where(a => a.Id == id)
-            .Select(a => new { a.LicenseKeyEncrypted, a.LicenseKey })
-            .SingleOrDefaultAsync(ct)
-            ?? throw new NotFoundException();
-
-        var licenseKey = stored.LicenseKeyEncrypted is { } encrypted ? licenseKeys.Unprotect(id, encrypted) : stored.LicenseKey;
+        var asset = await db.Assets.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id, ct) ?? throw new NotFoundException();
+        var licenseKey = CurrentLicenseKey(asset);
         if (licenseKey is null)
         {
             throw new NotFoundException("ไม่พบ License Key");
@@ -188,7 +191,10 @@ public sealed class AssetsService(
     public async Task<AssetDetailDto> UpdateLicenseKeyAsync(Guid id, UpdateLicenseKeyRequest request, CancellationToken ct)
     {
         var asset = await LoadForChangeAsync(id, request.RowVersion, ct);
-        StoreLicenseKey(asset, request.LicenseKey);
+        var licenseKey = TextNormalize.TrimToNull(request.LicenseKey);
+        StoreLicenseKey(asset, licenseKey);
+        asset.Spec = Masked(asset.Spec, licenseKey, AssetRules.MaxSpecLength, "spec");
+        asset.QrRaw = Masked(asset.QrRaw, licenseKey, AssetRules.MaxQrRawLength, "qrRaw");
         await db.SaveChangesAsync(ct);
         return await GetAsync(id, ct);
     }
@@ -211,14 +217,23 @@ public sealed class AssetsService(
         return asset;
     }
 
+    private string? CurrentLicenseKey(Asset asset) =>
+        asset.LicenseKeyEncrypted is { } encrypted ? licenseKeys.Unprotect(asset.Id, encrypted) : asset.LicenseKey;
+
     private void StoreLicenseKey(Asset asset, string? licenseKey)
     {
-        var value = TextNormalize.TrimToNull(licenseKey);
-        asset.LicenseKeyEncrypted = value is null ? null : licenseKeys.Protect(asset.Id, value);
-        asset.LicenseKey = licenseKeyOptions.Value.KeepPlaintextCopy ? value : null;
+        asset.LicenseKeyEncrypted = licenseKey is null ? null : licenseKeys.Protect(asset.Id, licenseKey);
+        asset.LicenseKey = licenseKeyOptions.Value.KeepPlaintextCopy ? licenseKey : null;
     }
 
-    private async Task ApplyFieldsAsync(Asset asset, IAssetFields fields, CancellationToken ct)
+    /// <summary>Free text is stored, audited and returned, so a license key must never stay in it.</summary>
+    private static string? Masked(string? text, string? licenseKey, int maxLength, string field)
+    {
+        var value = LicenseKeyText.Redact(TextNormalize.TrimToNull(text), licenseKey);
+        return value?.Length > maxLength ? throw new ValidationFailedException(field, "ข้อความยาวเกินไป") : value;
+    }
+
+    private async Task ApplyFieldsAsync(Asset asset, IAssetFields fields, string? licenseKey, CancellationToken ct)
     {
         // A value the asset already has stays valid even if that record was deactivated later.
         if (fields.CategoryId != asset.CategoryId
@@ -235,7 +250,7 @@ public sealed class AssetsService(
         asset.CategoryId = fields.CategoryId;
         asset.Brand = fields.Brand.Trim();
         asset.Model = fields.Model.Trim();
-        asset.Spec = TextNormalize.TrimToNull(fields.Spec);
+        asset.Spec = Masked(fields.Spec, licenseKey, AssetRules.MaxSpecLength, "spec");
         asset.SerialNumber = serial;
         asset.GovAssetNo = govAssetNo;
         asset.PurchaseDate = fields.PurchaseDate;
@@ -246,7 +261,7 @@ public sealed class AssetsService(
         asset.WarrantyEnd = fields.WarrantyEnd;
         asset.LicenseExpiry = fields.LicenseExpiry;
         asset.NextMaintenanceDate = fields.NextMaintenanceDate;
-        asset.QrRaw = TextNormalize.TrimToNull(fields.QrRaw);
+        asset.QrRaw = Masked(fields.QrRaw, licenseKey, AssetRules.MaxQrRawLength, "qrRaw");
         asset.Notes = TextNormalize.TrimToNull(fields.Notes);
     }
 

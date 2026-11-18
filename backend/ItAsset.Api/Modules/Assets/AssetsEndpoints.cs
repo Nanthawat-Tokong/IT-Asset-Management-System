@@ -36,7 +36,7 @@ public static class AssetsEndpoints
             Results.Ok(await assets.ProposeGovAssetNoAsync(categoryId, purchaseDate, ct)));
 
         group.MapPost("/parse-qr", async (ParseQrRequest request, QrMatchingService matching, CancellationToken ct) =>
-                Results.Ok(await matching.MatchAsync(QrTextParser.Parse(request.Text), ct)))
+                Results.Ok(await matching.MatchAsync(request.Text, ct)))
             .WithValidation<ParseQrRequest>();
 
         group.MapPost("/", async (CreateAssetRequest request, AssetsService assets, CancellationToken ct) =>

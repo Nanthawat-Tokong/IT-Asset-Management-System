@@ -7,8 +7,9 @@ namespace ItAsset.Api.Modules.Assets.Qr;
 /// <summary>Connects what a QR text says to records already in the system.</summary>
 public sealed class QrMatchingService(AppDbContext db)
 {
-    public async Task<ParseQrResponse> MatchAsync(QrParseResult parsed, CancellationToken ct)
+    public async Task<ParseQrResponse> MatchAsync(string text, CancellationToken ct)
     {
+        var parsed = QrTextParser.Parse(text);
         var contract = parsed.ContractNo is { } contractNo
             ? await db.Contracts.AsNoTracking()
                 .Where(c => c.ContractNo == contractNo)
@@ -20,7 +21,7 @@ public sealed class QrMatchingService(AppDbContext db)
         var departmentId = await FindDepartmentAsync(parsed, ct);
         var existing = await FindAssetAsync(parsed, ct);
 
-        return new ParseQrResponse(parsed, vendorId, contract?.Id, departmentId, existing);
+        return new ParseQrResponse(parsed, vendorId, contract?.Id, departmentId, existing, LicenseKeyText.Redact(text)!);
     }
 
     private async Task<Guid?> FindVendorAsync(QrParseResult parsed, CancellationToken ct)
