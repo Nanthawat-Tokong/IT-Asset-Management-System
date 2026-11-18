@@ -37,3 +37,11 @@ export const entityTypeLabel: Record<string, string> = {
   Vendor: 'ผู้ขาย',
   Contract: 'สัญญา',
 }
+
+export const movementTypeLabel = {
+  ASSIGN: 'มอบหมาย',
+  UNASSIGN: 'คืนเข้าคลัง',
+  TRANSFER: 'โอนย้าย',
+  LOAN_OUT: 'ให้ยืม',
+  LOAN_RETURN: 'รับคืน',
+} as const

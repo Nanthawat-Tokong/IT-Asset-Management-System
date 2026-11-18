@@ -1,16 +1,9 @@
 import { Spinner } from '../../components/Spinner'
 import { formatThaiDateTime } from '../../lib/dates'
 import { errorMessage } from '../../lib/forms'
-import type { MovementDto, MovementType } from '../../types/api'
+import { movementTypeLabel } from '../../lib/labels'
+import type { MovementDto } from '../../types/api'
 import { useMovements } from './api'
-
-export const movementTypeLabel: Record<MovementType, string> = {
-  ASSIGN: 'มอบหมาย',
-  UNASSIGN: 'คืนเข้าคลัง',
-  TRANSFER: 'โอนย้าย',
-  LOAN_OUT: 'ให้ยืม',
-  LOAN_RETURN: 'รับคืน',
-}
 
 function change(from: string | null, to: string | null): string | null {
   if (from === to) return null
