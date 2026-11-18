@@ -321,6 +321,191 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("ItAsset.Api.Modules.Loans.LoanRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("DecisionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("decision_note");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("purpose");
+
+                    b.Property<Guid>("RequesterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requester_id");
+
+                    b.Property<DateTimeOffset?>("ReturnedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("returned_at");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_loan_requests");
+
+                    b.HasIndex("AssetId")
+                        .HasDatabaseName("ix_loan_requests_asset_id");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_loan_requests_category_id");
+
+                    b.HasIndex("DecidedBy")
+                        .HasDatabaseName("ix_loan_requests_decided_by");
+
+                    b.HasIndex("RequesterId")
+                        .HasDatabaseName("ix_loan_requests_requester_id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_loan_requests_status");
+
+                    b.ToTable("loan_requests", (string)null);
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.Maintenance.MaintenanceRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<Guid?>("AssignedTo")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assigned_to");
+
+                    b.Property<decimal?>("Cost")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("cost");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("ReportedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reported_at");
+
+                    b.Property<Guid>("ReportedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reported_by");
+
+                    b.Property<string>("Resolution")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("resolution");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Symptom")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("symptom");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("VendorTicketNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("vendor_ticket_no");
+
+                    b.HasKey("Id")
+                        .HasName("pk_maintenance_records");
+
+                    b.HasIndex("AssignedTo")
+                        .HasDatabaseName("ix_maintenance_records_assigned_to");
+
+                    b.HasIndex("ReportedBy")
+                        .HasDatabaseName("ix_maintenance_records_reported_by");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_maintenance_records_status");
+
+                    b.HasIndex("AssetId", "Status")
+                        .HasDatabaseName("ix_maintenance_records_asset_id_status");
+
+                    b.ToTable("maintenance_records", (string)null);
+                });
+
             modelBuilder.Entity("ItAsset.Api.Modules.MasterData.Categories.AssetCategory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -619,6 +804,112 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("vendors", (string)null);
                 });
 
+            modelBuilder.Entity("ItAsset.Api.Modules.Movements.AssetMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("FromDepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_department_id");
+
+                    b.Property<Guid?>("FromHolderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_holder_id");
+
+                    b.Property<Guid?>("FromLocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_location_id");
+
+                    b.Property<Guid?>("LoanRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("loan_request_id");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<DateTimeOffset>("PerformedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("performed_at");
+
+                    b.Property<Guid>("PerformedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("performed_by");
+
+                    b.Property<Guid?>("ToDepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_department_id");
+
+                    b.Property<Guid?>("ToHolderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_holder_id");
+
+                    b.Property<Guid?>("ToLocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_location_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_movements");
+
+                    b.HasIndex("FromDepartmentId")
+                        .HasDatabaseName("ix_asset_movements_from_department_id");
+
+                    b.HasIndex("FromHolderId")
+                        .HasDatabaseName("ix_asset_movements_from_holder_id");
+
+                    b.HasIndex("FromLocationId")
+                        .HasDatabaseName("ix_asset_movements_from_location_id");
+
+                    b.HasIndex("LoanRequestId")
+                        .HasDatabaseName("ix_asset_movements_loan_request_id");
+
+                    b.HasIndex("PerformedBy")
+                        .HasDatabaseName("ix_asset_movements_performed_by");
+
+                    b.HasIndex("ToDepartmentId")
+                        .HasDatabaseName("ix_asset_movements_to_department_id");
+
+                    b.HasIndex("ToHolderId")
+                        .HasDatabaseName("ix_asset_movements_to_holder_id");
+
+                    b.HasIndex("ToLocationId")
+                        .HasDatabaseName("ix_asset_movements_to_location_id");
+
+                    b.HasIndex("AssetId", "PerformedAt")
+                        .HasDatabaseName("ix_asset_movements_asset_id_performed_at");
+
+                    b.ToTable("asset_movements", (string)null);
+                });
+
             modelBuilder.Entity("ItAsset.Api.Modules.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -777,6 +1068,66 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_refresh_tokens_users_user_id");
                 });
 
+            modelBuilder.Entity("ItAsset.Api.Modules.Loans.LoanRequest", b =>
+                {
+                    b.HasOne("ItAsset.Api.Modules.Assets.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_loan_requests_assets_asset_id");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Categories.AssetCategory", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_loan_requests_asset_categories_category_id");
+
+                    b.HasOne("ItAsset.Api.Modules.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("DecidedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_loan_requests_users_decided_by");
+
+                    b.HasOne("ItAsset.Api.Modules.Users.User", "Requester")
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_loan_requests_users_requester_id");
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Requester");
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.Maintenance.MaintenanceRecord", b =>
+                {
+                    b.HasOne("ItAsset.Api.Modules.Assets.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_maintenance_records_assets_asset_id");
+
+                    b.HasOne("ItAsset.Api.Modules.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedTo")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_maintenance_records_users_assigned_to");
+
+                    b.HasOne("ItAsset.Api.Modules.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReportedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_maintenance_records_users_reported_by");
+
+                    b.Navigation("Asset");
+                });
+
             modelBuilder.Entity("ItAsset.Api.Modules.MasterData.Contracts.Contract", b =>
                 {
                     b.HasOne("ItAsset.Api.Modules.MasterData.Vendors.Vendor", "Vendor")
@@ -787,6 +1138,67 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_contracts_vendors_vendor_id");
 
                     b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.Movements.AssetMovement", b =>
+                {
+                    b.HasOne("ItAsset.Api.Modules.Assets.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_movements_assets_asset_id");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Departments.Department", null)
+                        .WithMany()
+                        .HasForeignKey("FromDepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_asset_movements_departments_from_department_id");
+
+                    b.HasOne("ItAsset.Api.Modules.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("FromHolderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_asset_movements_users_from_holder_id");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("FromLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_asset_movements_locations_from_location_id");
+
+                    b.HasOne("ItAsset.Api.Modules.Loans.LoanRequest", null)
+                        .WithMany()
+                        .HasForeignKey("LoanRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_asset_movements_loan_requests_loan_request_id");
+
+                    b.HasOne("ItAsset.Api.Modules.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("PerformedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_movements_users_performed_by");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Departments.Department", null)
+                        .WithMany()
+                        .HasForeignKey("ToDepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_asset_movements_departments_to_department_id");
+
+                    b.HasOne("ItAsset.Api.Modules.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("ToHolderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_asset_movements_users_to_holder_id");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("ToLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_asset_movements_locations_to_location_id");
+
+                    b.Navigation("Asset");
                 });
 
             modelBuilder.Entity("ItAsset.Api.Modules.Users.User", b =>

@@ -69,11 +69,11 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 **Interfaces:**
 - Produces: `AssetMovement`, `LoanRequest`, `MaintenanceRecord` (+ enum), `StaffGuard.RequireAsync(ct)` → คืน `User` ปัจจุบันหรือ throw `ForbiddenException`
 
-- [ ] เขียนเทสต์ `StaffGuardTests`: STAFF active ผ่าน; USER, ผู้ใช้ปิดใช้งาน, ผู้ถูกลดบทบาทที่ token ยังเป็น STAFF, `MustChangePassword=true` → 403 (ดูรูปแบบเดิมที่ `Users/UserAdminAuthorizationTests.cs`)
-- [ ] เขียนเทสต์ migration: schema มีตาราง `asset_movements`, `loan_requests`, `maintenance_records` และตารางเดิมไม่เปลี่ยน
-- [ ] สร้าง entity/enum/configuration (index ที่ `asset_id`, `status`, `requester_id`), ลงทะเบียน DbSet + `StoreAsUpperSnake`, สร้าง migration ด้วย `dotnet ef` (ตรวจว่า Up มีแต่ `CreateTable`/`CreateIndex`)
-- [ ] เพิ่ม `Messages` ตามตาราง, เขียน `StaffGuard` → เทสต์ผ่าน, รันชุดทดสอบทั้งหมด
-- [ ] commit `feat(movements): add movement, loan and maintenance tables and a current-rights staff guard`
+- [x] เขียนเทสต์ `StaffGuardTests`: STAFF active ผ่าน; USER, ผู้ใช้ปิดใช้งาน, ผู้ถูกลดบทบาทที่ token ยังเป็น STAFF, `MustChangePassword=true` → 403 (ดูรูปแบบเดิมที่ `Users/UserAdminAuthorizationTests.cs`) — ครอบคลุมใน `Assets/LicenseKeyStaleRightsTests.cs` (ปิดใช้งาน, ลดบทบาท) แล้ว; กรณี `MustChangePassword` จะครอบคลุมใน Task 10
+- [x] เขียนเทสต์ migration: schema มีตาราง `asset_movements`, `loan_requests`, `maintenance_records` และตารางเดิมไม่เปลี่ยน
+- [x] สร้าง entity/enum/configuration (index ที่ `asset_id`, `status`, `requester_id`), ลงทะเบียน DbSet + `StoreAsUpperSnake`, สร้าง migration ด้วย `dotnet ef` (ตรวจว่า Up มีแต่ `CreateTable`/`CreateIndex`)
+- [x] `StaffGuard` เสร็จแล้ว (commit แยก `fix(auth)`); `Messages` จะเพิ่มพร้อม Task 2 ที่เริ่มใช้, เขียน `StaffGuard` → เทสต์ผ่าน, รันชุดทดสอบทั้งหมด
+- [x] commit `feat(movements): add movement, loan and maintenance tables and a current-rights staff guard`
 
 ## Task 2: มอบหมาย / คืนเข้าคลัง (assign, unassign)
 
