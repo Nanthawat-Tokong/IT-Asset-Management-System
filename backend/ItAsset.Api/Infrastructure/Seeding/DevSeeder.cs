@@ -1,5 +1,6 @@
 using ItAsset.Api.Infrastructure.Auth;
 using ItAsset.Api.Infrastructure.Persistence;
+using ItAsset.Api.Infrastructure.Security;
 using ItAsset.Api.Infrastructure.Time;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.MasterData.Categories;
@@ -17,6 +18,7 @@ public sealed class DevSeeder(
     AppDbContext db,
     IPasswordHasher passwordHasher,
     AssetCodeGenerator assetCodes,
+    ILicenseKeyProtector licenseKeys,
     TimeProvider timeProvider)
 {
     /// <summary>Shared by the sample accounts. Never used outside development.</summary>
@@ -149,8 +151,10 @@ public sealed class DevSeeder(
         var purchaseDate = coverageEnd.AddYears(-3);
 
         var status = (AssetStatus)random.Next((int)AssetStatus.InUse, (int)AssetStatus.Repair + 1);
+        var assetId = Guid.CreateVersion7();
         var asset = new Asset
         {
+            Id = assetId,
             AssetCode = await assetCodes.NextAsync(ct),
             CategoryId = category.Id,
             Brand = brand,
@@ -162,7 +166,7 @@ public sealed class DevSeeder(
             VendorId = vendor.Id,
             WarrantyStart = isSoftware ? null : purchaseDate,
             WarrantyEnd = isSoftware ? null : coverageEnd,
-            LicenseKey = isSoftware ? $"DEMO-{number:D4}-{random.Next(1000, 9999)}" : null,
+            LicenseKeyEncrypted = isSoftware ? licenseKeys.Protect(assetId, $"DEMO-{number:D4}-{random.Next(1000, 9999)}") : null,
             LicenseExpiry = isSoftware ? coverageEnd : null,
             LocationId = locations[random.Next(locations.Length)].Id,
             Status = status,

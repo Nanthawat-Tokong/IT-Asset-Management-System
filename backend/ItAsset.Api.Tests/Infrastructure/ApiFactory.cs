@@ -25,6 +25,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string DefaultPassword = "Passw0rd!";
 
     private const int FastBcryptWorkFactor = 4;
+    private const string LicenseEncryptionKey = "dGVzdC1saWNlbnNlLWtleS0wMTIzNDU2Nzg5YWJjZGU=";
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:16-alpine").Build();
 
@@ -172,6 +173,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Logging:LokiUrl", "");
         builder.UseSetting("Jwt:SigningKey", "test-signing-key-that-is-long-enough-0123456789");
         builder.UseSetting("RateLimit:LoginPermitPerMinute", "1000");
+        builder.UseSetting("LicenseKeys:ActiveKeyId", "1");
+        builder.UseSetting("LicenseKeys:Keys:1", LicenseEncryptionKey);
 
         builder.ConfigureTestServices(services =>
         {

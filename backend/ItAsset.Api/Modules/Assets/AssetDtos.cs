@@ -18,7 +18,6 @@ public interface IAssetFields
     Guid? ContractId { get; }
     DateOnly? WarrantyStart { get; }
     DateOnly? WarrantyEnd { get; }
-    string? LicenseKey { get; }
     DateOnly? LicenseExpiry { get; }
     DateOnly? NextMaintenanceDate { get; }
     string? QrRaw { get; }
@@ -62,7 +61,6 @@ public sealed record UpdateAssetRequest(
     Guid? ContractId,
     DateOnly? WarrantyStart,
     DateOnly? WarrantyEnd,
-    string? LicenseKey,
     DateOnly? LicenseExpiry,
     DateOnly? NextMaintenanceDate,
     string? QrRaw,
@@ -89,7 +87,7 @@ public sealed record AssetDetailDto(
     string? ContractNo,
     DateOnly? WarrantyStart,
     DateOnly? WarrantyEnd,
-    string? LicenseKey,
+    bool HasLicenseKey,
     DateOnly? LicenseExpiry,
     Guid LocationId,
     string LocationName,
@@ -118,3 +116,8 @@ public sealed record AssetListItemDto(
     string? DepartmentName,
     string? HolderName,
     DateOnly? WarrantyEnd);
+
+public sealed record RevealedLicenseKey(string LicenseKey);
+
+/// <summary>Sets a new key, or removes the key when <see cref="LicenseKey"/> is null.</summary>
+public sealed record UpdateLicenseKeyRequest(string? LicenseKey, [property: JsonRequired] uint RowVersion);

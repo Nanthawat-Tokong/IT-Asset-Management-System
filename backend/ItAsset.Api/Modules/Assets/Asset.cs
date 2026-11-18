@@ -26,7 +26,10 @@ public class Asset : Entity
     public Contract? Contract { get; set; }
     public DateOnly? WarrantyStart { get; set; }
     public DateOnly? WarrantyEnd { get; set; }
+    /// <summary>Old plain text column. Kept until every value is encrypted and a restore has been proven.</summary>
     public string? LicenseKey { get; set; }
+    /// <summary>AES-256-GCM, see <c>LicenseKeyProtector</c>. Takes priority over <see cref="LicenseKey"/>.</summary>
+    public string? LicenseKeyEncrypted { get; set; }
     public DateOnly? LicenseExpiry { get; set; }
     public Guid LocationId { get; set; }
     public Location Location { get; set; } = null!;

@@ -9,4 +9,5 @@ public enum AuditAction
     LoginFailed,
     RoleChange,
     Export,
+    LicenseKeyReveal,
 }

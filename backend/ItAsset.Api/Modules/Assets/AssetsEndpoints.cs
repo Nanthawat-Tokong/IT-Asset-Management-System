@@ -1,5 +1,6 @@
 using ItAsset.Api.Infrastructure.Auth;
 using ItAsset.Api.Infrastructure.Http;
+using ItAsset.Api.Infrastructure.Security;
 using ItAsset.Api.Modules.Assets.Qr;
 
 namespace ItAsset.Api.Modules.Assets;
@@ -8,6 +9,12 @@ public static class AssetsEndpoints
 {
     public static IServiceCollection AddAssetsModule(this IServiceCollection services)
     {
+        services.AddOptions<LicenseKeyOptions>()
+            .BindConfiguration(LicenseKeyOptions.Section)
+            .Validate(options => options.HasValidKeys, "LicenseKeys needs an ActiveKeyId with a Base64 key of 32 bytes.")
+            .ValidateOnStart();
+        services.AddSingleton<ILicenseKeyProtector, LicenseKeyProtector>();
+
         services.AddScoped<AssetCodeGenerator>();
         services.AddScoped<AssetsService>();
         services.AddScoped<QrMatchingService>();
@@ -48,6 +55,17 @@ public static class AssetsEndpoints
         group.MapPut("/{id:guid}", async (Guid id, UpdateAssetRequest request, AssetsService assets, CancellationToken ct) =>
                 Results.Ok(await assets.UpdateAsync(id, request, ct)))
             .WithValidation<UpdateAssetRequest>();
+
+        group.MapPost("/{id:guid}/license-key/reveal", async (Guid id, AssetsService assets, HttpResponse response, CancellationToken ct) =>
+            {
+                var licenseKey = await assets.RevealLicenseKeyAsync(id, ct);
+                response.Headers.CacheControl = "no-store";
+                return Results.Ok(licenseKey);
+            });
+
+        group.MapPut("/{id:guid}/license-key", async (Guid id, UpdateLicenseKeyRequest request, AssetsService assets, CancellationToken ct) =>
+                Results.Ok(await assets.UpdateLicenseKeyAsync(id, request, ct)))
+            .WithValidation<UpdateLicenseKeyRequest>();
 
         return api;
     }

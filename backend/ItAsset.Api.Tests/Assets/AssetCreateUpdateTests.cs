@@ -69,7 +69,6 @@ public class AssetCreateUpdateTests(ApiFactory factory) : IAsyncLifetime
         asset.ContractId,
         asset.WarrantyStart,
         asset.WarrantyEnd,
-        asset.LicenseKey,
         asset.LicenseExpiry,
         asset.NextMaintenanceDate,
         asset.QrRaw,
@@ -351,7 +350,7 @@ public class AssetCreateUpdateTests(ApiFactory factory) : IAsyncLifetime
     {
         var asset = await CreateAsync(NewAsset() with { LicenseKey = "SECRET-1" });
 
-        await _staff.PutAsJsonAsync($"{Url}/{asset.Id}", UpdateOf(asset) with { LicenseKey = "SECRET-2" }, ApiJson.Options);
+        await _staff.PutAsJsonAsync($"{Url}/{asset.Id}/license-key", new { licenseKey = "SECRET-2", rowVersion = asset.RowVersion }, ApiJson.Options);
 
         var id = asset.Id.ToString();
         var audit = await factory.QueryAsync(db => db.AuditLogs.AsNoTracking()

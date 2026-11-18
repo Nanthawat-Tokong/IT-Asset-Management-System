@@ -28,7 +28,6 @@ public sealed class AssetFieldsValidator : AbstractValidator<IAssetFields>
         RuleFor(x => x.Spec).MaximumLength(AssetRules.MaxSpecLength);
         RuleFor(x => x.SerialNumber).MaximumLength(AssetRules.MaxSerialLength);
         RuleFor(x => x.GovAssetNo).MaximumLength(AssetRules.MaxGovAssetNoLength);
-        RuleFor(x => x.LicenseKey).MaximumLength(AssetRules.MaxLicenseKeyLength);
         RuleFor(x => x.QrRaw).MaximumLength(AssetRules.MaxQrRawLength);
         RuleFor(x => x.Notes).MaximumLength(AssetRules.MaxNotesLength);
         RuleFor(x => x.PurchasePrice)
@@ -50,6 +49,7 @@ public sealed class CreateAssetRequestValidator : AbstractValidator<CreateAssetR
     public CreateAssetRequestValidator()
     {
         Include(new AssetFieldsValidator());
+        RuleFor(x => x.LicenseKey).MaximumLength(AssetRules.MaxLicenseKeyLength);
         RuleFor(x => x.LocationId).NotEmpty().WithMessage("กรุณาเลือกสถานที่");
         RuleFor(x => x.Status)
             .Must(status => status is AssetStatus.InUse or AssetStatus.Spare)
@@ -63,4 +63,12 @@ public sealed class CreateAssetRequestValidator : AbstractValidator<CreateAssetR
 public sealed class UpdateAssetRequestValidator : AbstractValidator<UpdateAssetRequest>
 {
     public UpdateAssetRequestValidator() => Include(new AssetFieldsValidator());
+}
+
+public sealed class UpdateLicenseKeyRequestValidator : AbstractValidator<UpdateLicenseKeyRequest>
+{
+    public UpdateLicenseKeyRequestValidator() =>
+        RuleFor(x => x.LicenseKey)
+            .Must(key => key is null || !string.IsNullOrWhiteSpace(key)).WithMessage("กรุณาระบุ License Key")
+            .MaximumLength(AssetRules.MaxLicenseKeyLength);
 }

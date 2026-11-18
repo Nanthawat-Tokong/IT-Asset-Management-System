@@ -1,14 +1,23 @@
 using System.Linq.Expressions;
+using ItAsset.Api.Infrastructure.Audit;
 using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Persistence;
+using ItAsset.Api.Infrastructure.Security;
 using ItAsset.Api.Infrastructure.Text;
 using ItAsset.Api.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace ItAsset.Api.Modules.Assets;
 
-public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes, TimeProvider timeProvider)
+public sealed class AssetsService(
+    AppDbContext db,
+    AssetCodeGenerator codes,
+    TimeProvider timeProvider,
+    ILicenseKeyProtector licenseKeys,
+    IOptions<LicenseKeyOptions> licenseKeyOptions,
+    IAuditWriter audit)
 {
     private const string ReferenceNotFound = "ไม่พบข้อมูลที่เลือกหรือถูกปิดใช้งาน";
 
@@ -46,7 +55,7 @@ public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes, Tim
         a.Contract != null ? a.Contract.ContractNo : null,
         a.WarrantyStart,
         a.WarrantyEnd,
-        a.LicenseKey,
+        a.LicenseKeyEncrypted != null || a.LicenseKey != null,
         a.LicenseExpiry,
         a.LocationId,
         a.Location.Name,
@@ -139,6 +148,7 @@ public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes, Tim
         }
 
         await ApplyFieldsAsync(asset, request, ct);
+        StoreLicenseKey(asset, request.LicenseKey);
 
         // Last, so a rejected request does not use up a number.
         asset.AssetCode = await codes.NextAsync(ct);
@@ -149,6 +159,42 @@ public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes, Tim
 
     public async Task<AssetDetailDto> UpdateAsync(Guid id, UpdateAssetRequest request, CancellationToken ct)
     {
+        var asset = await LoadForChangeAsync(id, request.RowVersion, ct);
+        await ApplyFieldsAsync(asset, request, ct);
+        await db.SaveChangesAsync(ct);
+        return await GetAsync(id, ct);
+    }
+
+    /// <summary>The only way to read a key. A reveal that cannot be recorded does not happen.</summary>
+    public async Task<RevealedLicenseKey> RevealLicenseKeyAsync(Guid id, CancellationToken ct)
+    {
+        var stored = await db.Assets.AsNoTracking()
+            .Where(a => a.Id == id)
+            .Select(a => new { a.LicenseKeyEncrypted, a.LicenseKey })
+            .SingleOrDefaultAsync(ct)
+            ?? throw new NotFoundException();
+
+        var licenseKey = stored.LicenseKeyEncrypted is { } encrypted ? licenseKeys.Unprotect(id, encrypted) : stored.LicenseKey;
+        if (licenseKey is null)
+        {
+            throw new NotFoundException("ไม่พบ License Key");
+        }
+
+        audit.Add(AuditAction.LicenseKeyReveal, nameof(Asset), id.ToString());
+        await db.SaveChangesAsync(ct);
+        return new RevealedLicenseKey(licenseKey);
+    }
+
+    public async Task<AssetDetailDto> UpdateLicenseKeyAsync(Guid id, UpdateLicenseKeyRequest request, CancellationToken ct)
+    {
+        var asset = await LoadForChangeAsync(id, request.RowVersion, ct);
+        StoreLicenseKey(asset, request.LicenseKey);
+        await db.SaveChangesAsync(ct);
+        return await GetAsync(id, ct);
+    }
+
+    private async Task<Asset> LoadForChangeAsync(Guid id, uint rowVersion, CancellationToken ct)
+    {
         var asset = await db.Assets.SingleOrDefaultAsync(a => a.Id == id, ct) ?? throw new NotFoundException();
         if (asset.Status == AssetStatus.Disposed)
         {
@@ -156,15 +202,20 @@ public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes, Tim
         }
 
         // Checked here too: a request that changes nothing sends no UPDATE for the database to reject.
-        if (asset.RowVersion != request.RowVersion)
+        if (asset.RowVersion != rowVersion)
         {
             throw new DomainException(Messages.ConcurrencyConflict);
         }
 
-        db.Entry(asset).Property(a => a.RowVersion).OriginalValue = request.RowVersion;
-        await ApplyFieldsAsync(asset, request, ct);
-        await db.SaveChangesAsync(ct);
-        return await GetAsync(id, ct);
+        db.Entry(asset).Property(a => a.RowVersion).OriginalValue = rowVersion;
+        return asset;
+    }
+
+    private void StoreLicenseKey(Asset asset, string? licenseKey)
+    {
+        var value = TextNormalize.TrimToNull(licenseKey);
+        asset.LicenseKeyEncrypted = value is null ? null : licenseKeys.Protect(asset.Id, value);
+        asset.LicenseKey = licenseKeyOptions.Value.KeepPlaintextCopy ? value : null;
     }
 
     private async Task ApplyFieldsAsync(Asset asset, IAssetFields fields, CancellationToken ct)
@@ -193,7 +244,6 @@ public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes, Tim
         asset.ContractId = fields.ContractId;
         asset.WarrantyStart = fields.WarrantyStart;
         asset.WarrantyEnd = fields.WarrantyEnd;
-        asset.LicenseKey = TextNormalize.TrimToNull(fields.LicenseKey);
         asset.LicenseExpiry = fields.LicenseExpiry;
         asset.NextMaintenanceDate = fields.NextMaintenanceDate;
         asset.QrRaw = TextNormalize.TrimToNull(fields.QrRaw);

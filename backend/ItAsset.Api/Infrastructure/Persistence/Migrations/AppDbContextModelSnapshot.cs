@@ -139,6 +139,10 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("license_key");
 
+                    b.Property<string>("LicenseKeyEncrypted")
+                        .HasColumnType("text")
+                        .HasColumnName("license_key_encrypted");
+
                     b.Property<Guid>("LocationId")
                         .HasColumnType("uuid")
                         .HasColumnName("location_id");
