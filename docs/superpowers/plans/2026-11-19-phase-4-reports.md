@@ -23,9 +23,9 @@
 - [x] commit `feat(reports): add the report service skeleton with Thai font`
 
 ## Task 2: รายงาน #1 ทะเบียนทรัพย์สิน, #7 ทรัพย์สินที่จำหน่าย
-- [ ] เทสต์ล้ม: render PDF+XLSX กับข้อมูลตัวอย่างจากสคีมาจริง (Testcontainers Postgres), ตัวกรองทำงาน
-- [ ] .jrxml 2 ฉบับ
-- [ ] commit `feat(reports): asset register and disposal reports`
+- [x] เทสต์ล้ม: render PDF+XLSX กับข้อมูลตัวอย่างจากสคีมาจริง (Testcontainers Postgres), ตัวกรองทำงาน
+- [x] .jrxml 2 ฉบับ
+- [x] commit `feat(reports): asset register and disposal reports`
 
 ## Task 3: รายงาน #2 ทะเบียนคุมรายชิ้น, #3 สรุปค่าเสื่อมปีงบ (ใช้ `v_asset_depreciation`)
 - [ ] เทสต์ล้ม: ยอดรวมค่าเสื่อมตรงกับ view; ปีงบ พ.ศ.
