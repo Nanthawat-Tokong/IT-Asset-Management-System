@@ -176,10 +176,10 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 ## Task 14: ปิดเฟส — ตรวจทั้งระบบ
 
-- [ ] รันชุดทดสอบ backend ทั้งหมด + frontend (`npm run test -- --run`, `build`, `lint`) ต้องผ่านทั้งหมด
-- [ ] ทดสอบ migration กับฐานที่มีข้อมูลเฟส 1 (ไม่ทำให้ข้อมูลเดิมหาย — มีเทสต์ใน Task 1 อยู่แล้ว ตรวจซ้ำ)
-- [ ] จดสิ่งที่ต้องอัปเดตใน `README.md` และ `docs/postman/` ลง `docs/overnight/PROGRESS.md` (ห้ามแก้ไฟล์เหล่านั้นในงานข้ามคืน)
-- [ ] commit `chore(phase-2): final verification`
+- [x] รันชุดทดสอบ backend ทั้งหมด + frontend (`npm run test -- --run`, `build`, `lint`) ต้องผ่านทั้งหมด
+- [x] ทดสอบ migration กับฐานที่มีข้อมูลเฟส 1 (ไม่ทำให้ข้อมูลเดิมหาย — มีเทสต์ใน Task 1 อยู่แล้ว ตรวจซ้ำ)
+- [x] จดสิ่งที่ต้องอัปเดตใน `README.md` และ `docs/postman/` ลง `docs/overnight/PROGRESS.md` (ห้ามแก้ไฟล์เหล่านั้นในงานข้ามคืน)
+- [x] commit `chore(phase-2): final verification`
 
 ## Decisions to confirm (ตัดสินใจแบบอนุรักษ์นิยมไว้ก่อน)
 

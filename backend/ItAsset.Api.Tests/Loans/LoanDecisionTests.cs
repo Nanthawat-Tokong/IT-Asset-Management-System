@@ -249,4 +249,34 @@ public class LoanDecisionTests(ApiFactory factory) : IAsyncLifetime
         responses.Count(r => r.StatusCode == HttpStatusCode.OK).Should().Be(1);
         (await MovementsAsync(asset.Id)).Should().ContainSingle();
     }
+
+    [Fact]
+    public async Task A_cancel_racing_an_approval_never_leaves_the_asset_loaned_on_a_cancelled_request()
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        for (var attempt = 0; attempt < 8; attempt++)
+        {
+            await factory.ResetDatabaseAsync();
+            var requester = await factory.CreateUserAsync(UserRole.User);
+            var asset = await factory.Data.CreateAssetAsync();
+            var loan = await PendingLoanAsync(requester, asset.CategoryId);
+            staff = await factory.CreateClientAsAsync(UserRole.Staff);
+            var owner = await factory.CreateClientForAsync(requester);
+
+            await Task.WhenAll(ApproveAsync(staff, loan.Id, asset.Id), owner.PostAsync($"/api/v1/loan-requests/{loan.Id}/cancel", null));
+
+            var stored = await LoanAsync(loan.Id);
+            var updated = await AssetAsync(asset.Id);
+            if (stored.Status == LoanStatus.Cancelled)
+            {
+                updated.Status.Should().Be(AssetStatus.Spare);
+                stored.AssetId.Should().BeNull();
+            }
+            else
+            {
+                stored.Status.Should().Be(LoanStatus.Approved);
+                updated.HolderUserId.Should().Be(requester.Id);
+            }
+        }
+    }
 }

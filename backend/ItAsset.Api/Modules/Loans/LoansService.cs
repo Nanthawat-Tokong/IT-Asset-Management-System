@@ -60,7 +60,12 @@ public sealed class LoansService(AppDbContext db, StaffGuard guard, ICurrentUser
     public async Task<LoanRequestDto> CancelAsync(Guid id, CancellationToken ct)
     {
         var user = await guard.RequireActiveUserAsync(ct);
-        var loan = await db.LoanRequests.SingleOrDefaultAsync(l => l.Id == id && l.RequesterId == user.Id, ct)
+        // Same row lock as approve and reject, so a cancel cannot overwrite a decision made a moment earlier.
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var loan = await db.LoanRequests
+            .FromSql($"SELECT * FROM loan_requests WHERE id = {id} AND requester_id = {user.Id} FOR UPDATE")
+            .AsTracking()
+            .SingleOrDefaultAsync(ct)
             ?? throw new NotFoundException();
         if (loan.Status != LoanStatus.Pending)
         {
@@ -69,6 +74,7 @@ public sealed class LoansService(AppDbContext db, StaffGuard guard, ICurrentUser
 
         loan.Status = LoanStatus.Cancelled;
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
         return await GetAsync(id, ct);
     }
 

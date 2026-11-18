@@ -1,8 +1,8 @@
 # ความคืบหน้างานข้ามคืน (Phase 2: ความเคลื่อนไหวของทรัพย์สิน)
 
-STATUS: IN_PROGRESS
-ขั้นตอนปัจจุบัน: Stage D (ทำตามแผน `docs/superpowers/plans/2026-11-19-phase-2-movements.md`)
-ขั้นถัดไป: **Task 12** (frontend คิวคำขอยืมและคิวงานซ่อมของเจ้าหน้าที่) → Task 13 (หน้า "ของฉัน") → Task 14 (ตรวจปิดเฟส) แล้วทำ Stage E (รีวิวอิสระรอบสุดท้ายด้วย opus ของ `origin/feature/phase-0-1..HEAD`, แก้ Critical/High, เขียน STATUS: DONE)
+STATUS: DONE
+ขั้นตอนปัจจุบัน: เสร็จสิ้น Stage A–E (ไม่เริ่ม Phase 3)
+ขั้นถัดไป: เจ้าของโปรเจกต์ตรวจ `Decisions to confirm`, รายการ Medium/Low ใน `docs/overnight/phase-2-review.md` และ `phase-0-1-review.md` แล้วตัดสินใจเรื่อง PR/merge เอง; (ข้อความเดิมของขั้นถัดไปด้านล่างล้าสมัยแล้ว): **Task 12** (frontend คิวคำขอยืมและคิวงานซ่อมของเจ้าหน้าที่) → Task 13 (หน้า "ของฉัน") → Task 14 (ตรวจปิดเฟส) แล้วทำ Stage E (รีวิวอิสระรอบสุดท้ายด้วย opus ของ `origin/feature/phase-0-1..HEAD`, แก้ Critical/High, เขียน STATUS: DONE)
 
 Backend ของ Phase 2 ครบแล้ว (Task 1–10) และ frontend ทำแล้ว Task 11 — ทุก endpoint ที่ frontend ที่เหลือต้องใช้มีอยู่แล้วและทดสอบแล้ว
 
@@ -58,3 +58,15 @@ Backend ของ Phase 2 ครบแล้ว (Task 1–10) และ frontend
 ## สิ่งที่ต้องอัปเดตในไฟล์ที่ห้ามแก้ในงานข้ามคืน
 - `docs/postman/`: เพิ่ม request ของ `POST /assets/{id}/assign|unassign|transfer`, `GET /assets/{id}/movements|maintenance`, `/loan-requests` (+ `approve|reject|return|cancel`), `/maintenance` (+ `preventive|start|send-to-vendor|resolve|cancel`), `GET /me/requests`, `GET /me/maintenance`
 - `README.md`: เพิ่มโมดูล Phase 2 และหมายเหตุสภาพแวดล้อมข้างต้น
+
+## รอบที่ 1 ต่อ (ต่อเนื่องหลังผู้ใช้สั่งให้รันต่อ, ถึง ~13:55 UTC)
+- Task 12, 12b, 13, 14 เสร็จ: คิวคำขอยืม/งานซ่อม (b019f05), แท็บซ่อม + แจ้งซ่อม/บำรุงรักษา (c76fd7e), หน้า "ของฉัน" (d125adc) — ติ๊กครบทุก checkbox ในแผน
+- Stage E: ผู้รีวิวอิสระ opus ตรวจ `origin/feature/phase-0-1..HEAD` → `docs/overnight/phase-2-review.md`
+  - **P2-01 (High)** ยกเลิกคำขอยืมทับผลอนุมัติ: ยืนยันด้วยเทสต์ที่ล้ม แล้วแก้ด้วยการล็อกแถว (commit ดูด้านล่าง); ไม่พบ Critical
+  - Medium/Low ที่ยังไม่แก้ รายชื่อใน review (โดยเฉพาะ P2-02 การยืมกับ unassign/transfer, P2-03 DTO ที่ USER ได้รับ, P2-04 endpoint เขียน Phase 1 ที่ยังเชื่อ token)
+- **ผลทดสอบสุดท้ายที่รันจริง:** backend 605 ผ่าน / 0 ไม่ผ่าน; frontend 182 ผ่าน (26 ไฟล์), `npm run build` สำเร็จ, `npm run lint` 0 error (4 warning เดิม)
+
+### Decisions to confirm เพิ่ม
+11. คำขอยืมที่อนุมัติแล้วไม่มี endpoint "ปิดคำขอ" — ถ้า asset ถูก unassign/transfer นอกขั้นตอน จะรับคืนไม่ได้ (P2-02) ควรตัดสินใจว่าจะบล็อกหรือปิดคำขออัตโนมัติ
+12. `POST /maintenance` ตอบ DTO ฝั่งเจ้าหน้าที่ให้ USER (P2-03) — แนะนำเปลี่ยนเป็น DTO ปลอดภัย
+13. สภาพแวดล้อม: ไม่มี branch/PR ถูกเปิด (ตามกฎ); branch `claude/phase-2` ยังไม่ merge
