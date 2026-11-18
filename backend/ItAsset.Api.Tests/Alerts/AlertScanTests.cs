@@ -129,6 +129,8 @@ public class AlertScanTests(ApiFactory factory) : IAsyncLifetime
         (await ScanAsync()).Should().Be(2);
         (await ScanAsync()).Should().Be(0);
         (await AllAsync()).Select(n => n.UserId).Should().BeEquivalentTo([staff.Id, borrower.Id]);
+        (await AllAsync()).Single(n => n.UserId == borrower.Id).Link.Should().Be("/me");
+        (await AllAsync()).Single(n => n.UserId == staff.Id).Link.Should().Be($"/assets/{asset.Id}");
 
         factory.Clock.Advance(TimeSpan.FromDays(1));
         (await ScanAsync()).Should().Be(2);
@@ -168,5 +170,24 @@ public class AlertScanTests(ApiFactory factory) : IAsyncLifetime
         (await ScanAsync()).Should().Be(0);
         factory.Clock.Advance(TimeSpan.FromDays(1));
         (await ScanAsync()).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task With_the_recipient_role_set_to_ADMIN_only_admins_are_mailed_but_staff_still_get_the_in_app_alert()
+    {
+        var admin = await factory.CreateUserAsync(UserRole.Admin);
+        var staff = await factory.CreateUserAsync(UserRole.Staff);
+        await factory.ExecuteAsync(async db =>
+        {
+            db.SystemSettings.Add(new SystemSetting { Key = AlertScanService.RecipientRoleKey, Value = "ADMIN" });
+            await db.SaveChangesAsync();
+        });
+        await factory.Data.CreateAssetAsync(a => a.WarrantyEnd = Today.AddDays(5));
+
+        await ScanAsync();
+
+        var notes = await AllAsync();
+        notes.Single(n => n.UserId == admin.Id).EmailPending.Should().BeTrue();
+        notes.Single(n => n.UserId == staff.Id).EmailPending.Should().BeFalse();
     }
 }

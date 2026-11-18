@@ -52,6 +52,11 @@ public sealed class DisposalService(AppDbContext db, StaffGuard guard, TimeProvi
             throw new DomainException(Messages.AssetDisposedLocked);
         }
 
+        if (asset.PurchaseDate is { } purchased && disposedAt < purchased)
+        {
+            throw new ValidationFailedException("disposedAt", Messages.DisposalDateBeforePurchase);
+        }
+
         decimal? bookValue = null;
         if (asset.PurchasePrice is { } price)
         {

@@ -16,14 +16,33 @@ public sealed class SmtpOptions
     public string Host { get; set; } = "";
     public int Port { get; set; } = 1025;
     public string From { get; set; } = "itasset@localhost";
+
+    /// <summary>Turn on for a real mail server. MailHog in development does not speak TLS.</summary>
+    public bool EnableSsl { get; set; }
+
+    /// <summary>Optional login. Supply the password through an environment variable or secret store, never a committed file.</summary>
+    public string? Username { get; set; }
+    public string? Password { get; set; }
 }
 
 public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSender
 {
+    public static void Configure(SmtpClient client, SmtpOptions o)
+    {
+        client.Host = o.Host;
+        client.Port = o.Port;
+        client.EnableSsl = o.EnableSsl;
+        if (!string.IsNullOrEmpty(o.Username))
+        {
+            client.Credentials = new System.Net.NetworkCredential(o.Username, o.Password);
+        }
+    }
+
     public async Task SendAsync(string to, string subject, string body, CancellationToken ct)
     {
         var o = options.Value;
-        using var client = new SmtpClient(o.Host, o.Port);
+        using var client = new SmtpClient();
+        Configure(client, o);
         using var message = new MailMessage(o.From, to, subject, body)
         {
             SubjectEncoding = System.Text.Encoding.UTF8,

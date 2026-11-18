@@ -223,4 +223,17 @@ public class ReportRepairTests(ApiFactory factory) : IAsyncLifetime
         var notes = await factory.QueryAsync(db => db.Notifications.AsNoTracking().Select(n => n.Message).ToList());
         notes.Should().NotContain(m => m.Contains(key) || m.Contains("ZZTOP-98765-ABCDE"));
     }
+
+    [Fact]
+    public async Task A_users_report_response_has_no_staff_only_fields()
+    {
+        var user = await factory.CreateUserAsync(UserRole.User);
+        var asset = await HeldAssetAsync(user);
+        var client = await factory.CreateClientForAsync(user);
+
+        var body = await (await ReportAsync(client, asset.Id)).Content.ReadAsStringAsync();
+
+        body.Should().NotContainEquivalentOf("cost").And.NotContainEquivalentOf("vendorTicketNo").And.NotContainEquivalentOf("contractNo");
+        body.Should().Contain(asset.AssetCode);
+    }
 }

@@ -21,7 +21,8 @@ public static class MaintenanceEndpoints
         group.MapPost("/", async (ReportRepairRequest request, MaintenanceService maintenance, CancellationToken ct) =>
             {
                 var created = await maintenance.ReportAsync(request, ct);
-                return Results.Created($"/api/v1/maintenance/{created.Id}", created);
+                var id = created is MyMaintenanceDto mine ? mine.Id : ((MaintenanceDto)created).Id;
+                return Results.Created($"/api/v1/maintenance/{id}", created);
             })
             .WithValidation<ReportRepairRequest>();
 

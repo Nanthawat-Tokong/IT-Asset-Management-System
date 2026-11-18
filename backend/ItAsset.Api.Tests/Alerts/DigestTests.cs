@@ -107,4 +107,55 @@ public class DigestTests(ApiFactory factory) : IAsyncLifetime
         DailyAlertWorker.DelayUntilNextRun(now.AddHours(1), 7).Should().Be(TimeSpan.FromHours(24));
         DailyAlertWorker.DelayUntilNextRun(now.AddHours(2), 7).Should().Be(TimeSpan.FromHours(23));
     }
+
+    [Fact]
+    public void The_run_time_can_be_any_minute_of_the_day()
+    {
+        var now = DateTimeOffset.Parse("2026-11-17T23:00:00Z"); // 06:00 in Bangkok
+        DailyAlertWorker.DelayUntilNextRun(now, new TimeOnly(6, 30)).Should().Be(TimeSpan.FromMinutes(30));
+        DailyAlertWorker.DelayUntilNextRun(now, new TimeOnly(5, 45)).Should().Be(TimeSpan.FromMinutes(23 * 60 + 45));
+    }
+
+    [Fact]
+    public async Task The_worker_reads_the_run_time_setting_and_falls_back_to_the_default_when_it_is_bad()
+    {
+        (await ReadRunTimeAsync()).Should().Be(new TimeOnly(7, 0));
+        await SetRunTimeAsync("06:30");
+        (await ReadRunTimeAsync()).Should().Be(new TimeOnly(6, 30));
+        await SetRunTimeAsync("not a time");
+        (await ReadRunTimeAsync()).Should().Be(new TimeOnly(7, 0));
+    }
+
+    private Task SetRunTimeAsync(string value) => factory.ExecuteAsync(async db =>
+    {
+        var row = await db.SystemSettings.SingleOrDefaultAsync(s => s.Key == AlertScanService.RunTimeKey);
+        if (row is null)
+        {
+            db.SystemSettings.Add(new SystemSetting { Key = AlertScanService.RunTimeKey, Value = value });
+        }
+        else
+        {
+            row.Value = value;
+        }
+
+        await db.SaveChangesAsync();
+    });
+
+    private Task<TimeOnly> ReadRunTimeAsync() => factory.QueryAsync(db => AlertScanService.ReadRunTimeAsync(db, CancellationToken.None).GetAwaiter().GetResult());
+
+    [Fact]
+    public void Smtp_can_use_TLS_and_a_login_from_configuration()
+    {
+        using var plain = new System.Net.Mail.SmtpClient();
+        SmtpEmailSender.Configure(plain, new SmtpOptions { Host = "mail.example.test", Port = 587, EnableSsl = true, Username = "u", Password = "p" });
+        plain.EnableSsl.Should().BeTrue();
+        plain.Host.Should().Be("mail.example.test");
+        plain.Port.Should().Be(587);
+        plain.Credentials.Should().NotBeNull();
+
+        using var anonymous = new System.Net.Mail.SmtpClient();
+        SmtpEmailSender.Configure(anonymous, new SmtpOptions { Host = "localhost", Port = 1025 });
+        anonymous.EnableSsl.Should().BeFalse();
+        anonymous.Credentials.Should().BeNull();
+    }
 }

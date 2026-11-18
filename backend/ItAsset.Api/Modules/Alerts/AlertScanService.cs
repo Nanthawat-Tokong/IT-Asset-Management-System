@@ -16,17 +16,24 @@ namespace ItAsset.Api.Modules.Alerts;
 public sealed class AlertScanService(AppDbContext db, NotificationService notifications, TimeProvider timeProvider)
 {
     public const string ThresholdsKey = "alert.thresholds_days";
+    public const string RunTimeKey = "alert.daily_run_time";
+    public const string RecipientRoleKey = "alert.email_recipients_role";
+    public static readonly TimeOnly DefaultRunTime = new(7, 0);
     private static readonly int[] DefaultThresholds = [90, 30, 7];
 
     public async Task<int> RunAsync(CancellationToken ct)
     {
         var today = BangkokTime.Today(timeProvider);
         var thresholds = await LoadThresholdsAsync(ct);
-        var staffIds = await db.Users.AsNoTracking()
+        var mailAdminsOnly = await ReadRecipientRoleAsync(db, ct) == "ADMIN";
+        var staff = await db.Users.AsNoTracking()
             .Where(u => u.IsActive && (u.Role == UserRole.Admin || u.Role == UserRole.Staff))
-            .Select(u => u.Id).ToListAsync(ct);
+            .Select(u => new { u.Id, u.Role }).ToListAsync(ct);
+        var staffIds = staff.Select(u => u.Id).ToList();
+        // Everyone on the team gets the in-app alert; the email setting only narrows who is mailed.
+        var mailedIds = staff.Where(u => !mailAdminsOnly || u.Role == UserRole.Admin).Select(u => u.Id).ToHashSet();
 
-        var candidates = new List<(Guid UserId, NotificationType Type, Guid? AssetId, string Message, string Link, string Key)>();
+        var candidates = new List<(Guid UserId, NotificationType Type, Guid? AssetId, string Message, string Link, string Key, bool Mail)>();
         var limit = today.AddDays(thresholds.Max());
 
         var dated = await db.Assets.AsNoTracking()
@@ -53,7 +60,10 @@ public sealed class AlertScanService(AppDbContext db, NotificationService notifi
             var key = $"LOAN_OVERDUE:{loan.Id}:{today:yyyy-MM-dd}";
             foreach (var userId in staffIds.Append(loan.RequesterId).Distinct())
             {
-                candidates.Add((userId, NotificationType.LoanOverdue, loan.AssetId, message, $"/assets/{loan.AssetId}", key));
+                var isStaff = staffIds.Contains(userId);
+                // A borrower who is not on the team cannot open the staff asset page; send them to their own list.
+                candidates.Add((userId, NotificationType.LoanOverdue, loan.AssetId, message,
+                    isStaff ? $"/assets/{loan.AssetId}" : "/me", key, mailedIds.Contains(userId) || !isStaff));
             }
         }
 
@@ -71,7 +81,7 @@ public sealed class AlertScanService(AppDbContext db, NotificationService notifi
                 continue;
             }
 
-            notifications.StageForUser(c.UserId, c.Type, c.AssetId, c.Message, c.Link, c.Key, emailPending: true);
+            notifications.StageForUser(c.UserId, c.Type, c.AssetId, c.Message, c.Link, c.Key, emailPending: c.Mail);
             created++;
         }
 
@@ -99,9 +109,24 @@ public sealed class AlertScanService(AppDbContext db, NotificationService notifi
             var key = $"{type}:{assetId}:{threshold}:{date:yyyy-MM-dd}";
             foreach (var userId in staffIds)
             {
-                candidates.Add((userId, type, assetId, message, $"/assets/{assetId}", key));
+                candidates.Add((userId, type, assetId, message, $"/assets/{assetId}", key, mailedIds.Contains(userId)));
             }
         }
+    }
+
+    public static async Task<TimeOnly> ReadRunTimeAsync(AppDbContext db, CancellationToken ct)
+    {
+        var raw = await db.SystemSettings.AsNoTracking().Where(s => s.Key == RunTimeKey).Select(s => s.Value).SingleOrDefaultAsync(ct);
+        return raw is not null && TimeOnly.TryParseExact(raw, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var t)
+            ? t
+            : DefaultRunTime;
+    }
+
+    /// <summary>"STAFF" = every admin and staff member is mailed (default); "ADMIN" = admins only.</summary>
+    public static async Task<string> ReadRecipientRoleAsync(AppDbContext db, CancellationToken ct)
+    {
+        var raw = await db.SystemSettings.AsNoTracking().Where(s => s.Key == RecipientRoleKey).Select(s => s.Value).SingleOrDefaultAsync(ct);
+        return raw is "ADMIN" ? "ADMIN" : "STAFF";
     }
 
     private Task<int[]> LoadThresholdsAsync(CancellationToken ct) => ReadThresholdsAsync(db, ct);

@@ -54,7 +54,7 @@ public sealed class MaintenanceService(
     /// A user reports only what they hold, staff anything. A user gets the same 404 for an asset that is not
     /// theirs and one that does not exist.
     /// </summary>
-    public async Task<MaintenanceDto> ReportAsync(ReportRepairRequest request, CancellationToken ct)
+    public async Task<object> ReportAsync(ReportRepairRequest request, CancellationToken ct)
     {
         var caller = await guard.RequireActiveUserAsync(ct);
         var isStaff = caller.Role is UserRole.Admin or UserRole.Staff;
@@ -93,7 +93,14 @@ public sealed class MaintenanceService(
             NotificationType.RepairReported, asset.Id, $"แจ้งซ่อม {asset.AssetCode}: {record.Symptom}", "/maintenance", caller.Id, ct);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        return await GetAsync(record.Id, ct);
+        if (isStaff)
+        {
+            return await GetAsync(record.Id, ct);
+        }
+
+        // A general user gets the same limited view as their own list: no cost, ticket or contract.
+        return new MyMaintenanceDto(record.Id, asset.AssetCode, asset.Brand + " " + asset.Model, record.Symptom, record.Status,
+            record.Resolution, record.ReportedAt, record.ResolvedAt);
     }
 
     /// <summary>A job already done: recorded as resolved, and the asset's next due date is moved on.</summary>

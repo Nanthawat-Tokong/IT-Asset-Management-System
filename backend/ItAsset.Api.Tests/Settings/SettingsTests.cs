@@ -68,4 +68,37 @@ public class SettingsTests(ApiFactory factory) : IAsyncLifetime
 
         (await client.GetAsync("/api/v1/settings")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
+
+    [Fact]
+    public async Task Run_time_and_email_recipient_role_default_then_can_be_saved()
+    {
+        var admin = await factory.CreateClientAsAsync(UserRole.Admin);
+        var before = await (await admin.GetAsync("/api/v1/settings")).ReadJsonAsync<SettingsDto>();
+        before.AlertDailyRunTime.Should().Be("07:00");
+        before.AlertEmailRecipientsRole.Should().Be("STAFF");
+
+        var response = await admin.PutAsJsonAsync("/api/v1/settings",
+            new { alertThresholdsDays = new[] { 30 }, alertDailyRunTime = "06:30", alertEmailRecipientsRole = "ADMIN" }, ApiJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var after = await (await admin.GetAsync("/api/v1/settings")).ReadJsonAsync<SettingsDto>();
+        after.AlertDailyRunTime.Should().Be("06:30");
+        after.AlertEmailRecipientsRole.Should().Be("ADMIN");
+        after.AlertThresholdsDays.Should().Equal(30);
+    }
+
+    [Theory]
+    [InlineData("25:00", "STAFF")]
+    [InlineData("7am", "STAFF")]
+    [InlineData("07:00", "USER")]
+    [InlineData("07:00", "")]
+    public async Task Invalid_run_time_or_role_is_rejected(string time, string role)
+    {
+        var admin = await factory.CreateClientAsAsync(UserRole.Admin);
+
+        var response = await admin.PutAsJsonAsync("/api/v1/settings",
+            new { alertThresholdsDays = new[] { 30 }, alertDailyRunTime = time, alertEmailRecipientsRole = role }, ApiJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
 }

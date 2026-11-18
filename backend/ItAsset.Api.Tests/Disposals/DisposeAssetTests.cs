@@ -172,4 +172,21 @@ public class DisposeAssetTests(ApiFactory factory) : IAsyncLifetime
         results.Count(r => r.StatusCode == HttpStatusCode.Conflict).Should().Be(1);
         (await factory.QueryAsync(db => db.Disposals.Count())).Should().Be(1);
     }
+
+    [Fact]
+    public async Task A_disposal_date_before_the_purchase_date_is_rejected()
+    {
+        factory.Clock.Now = new DateTimeOffset(2026, 11, 10, 5, 0, 0, TimeSpan.Zero);
+        var asset = await factory.Data.CreateAssetAsync(a =>
+        {
+            a.Status = AssetStatus.InUse;
+            a.PurchaseDate = new DateOnly(2026, 6, 1);
+        });
+        var client = await factory.CreateClientAsAsync(UserRole.Staff);
+
+        var response = await PostAsync(client, asset.Id, Body(date: "2026-05-31"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await StoredAsync(asset.Id)).Status.Should().Be(AssetStatus.InUse);
+    }
 }

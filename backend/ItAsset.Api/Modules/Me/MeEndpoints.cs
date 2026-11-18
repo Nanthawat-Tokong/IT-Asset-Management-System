@@ -31,11 +31,11 @@ public static class MeEndpoints
 
         group.MapGet("/assets", async (
                 [AsParameters] PageQuery page,
-                ICurrentUser currentUser,
+                StaffGuard guard,
                 AppDbContext db,
                 CancellationToken ct) =>
             {
-                var userId = currentUser.UserId ?? throw new NotFoundException();
+                var userId = (await guard.RequireActiveUserAsync(ct)).Id;
                 var assets = await db.Assets.AsNoTracking()
                     .Where(a => a.HolderUserId == userId && a.Status != AssetStatus.Disposed)
                     .OrderBy(a => a.AssetCode)
@@ -60,11 +60,11 @@ public static class MeEndpoints
         // so asset codes cannot be probed through this address.
         group.MapGet("/assets/by-code/{assetCode}", async (
                 string assetCode,
-                ICurrentUser currentUser,
+                StaffGuard guard,
                 AppDbContext db,
                 CancellationToken ct) =>
             {
-                var userId = currentUser.UserId ?? throw new NotFoundException();
+                var userId = (await guard.RequireActiveUserAsync(ct)).Id;
                 var code = assetCode.Trim().ToUpperInvariant();
                 var asset = await db.Assets.AsNoTracking()
                     .Where(a => a.AssetCode == code && a.HolderUserId == userId && a.Status != AssetStatus.Disposed)

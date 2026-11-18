@@ -30,7 +30,16 @@ public sealed class DailyAlertWorker(
         {
             try
             {
-                await Task.Delay(DelayUntilNextRun(timeProvider.GetUtcNow(), options.Value.RunHour), timeProvider, stoppingToken);
+                var runTime = await ReadRunTimeAsync(stoppingToken);
+                var delay = DelayUntilNextRun(timeProvider.GetUtcNow(), runTime);
+                if (delay > RecheckEvery)
+                {
+                    // Wake up now and then so a changed run time takes effect without a restart.
+                    await Task.Delay(RecheckEvery, timeProvider, stoppingToken);
+                    continue;
+                }
+
+                await Task.Delay(delay, timeProvider, stoppingToken);
                 await RunOnceAsync(stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -45,6 +54,22 @@ public sealed class DailyAlertWorker(
         }
     }
 
+    private static readonly TimeSpan RecheckEvery = TimeSpan.FromMinutes(15);
+
+    private async Task<TimeOnly> ReadRunTimeAsync(CancellationToken ct)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            return await AlertScanService.ReadRunTimeAsync(scope.ServiceProvider.GetRequiredService<ItAsset.Api.Infrastructure.Persistence.AppDbContext>(), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Could not read the alert run time setting; using the configured hour");
+            return new TimeOnly(Math.Clamp(options.Value.RunHour, 0, 23), 0);
+        }
+    }
+
     public async Task RunOnceAsync(CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
@@ -53,10 +78,12 @@ public sealed class DailyAlertWorker(
         logger.LogInformation("Daily alert run: {Created} new alerts, {Mailed} digest emails", created, mailed);
     }
 
-    public static TimeSpan DelayUntilNextRun(DateTimeOffset now, int runHour)
+    public static TimeSpan DelayUntilNextRun(DateTimeOffset now, int runHour) => DelayUntilNextRun(now, new TimeOnly(runHour, 0));
+
+    public static TimeSpan DelayUntilNextRun(DateTimeOffset now, TimeOnly runTime)
     {
         var local = now.ToOffset(BangkokTime.Offset);
-        var next = new DateTimeOffset(local.Year, local.Month, local.Day, runHour, 0, 0, BangkokTime.Offset);
+        var next = new DateTimeOffset(local.Year, local.Month, local.Day, runTime.Hour, runTime.Minute, 0, BangkokTime.Offset);
         if (next <= local)
         {
             next = next.AddDays(1);
