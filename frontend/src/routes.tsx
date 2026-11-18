@@ -7,6 +7,11 @@ import { PageHeader } from './components/PageHeader'
 import { RouteError } from './components/RouteError'
 import { ChangePasswordPage } from './features/auth/ChangePasswordPage'
 import { LoginPage } from './features/auth/LoginPage'
+import { CategoriesPage } from './features/masterdata/CategoriesPage'
+import { ContractsPage } from './features/masterdata/ContractsPage'
+import { DepartmentsPage } from './features/masterdata/DepartmentsPage'
+import { LocationsPage } from './features/masterdata/LocationsPage'
+import { VendorsPage } from './features/masterdata/VendorsPage'
 import { AppLayout } from './layout/AppLayout'
 import { homePathFor } from './layout/nav'
 
@@ -44,11 +49,11 @@ export const routes: RouteObject[] = [
                       { path: '/assets/new', element: <Placeholder title="เพิ่มทรัพย์สิน" /> },
                       { path: '/assets/:id', element: <Placeholder title="รายละเอียดทรัพย์สิน" /> },
                       { path: '/assets/:id/edit', element: <Placeholder title="แก้ไขทรัพย์สิน" /> },
-                      { path: '/master/departments', element: <Placeholder title="หน่วยงาน" /> },
-                      { path: '/master/locations', element: <Placeholder title="สถานที่" /> },
-                      { path: '/master/categories', element: <Placeholder title="ประเภททรัพย์สิน" /> },
-                      { path: '/master/vendors', element: <Placeholder title="ผู้ขาย" /> },
-                      { path: '/master/contracts', element: <Placeholder title="สัญญา" /> },
+                      { path: '/master/departments', element: <DepartmentsPage /> },
+                      { path: '/master/locations', element: <LocationsPage /> },
+                      { path: '/master/categories', element: <CategoriesPage /> },
+                      { path: '/master/vendors', element: <VendorsPage /> },
+                      { path: '/master/contracts', element: <ContractsPage /> },
                     ],
                   },
                   {
