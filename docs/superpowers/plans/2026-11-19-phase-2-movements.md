@@ -88,9 +88,9 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 **Interfaces:** `POST /assets/{id}/transfer {toLocationId?, toDepartmentId?, toHolderId?, note?}`, `GET /assets/{id}/movements` (Staff, แบ่งหน้า, ใหม่ก่อน)
 
-- [ ] เทสต์ล้ม: transfer เปลี่ยน location/department/holder โดยสถานะคงเดิม และบันทึก from/to ครบ; ไม่ส่งค่าใดเลยหรือส่งค่าเดิมทั้งหมด → 409 `NothingChanged`; location/department/holder ไม่ใช้งาน → 400; asset REPAIR → โอนได้? **ไม่ได้** (409 `InvalidAssetState` — ตัดสินใจอนุรักษ์นิยม, ดู Decisions); `GET movements` เรียงใหม่→เก่า แบ่งหน้า, USER → 403
-- [ ] เขียน service/endpoint/validator → เทสต์ผ่าน
-- [ ] commit `feat(movements): transfer assets and list their movement history`
+- [x] เทสต์ล้ม: transfer เปลี่ยน location/department/holder โดยสถานะคงเดิม และบันทึก from/to ครบ; ไม่ส่งค่าใดเลยหรือส่งค่าเดิมทั้งหมด → 409 `NothingChanged`; location/department/holder ไม่ใช้งาน → 400; asset REPAIR → โอนได้? **ไม่ได้** (409 `InvalidAssetState` — ตัดสินใจอนุรักษ์นิยม, ดู Decisions); `GET movements` เรียงใหม่→เก่า แบ่งหน้า, USER → 403
+- [x] เขียน service/endpoint/validator → เทสต์ผ่าน
+- [x] commit `feat(movements): transfer assets and list their movement history`
 
 ## Task 4: คำขอยืม — ยื่น/ยกเลิก/ดูของฉัน
 

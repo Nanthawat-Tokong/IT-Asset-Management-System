@@ -23,6 +23,13 @@ public static class MovementsEndpoints
                 Results.Ok(await movements.UnassignAsync(id, request, ct)))
             .WithValidation<UnassignAssetRequest>();
 
+        group.MapPost("/{id:guid}/transfer", async (Guid id, TransferAssetRequest request, MovementsService movements, CancellationToken ct) =>
+                Results.Ok(await movements.TransferAsync(id, request, ct)))
+            .WithValidation<TransferAssetRequest>();
+
+        group.MapGet("/{id:guid}/movements", async (Guid id, [AsParameters] PageQuery page, MovementsService movements, CancellationToken ct) =>
+            Results.Ok(await movements.ListAsync(id, page, ct)));
+
         return api;
     }
 }

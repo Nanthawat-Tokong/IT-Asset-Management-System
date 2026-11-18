@@ -16,3 +16,8 @@ public sealed class UnassignAssetRequestValidator : AbstractValidator<UnassignAs
 {
     public UnassignAssetRequestValidator() => RuleFor(x => x.Note).MaximumLength(MovementRules.MaxNoteLength);
 }
+
+public sealed class TransferAssetRequestValidator : AbstractValidator<TransferAssetRequest>
+{
+    public TransferAssetRequestValidator() => RuleFor(x => x.Note).MaximumLength(MovementRules.MaxNoteLength);
+}
