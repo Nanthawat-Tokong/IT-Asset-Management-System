@@ -1,14 +1,60 @@
-# ความคืบหน้างานข้ามคืน (Phase 2)
+# ความคืบหน้างานข้ามคืน (Phase 2: ความเคลื่อนไหวของทรัพย์สิน)
 
 STATUS: IN_PROGRESS
-ขั้นตอนปัจจุบัน: Stage B (รีวิว Phase 0-1)
-ขั้นถัดไป: บันทึกผลรีวิว → แก้ Critical/High → เขียนแผน Phase 2 (Stage C)
+ขั้นตอนปัจจุบัน: Stage D (ทำตามแผน `docs/superpowers/plans/2026-11-19-phase-2-movements.md`)
+ขั้นถัดไป: **Task 12** (frontend คิวคำขอยืมและคิวงานซ่อมของเจ้าหน้าที่) → Task 13 (หน้า "ของฉัน") → Task 14 (ตรวจปิดเฟส) แล้วทำ Stage E (รีวิวอิสระรอบสุดท้ายด้วย opus ของ `origin/feature/phase-0-1..HEAD`, แก้ Critical/High, เขียน STATUS: DONE)
+
+Backend ของ Phase 2 ครบแล้ว (Task 1–10) และ frontend ทำแล้ว Task 11 — ทุก endpoint ที่ frontend ที่เหลือต้องใช้มีอยู่แล้วและทดสอบแล้ว
 
 ## สภาพแวดล้อม (ใช้ซ้ำทุกรอบ)
-- ดาวน์โหลด .NET SDK จาก dot.net ถูกบล็อก (403) → ใช้ `docker create mcr.microsoft.com/dotnet/sdk:10.0` แล้ว `docker cp /usr/share/dotnet $HOME/.dotnet` (ได้ 10.0.404)
-- ต้องสั่ง `dockerd &` เอง
-- Docker Hub ติด 429 → `docker pull mirror.gcr.io/library/postgres:16-alpine` แล้ว `docker tag` เป็น `postgres:16-alpine`
-- ใช้ `TESTCONTAINERS_RYUK_DISABLED=true`
+- ดาวน์โหลด .NET SDK จาก dot.net ถูกบล็อก (403) → `docker create mcr.microsoft.com/dotnet/sdk:10.0` แล้ว `docker cp <id>:/usr/share/dotnet $HOME/.dotnet` (ได้ 10.0.404) แล้ว `export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH`
+- ต้องสั่ง `dockerd &` เองก่อน
+- Docker Hub ติด 429 → `docker pull mirror.gcr.io/library/postgres:16-alpine` แล้ว `docker tag mirror.gcr.io/library/postgres:16-alpine postgres:16-alpine`
+- ใช้ `TESTCONTAINERS_RYUK_DISABLED=true`; `dotnet tool restore` ใช้ได้ (dotnet-ef) → `dotnet ef migrations add <ชื่อ> --project backend/ItAsset.Api --output-dir Infrastructure/Persistence/Migrations`
+- `git checkout -b claude/phase-2 origin/feature/phase-0-1` จะตั้ง upstream เป็น feature/phase-0-1 — ให้ `git branch --unset-upstream` และ push ด้วย `git push origin claude/phase-2` เท่านั้น
 
-## รอบที่ 1 (เริ่ม 12:56 UTC)
-- Stage A baseline: backend `dotnet test backend/ItAsset.slnx` = 422 ผ่าน / 0 ไม่ผ่าน; frontend `npm run test -- --run` = 157 ผ่าน (21 ไฟล์); `npm run build` สำเร็จ; `npm run lint` 0 error (มี warning 4 รายการที่มีอยู่เดิม)
+## รอบที่ 1 (12:56–13:35 UTC)
+**Stage A (baseline):** backend 422 ผ่าน/0 ไม่ผ่าน; frontend 157 ผ่าน (21 ไฟล์), `npm run build` สำเร็จ, `npm run lint` 0 error (warning เดิม 4 รายการ)
+
+**Stage B (รีวิว Phase 0-1):** ผู้รีวิว opus อิสระ — ผลเต็มที่ `docs/overnight/phase-0-1-review.md`
+- 4 ข้อ Critical เดิม: ยืนยันว่าแก้แล้วทั้งหมด (ข้อ 2 แก้ครบเฉพาะการจัดการผู้ใช้ ส่วน endpoint อื่นยังเชื่อ role ใน token ได้สูงสุด 15 นาที = M-2)
+- แก้ M-2 ส่วน reveal license key ด้วย TDD (`18e3e08`): `StaffGuard` ตรวจ active/role/MustChangePassword จาก DB
+- ไม่แก้ (รายการใน review): H-1 (ตั้งใจ ดู Decisions), M-1, L-1…L-7
+
+**Stage C:** เขียนแผน `docs/superpowers/plans/2026-11-19-phase-2-movements.md` (14 task)
+
+**Stage D — commit ที่ทำเสร็จ (ติ๊ก checkbox ในแผนแล้ว Task 1–11):**
+| Task | commit |
+|---|---|
+| 1 ตาราง+migration `Movements` (additive) | 839c981 |
+| 2 มอบหมาย/คืนเข้าคลัง | bb84c7a |
+| 3 โอนย้าย + ประวัติ | 81d0e4a |
+| 4 คำขอยืม (ยื่น/ยกเลิก/`/me/requests`) | d8e1ee2 |
+| 5 อนุมัติ/ปฏิเสธ + คิว | 0cd88e3 |
+| 6 รับคืน | 872a2eb |
+| 7 แจ้งซ่อม + รายการ + `/me/maintenance` | 920a1e3 |
+| 8 วงจรงานซ่อม | df0c2f4 |
+| 9 บำรุงรักษาเชิงป้องกัน | aa72038 |
+| 10 เทสต์ตารางสิทธิ์ทุก endpoint (พบ/แก้ช่องโหว่ `GET movements` ไม่ตรวจสิทธิ์ปัจจุบัน) | 3d93fab |
+| 11 frontend: แท็บความเคลื่อนไหว + ปุ่ม assign/unassign/transfer | c60d977, 8f07971 |
+| Task 12–14 | ยังไม่ได้ทำ (หมดเวลา 40 นาที ไม่เริ่ม task ใหม่) |
+
+**ผลทดสอบล่าสุดที่รันจริง:** backend `dotnet test backend/ItAsset.slnx` = **604 ผ่าน / 0 ไม่ผ่าน**; frontend `npm run test -- --run` = **164 ผ่าน (22 ไฟล์)**, `npm run build` สำเร็จ, `npm run lint` 0 error (4 warning เดิม)
+
+**ปัญหาที่พบ:** `SELECT * FROM assets ... FOR UPDATE` ใช้กับ `FromSql` ไม่ได้ เพราะคอลัมน์ `xmin` (RowVersion) ไม่อยู่ใน `*` → ใช้ `ExecuteSqlAsync("SELECT 1 ... FOR NO KEY UPDATE")` ล็อกแถวแล้วโหลดตามปกติ
+
+## Decisions to confirm (ตัดสินใจแบบอนุรักษ์นิยมไว้ก่อน)
+1. **H-1 (license key):** `KeepPlaintextCopy=true` เป็นค่าเริ่มต้นและยังเก็บ plaintext ไว้เพื่อ rollback ตาม runbook — ไม่แก้เพราะกฎห้ามลบข้อมูล/คอลัมน์ ควรตั้ง `LicenseKeys__KeepPlaintextCopy=false` ใน Production หลัง `verify` ผ่าน และพิจารณาเพิ่มคำสั่ง purge ภายหลัง
+2. Endpoint เขียนของ Phase 1 (asset create/update, ข้อมูลหลัก) ยังเชื่อ role ใน token (ค้างได้สูงสุด 15 นาทีหลังถูกปิด/ลดสิทธิ์); Phase 2 ทุก endpoint ตรวจจาก DB ด้วย `StaffGuard` — ควรย้าย Phase 1 มาใช้ด้วยหรือใช้ token version
+3. ทรัพย์สิน REPAIR โอนย้าย/มอบหมาย/คืนเข้าคลังไม่ได้ (409)
+4. `transfer` ใส่ผู้ถือได้เฉพาะ asset สถานะ IN_USE (สำรองต้องไม่มีผู้ถือ)
+5. รับคืนยืมได้เมื่อ asset ยัง IN_USE และผู้ถือคือผู้ยืมเท่านั้น มิฉะนั้น 409
+6. คำขอยืม `startDate` ย้อนหลังไม่ได้; ประเภทต้องเป็น HARDWARE และ active
+7. แจ้งซ่อมซ้ำขณะมีงานค้าง (OPEN/IN_PROGRESS/SENT_TO_VENDOR) ไม่ได้; ส่งผู้ขายได้เฉพาะ asset ที่อยู่ในประกัน
+8. ยังไม่มีแจ้งเตือนในระบบ/อีเมล/เลยกำหนดคืน (ตาราง notifications อยู่ Phase 3)
+9. การแจ้งซ่อมของ USER ตอบ 404 เหมือนกันทั้ง "ไม่ใช่ของฉัน" และ "ไม่มี"
+10. `StaffGuard` ผูกอยู่ใน `AddAssetsModule` (ควรย้ายไป `AddApiAuth` ภายหลัง)
+
+## สิ่งที่ต้องอัปเดตในไฟล์ที่ห้ามแก้ในงานข้ามคืน
+- `docs/postman/`: เพิ่ม request ของ `POST /assets/{id}/assign|unassign|transfer`, `GET /assets/{id}/movements|maintenance`, `/loan-requests` (+ `approve|reject|return|cancel`), `/maintenance` (+ `preventive|start|send-to-vendor|resolve|cancel`), `GET /me/requests`, `GET /me/maintenance`
+- `README.md`: เพิ่มโมดูล Phase 2 และหมายเหตุสภาพแวดล้อมข้างต้น
