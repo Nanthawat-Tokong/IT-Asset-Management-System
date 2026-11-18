@@ -1,4 +1,5 @@
 const BANGKOK_OFFSET_MS = 7 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
 
 const thaiDateFormat = new Intl.DateTimeFormat('th-TH', {
   day: 'numeric',
@@ -25,4 +26,13 @@ export function formatThaiDateTime(iso: string | null | undefined): string {
 
 export function toBuddhistYear(ceYear: number): number {
   return ceYear + 543
+}
+
+/** The instant a Thai calendar day begins, for API filters that take timestamps. */
+export function startOfBangkokDay(date: string): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) - BANGKOK_OFFSET_MS).toISOString()
+}
+
+export function startOfNextBangkokDay(date: string): string {
+  return new Date(Date.parse(startOfBangkokDay(date)) + DAY_MS).toISOString()
 }

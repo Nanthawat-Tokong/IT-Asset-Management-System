@@ -81,6 +81,59 @@ export interface ContractDto {
 
 export type SaveContractRequest = Omit<ContractDto, 'id' | 'vendorName'>
 
+export interface UserDto {
+  id: string
+  username: string
+  fullName: string
+  email: string | null
+  role: Role
+  departmentId: string | null
+  departmentName: string | null
+  isActive: boolean
+  mustChangePassword: boolean
+  lockedUntil: string | null
+  createdAt: string
+}
+
+export interface CreateUserRequest {
+  username: string
+  fullName: string
+  email: string | null
+  role: Role
+  departmentId: string | null
+  initialPassword: string
+}
+
+export interface UpdateUserRequest {
+  fullName: string
+  email: string | null
+  role: Role
+  departmentId: string | null
+  isActive: boolean
+}
+
+export interface UserLookupDto {
+  id: string
+  username: string
+  fullName: string
+  departmentName: string | null
+}
+
+export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN_SUCCESS' | 'LOGIN_FAILED' | 'ROLE_CHANGE' | 'EXPORT'
+
+export interface AuditLogDto {
+  id: number
+  at: string
+  userId: string | null
+  userFullName: string | null
+  action: AuditAction
+  entityType: string
+  entityId: string | null
+  before: Record<string, unknown> | null
+  after: Record<string, unknown> | null
+  ip: string | null
+}
+
 export interface ProblemDetails {
   status?: number
   title?: string

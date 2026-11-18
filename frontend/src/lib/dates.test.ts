@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatThaiDate, formatThaiDateTime, toBuddhistYear } from './dates'
+import { formatThaiDate, formatThaiDateTime, startOfBangkokDay, startOfNextBangkokDay, toBuddhistYear } from './dates'
 
 describe('formatThaiDate', () => {
   it('shows ISO dates as short Thai dates in the Buddhist era', () => {
@@ -36,5 +36,15 @@ describe('formatThaiDateTime', () => {
 describe('toBuddhistYear', () => {
   it('adds 543 years', () => {
     expect(toBuddhistYear(2025)).toBe(2568)
+  })
+})
+
+describe('Bangkok day boundaries', () => {
+  it('starts a day at midnight Thai time', () => {
+    expect(startOfBangkokDay('2025-04-01')).toBe('2025-03-31T17:00:00.000Z')
+  })
+
+  it('finds the start of the following day, across a month end', () => {
+    expect(startOfNextBangkokDay('2025-03-31')).toBe('2025-03-31T17:00:00.000Z')
   })
 })

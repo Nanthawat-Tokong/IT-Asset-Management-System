@@ -5,6 +5,7 @@ import { useAuth } from './auth/useAuth'
 import { NotFoundPage } from './components/NotFoundPage'
 import { PageHeader } from './components/PageHeader'
 import { RouteError } from './components/RouteError'
+import { AuditLogPage } from './features/audit/AuditLogPage'
 import { ChangePasswordPage } from './features/auth/ChangePasswordPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { CategoriesPage } from './features/masterdata/CategoriesPage'
@@ -12,6 +13,7 @@ import { ContractsPage } from './features/masterdata/ContractsPage'
 import { DepartmentsPage } from './features/masterdata/DepartmentsPage'
 import { LocationsPage } from './features/masterdata/LocationsPage'
 import { VendorsPage } from './features/masterdata/VendorsPage'
+import { UsersPage } from './features/users/UsersPage'
 import { AppLayout } from './layout/AppLayout'
 import { homePathFor } from './layout/nav'
 
@@ -59,8 +61,8 @@ export const routes: RouteObject[] = [
                   {
                     element: <RequireRole roles={['ADMIN']} />,
                     children: [
-                      { path: '/admin/users', element: <Placeholder title="ผู้ใช้งาน" /> },
-                      { path: '/admin/audit', element: <Placeholder title="ประวัติการใช้งานระบบ" /> },
+                      { path: '/admin/users', element: <UsersPage /> },
+                      { path: '/admin/audit', element: <AuditLogPage /> },
                     ],
                   },
                   { path: '*', element: <NotFoundPage /> },

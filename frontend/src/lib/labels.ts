@@ -25,3 +25,13 @@ export const auditActionLabel = {
   ROLE_CHANGE: 'เปลี่ยนบทบาท',
   EXPORT: 'ส่งออก',
 } as const
+
+export const entityTypeLabel: Record<string, string> = {
+  Asset: 'ทรัพย์สิน',
+  User: 'ผู้ใช้งาน',
+  Department: 'หน่วยงาน',
+  Location: 'สถานที่',
+  AssetCategory: 'ประเภททรัพย์สิน',
+  Vendor: 'ผู้ขาย',
+  Contract: 'สัญญา',
+}
