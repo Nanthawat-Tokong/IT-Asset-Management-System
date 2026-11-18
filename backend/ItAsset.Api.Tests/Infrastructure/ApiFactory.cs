@@ -32,6 +32,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public TestClock Clock { get; } = new();
 
+    public TestData Data => new(this);
+
     public string ConnectionString => _database.GetConnectionString();
 
     public Task InitializeAsync() => _database.StartAsync();

@@ -1,6 +1,8 @@
 using ItAsset.Api.Infrastructure.Audit;
 using ItAsset.Api.Modules.Auth;
+using ItAsset.Api.Modules.MasterData.Categories;
 using ItAsset.Api.Modules.MasterData.Departments;
+using ItAsset.Api.Modules.MasterData.Locations;
 using ItAsset.Api.Modules.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +14,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Department> Departments => Set<Department>();
+    public DbSet<Location> Locations => Set<Location>();
+    public DbSet<AssetCategory> AssetCategories => Set<AssetCategory>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
@@ -19,6 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     {
         StoreAsUpperSnake<UserRole>(configurationBuilder);
         StoreAsUpperSnake<AuditAction>(configurationBuilder);
+        StoreAsUpperSnake<CategoryKind>(configurationBuilder);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

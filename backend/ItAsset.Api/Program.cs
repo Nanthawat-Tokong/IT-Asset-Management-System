@@ -8,6 +8,7 @@ using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Infrastructure.Seeding;
 using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.Health;
+using ItAsset.Api.Modules.MasterData;
 using ItAsset.Api.Modules.Users;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -70,6 +71,7 @@ var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapHealthEndpoints();
 api.MapAuthEndpoints();
 api.MapUsersEndpoints();
+api.MapMasterDataEndpoints();
 
 await app.RunAsync();
 
