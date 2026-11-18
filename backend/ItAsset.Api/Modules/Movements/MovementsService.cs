@@ -4,6 +4,7 @@ using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Infrastructure.Text;
 using ItAsset.Api.Modules.Assets;
+using ItAsset.Api.Modules.Loans;
 using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Modules.Movements;
@@ -42,6 +43,7 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
             throw new DomainException(Messages.InvalidAssetState);
         }
 
+        await RequireNoApprovedLoanAsync(assetId, ct);
         db.AssetMovements.Add(NewMovement(asset, MovementType.Unassign, actor.Id, request.Note, toHolderId: null));
         asset.HolderUserId = null;
         asset.Status = AssetStatus.Spare;
@@ -91,6 +93,11 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
             throw new DomainException(Messages.NothingChanged);
         }
 
+        if (newHolderId != asset.HolderUserId)
+        {
+            await RequireNoApprovedLoanAsync(assetId, ct);
+        }
+
         var movement = NewMovement(asset, MovementType.Transfer, actor.Id, request.Note, newHolderId);
         movement.ToLocationId = newLocationId;
         movement.ToDepartmentId = newDepartmentId;
@@ -100,6 +107,15 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
         asset.HolderUserId = newHolderId;
         await db.SaveChangesAsync(ct);
         return await assets.GetAsync(assetId, ct);
+    }
+
+    /// <summary>A loan is closed only by its return, so the holder cannot be taken away from under it.</summary>
+    private async Task RequireNoApprovedLoanAsync(Guid assetId, CancellationToken ct)
+    {
+        if (await db.LoanRequests.AnyAsync(l => l.AssetId == assetId && l.Status == LoanStatus.Approved, ct))
+        {
+            throw new DomainException(Messages.AssetOnLoan);
+        }
     }
 
     public async Task<PagedResult<MovementDto>> ListAsync(Guid assetId, PageQuery page, CancellationToken ct)

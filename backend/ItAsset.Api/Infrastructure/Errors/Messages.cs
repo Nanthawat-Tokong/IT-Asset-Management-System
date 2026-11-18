@@ -26,6 +26,7 @@ public static class Messages
     public const string TargetNotFound = "ไม่พบข้อมูลที่เลือกหรือถูกปิดใช้งาน";
     public const string NotInWarranty = "ทรัพย์สินนี้อยู่นอกระยะประกัน ไม่สามารถส่งผู้ขายได้";
     public const string DisposalDateInFuture = "วันที่จำหน่ายต้องไม่เกินวันนี้";
+    public const string AssetOnLoan = "ทรัพย์สินอยู่ระหว่างการยืม ให้รับคืนตามคำขอยืมก่อน";
     public const string LoanClosedByDisposal = "ปิดคำขอเนื่องจากทรัพย์สินถูกจำหน่าย";
     public const string ReportServiceUnavailable = "ระบบรายงานไม่พร้อมใช้งาน";
     public const string ReportParamRequired = "กรุณาระบุค่านี้";

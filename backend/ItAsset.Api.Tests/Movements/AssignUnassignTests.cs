@@ -188,4 +188,37 @@ public class AssignUnassignTests(ApiFactory factory) : IAsyncLifetime
         (await AssignAsync(client, asset.Id, holder.Id, new string('ก', MovementRules.MaxNoteLength + 1)))
             .StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
+
+    [Fact]
+    public async Task An_asset_on_an_approved_loan_cannot_be_unassigned_or_have_its_holder_changed_until_returned()
+    {
+        var borrower = await factory.CreateUserAsync(UserRole.User);
+        var other = await factory.CreateUserAsync(UserRole.User);
+        var asset = await factory.Data.CreateAssetAsync(a =>
+        {
+            a.Status = AssetStatus.InUse;
+            a.HolderUserId = borrower.Id;
+        });
+        await factory.ExecuteAsync(async db =>
+        {
+            db.LoanRequests.Add(new ItAsset.Api.Modules.Loans.LoanRequest
+            {
+                RequesterId = borrower.Id,
+                CategoryId = asset.CategoryId,
+                AssetId = asset.Id,
+                Purpose = "ยืม",
+                StartDate = new DateOnly(2026, 11, 1),
+                DueDate = new DateOnly(2026, 11, 30),
+                Status = ItAsset.Api.Modules.Loans.LoanStatus.Approved,
+            });
+            await db.SaveChangesAsync();
+        });
+        var staff = await factory.CreateUserAsync(UserRole.Staff);
+        var client = await factory.CreateClientForAsync(staff);
+
+        (await UnassignAsync(client, asset.Id)).StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var transfer = await client.PostAsJsonAsync($"/api/v1/assets/{asset.Id}/transfer", new { toHolderId = other.Id }, ApiJson.Options);
+        transfer.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await StoredAsync(asset.Id)).HolderUserId.Should().Be(borrower.Id);
+    }
 }

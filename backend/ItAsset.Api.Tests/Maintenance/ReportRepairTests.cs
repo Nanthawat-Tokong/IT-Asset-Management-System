@@ -204,4 +204,23 @@ public class ReportRepairTests(ApiFactory factory) : IAsyncLifetime
         text.Should().Contain("ของฉัน").And.NotContain("ของเขา").And.NotContain("1234").And.NotContain("TICKET-9");
         text.Should().NotContainEquivalentOf("cost").And.NotContainEquivalentOf("vendorTicketNo");
     }
+
+    [Fact]
+    public async Task A_license_key_written_in_the_symptom_is_masked_everywhere_it_is_kept()
+    {
+        const string key = "ABCDE-12345-FGHIJ-67890-KLMNO";
+        var user = await factory.CreateUserAsync(UserRole.User);
+        var asset = await HeldAssetAsync(user, a => a.LicenseKey = "ZZTOP-98765-ABCDE");
+        var client = await factory.CreateClientForAsync(user);
+
+        var response = await ReportAsync(client, asset.Id, $"โปรแกรมเปิดไม่ได้\nLicense Key: {key}\nรหัส ZZTOP-98765-ABCDE");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        (await response.Content.ReadAsStringAsync()).Should().NotContain(key).And.NotContain("ZZTOP-98765-ABCDE");
+        (await StoredAsync()).Single().Symptom.Should().NotContain(key).And.NotContain("ZZTOP-98765-ABCDE");
+        var audit = await factory.QueryAsync(db => db.AuditLogs.AsNoTracking().ToList().Select(a => a.After ?? "").ToList());
+        audit.Should().NotContain(a => a.Contains(key) || a.Contains("ZZTOP-98765-ABCDE"));
+        var notes = await factory.QueryAsync(db => db.Notifications.AsNoTracking().Select(n => n.Message).ToList());
+        notes.Should().NotContain(m => m.Contains(key) || m.Contains("ZZTOP-98765-ABCDE"));
+    }
 }

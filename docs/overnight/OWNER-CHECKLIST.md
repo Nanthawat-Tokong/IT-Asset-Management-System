@@ -1,0 +1,18 @@
+# รายการที่ต้องให้คนตรวจ/ตัดสินใจ (OWNER-CHECKLIST)
+
+เอกสารนี้รวมสิ่งที่ระบบอัตโนมัติตรวจเองไม่ได้ ต้องให้เจ้าของระบบหรือผู้เกี่ยวข้องทำ
+
+## ตรวจกับของจริง
+- [ ] **กล้องโทรศัพท์จริง** — เปิดหน้าสแกนตรวจนับ (`/stock-counts/.../scan`) บน iOS Safari และ Android Chrome: ขอสิทธิ์กล้องได้ สแกนได้ เสียง/สั่นทำงาน (ผู้รีวิวเตือนว่า iOS อาจหยุดเสียงเพราะสร้าง `AudioContext` ซ้ำทุกครั้ง — Low L5)
+- [ ] **ตัวอย่าง QR ของผู้ขายเพิ่มเติม** — ลองสแกนสติกเกอร์จริงจากหลายยี่ห้อ ถ้าอ่านไม่ได้ระบบจะแสดงข้อความดิบให้เจ้าหน้าที่จับคู่เอง; ส่งตัวอย่างที่ parse ไม่ได้มาเพื่อเพิ่มกฎ
+- [ ] **SMTP ขององค์กร** — ตอนนี้ส่งแบบ SMTP ธรรมดาไป MailHog เท่านั้น (ไม่มี TLS/ล็อกอิน) ต้องตั้ง `Smtp:*` และเพิ่มการยืนยันตัวตน/TLS ก่อนใช้งานจริง และทดสอบกับกล่องจดหมายจริง
+- [ ] **Postman** — ยังไม่ได้อัปเดต `docs/postman/` (ห้ามแก้ในงานข้ามคืน) ต้องเพิ่ม request ของ Phase 2–5: assign/unassign/transfer, movements, loan-requests, maintenance, me/requests, me/maintenance, disposals (`POST /assets/{id}/dispose`), depreciation, notifications, `/reports/{key}`, `/dashboard/summary`, `/stock-counts` (+ `scans`, `close`, `items`)
+- [ ] **README.md** — ยังไม่ได้อัปเดต (ห้ามแก้) ควรเพิ่มโมดูล Phase 2–5, report-service, MailHog และหมายเหตุสภาพแวดล้อมใน `docs/overnight/PROGRESS.md`
+
+## ตัดสินใจร่วมกับผู้เกี่ยวข้อง
+- [ ] **กฎค่าเสื่อมราคา** — ยืนยันกับเจ้าหน้าที่การเงิน: คิดรายวันตามปีงบประมาณ นับวันซื้อและวันจำหน่ายรวม มูลค่าคงเหลือขั้นต่ำ 1 บาท (Decision 14)
+- [ ] **ฟอนต์ไทยของรายงาน** — ใช้ Sarabun (SIL OFL) แทน TH Sarabun New เพราะไม่มี TTF ในแหล่งที่อนุญาต ถ้าต้องการ TH Sarabun New ให้วางไฟล์ TTF ทับใน `report-service/src/main/resources/fonts`
+- [ ] **license key plaintext** — ตั้ง `LicenseKeys__KeepPlaintextCopy=false` ใน Production หลัง `verify` ผ่าน (Decision 1)
+- [ ] **ข้อ Medium ที่ยังไม่แก้** (ดูไฟล์รีวิวแต่ละเฟส): เขตเวลาของรายงาน (phase-4 M1), สิทธิ์อ่านความลับของ role รายงาน (phase-4 M3), สแกนแจ้งเตือนชนกัน/รอบที่พลาด (phase-3 M3, M4), ใบรายงานผลตรวจนับมีแถวว่างสำหรับรายการ FOUND (phase-5 M2), `raw_scan` ยังไม่อยู่ในงานซ่อมแซม/re-mask license key (phase-5 H2 ส่วนที่เหลือ), เปิดรอบตรวจนับขณะกำลังจำหน่าย (phase-5 M3)
+- [ ] **Dockerfile ของ report-service** — build ใน sandbox ไม่ผ่านเพราะ Maven ในคอนเทนเนอร์ติด TLS proxy ของ sandbox (ไม่ใช่ข้อบกพร่องของโปรเจกต์) ให้ทดลอง `docker compose build report-service` บนเครื่องจริงหนึ่งครั้ง (jar ที่ build บนเครื่องและรันบนอิมเมจรันไทม์เดียวกันทำงานได้แล้ว)
+- [ ] **ตั้งค่าเกณฑ์แจ้งเตือน** — ยังไม่มีหน้า Admin (แก้ `system_settings` ผ่าน DB)

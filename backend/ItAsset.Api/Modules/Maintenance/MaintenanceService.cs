@@ -8,12 +8,26 @@ using ItAsset.Api.Infrastructure.Time;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Notifications;
 using ItAsset.Api.Modules.Users;
+using ItAsset.Api.Infrastructure.Security;
+using ItAsset.Api.Modules.Assets.Qr;
 using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Modules.Maintenance;
 
-public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimeProvider timeProvider, NotificationService notifications)
+public sealed class MaintenanceService(
+    AppDbContext db,
+    StaffGuard guard,
+    TimeProvider timeProvider,
+    NotificationService notifications,
+    ILicenseKeyProtector licenseKeys)
 {
+    /// <summary>Free text is stored, audited, notified and printed, so a license key must never stay in it.</summary>
+    private string? Clean(string? text, Asset asset)
+    {
+        var known = asset.LicenseKeyEncrypted is { } encrypted ? licenseKeys.Unprotect(asset.Id, encrypted) : asset.LicenseKey;
+        return LicenseKeyText.Redact(text, known);
+    }
+
     private static readonly MaintenanceStatus[] Active =
         [MaintenanceStatus.Open, MaintenanceStatus.InProgress, MaintenanceStatus.SentToVendor];
 
@@ -69,7 +83,7 @@ public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimePr
         {
             AssetId = asset.Id,
             Kind = MaintenanceKind.Repair,
-            Symptom = request.Symptom.Trim(),
+            Symptom = Clean(request.Symptom.Trim(), asset)!,
             Status = MaintenanceStatus.Open,
             ReportedBy = caller.Id,
             ReportedAt = timeProvider.GetUtcNow(),
@@ -111,7 +125,7 @@ public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimePr
         {
             AssetId = asset.Id,
             Kind = MaintenanceKind.Preventive,
-            Symptom = TextNormalize.TrimToNull(request.Note) ?? "บำรุงรักษาเชิงป้องกัน",
+            Symptom = Clean(TextNormalize.TrimToNull(request.Note), asset) ?? "บำรุงรักษาเชิงป้องกัน",
             Status = MaintenanceStatus.Resolved,
             ReportedBy = actor.Id,
             AssignedTo = actor.Id,
@@ -158,7 +172,7 @@ public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimePr
         {
             Require(record, MaintenanceStatus.InProgress, MaintenanceStatus.SentToVendor);
             record.Status = MaintenanceStatus.Resolved;
-            record.Resolution = request.Resolution!.Trim();
+            record.Resolution = Clean(request.Resolution!.Trim(), asset);
             record.Cost = request.Cost;
             record.ResolvedAt = timeProvider.GetUtcNow();
             RestoreAsset(asset);
@@ -170,7 +184,7 @@ public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimePr
             Require(record, MaintenanceStatus.Open, MaintenanceStatus.InProgress, MaintenanceStatus.SentToVendor);
             var started = record.Status != MaintenanceStatus.Open;
             record.Status = MaintenanceStatus.Cancelled;
-            record.Resolution = TextNormalize.TrimToNull(request.Note);
+            record.Resolution = Clean(TextNormalize.TrimToNull(request.Note), asset);
             if (started)
             {
                 RestoreAsset(asset);
