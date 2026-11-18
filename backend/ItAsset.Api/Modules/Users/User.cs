@@ -23,6 +23,8 @@ public class User : Entity
     public DateTimeOffset? LockedUntil { get; set; }
     public string AuthProvider { get; set; } = LocalProvider;
     public string? ExternalId { get; set; }
+
+    public static string NormalizeUsername(string username) => username.Trim().ToLowerInvariant();
 }
 
 public sealed class UserConfiguration : IEntityTypeConfiguration<User>

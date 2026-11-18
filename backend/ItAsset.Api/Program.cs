@@ -5,11 +5,12 @@ using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Logging;
 using ItAsset.Api.Infrastructure.Persistence;
+using ItAsset.Api.Infrastructure.Seeding;
+using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.Health;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Serilog;
 
 // A Thai Windows locale defaults to the Buddhist calendar; never let it reach date parsing or formatting.
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
@@ -20,11 +21,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApiLogging();
 builder.Services.TryAddSingleton(TimeProvider.System);
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddApiAuth();
 builder.Services.AddPersistence();
 builder.Services.ConfigureHttpJsonOptions(options => ApiJson.Configure(options.SerializerOptions));
 builder.Services.AddApiProblemDetails();
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddCors();
 builder.Services.AddOptions<CorsOptions>().Configure<IConfiguration>((options, configuration) =>
     options.AddDefaultPolicy(policy => policy
@@ -34,6 +35,8 @@ builder.Services.AddOptions<CorsOptions>().Configure<IConfiguration>((options, c
         .AllowCredentials()));
 builder.Services.AddOpenApi();
 
+builder.Services.AddAuthModule();
+
 var app = builder.Build();
 
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
@@ -42,10 +45,14 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
 
+await AdminBootstrapper.RunAsync(app.Services);
+
 app.UseApiRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
@@ -53,8 +60,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
 }
 
-var api = app.MapGroup("/api/v1");
+// Every API route needs a signed-in user unless it opts out with AllowAnonymous.
+var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapHealthEndpoints();
+api.MapAuthEndpoints();
 
 await app.RunAsync();
 

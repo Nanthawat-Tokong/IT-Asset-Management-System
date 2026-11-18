@@ -1,6 +1,14 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using ItAsset.Api.Infrastructure.Auth;
+using ItAsset.Api.Infrastructure.Http;
+using ItAsset.Api.Infrastructure.Persistence;
+using ItAsset.Api.Modules.Auth;
+using ItAsset.Api.Modules.Users;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
@@ -14,6 +22,10 @@ namespace ItAsset.Api.Tests.Infrastructure;
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string DefaultPassword = "Passw0rd!";
+
+    private const int FastBcryptWorkFactor = 4;
+
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:16-alpine").Build();
 
     private Respawner? _respawner;
@@ -60,17 +72,79 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         AllowAutoRedirect = false,
     });
 
+    public async Task<User> CreateUserAsync(
+        UserRole role,
+        string? username = null,
+        string password = DefaultPassword,
+        bool mustChangePassword = false,
+        bool isActive = true,
+        string? fullName = null)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var user = new User
+        {
+            Username = username ?? $"{role.ToString().ToLowerInvariant()}-{Guid.NewGuid():N}"[..20],
+            PasswordHash = scope.ServiceProvider.GetRequiredService<IPasswordHasher>().Hash(password),
+            FullName = fullName ?? $"ผู้ทดสอบ {role}",
+            Role = role,
+            MustChangePassword = mustChangePassword,
+            IsActive = isActive,
+        };
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        return user;
+    }
+
+    public Task<HttpResponseMessage> LoginAsync(HttpClient client, string username, string password = DefaultPassword) =>
+        client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(username, password), ApiJson.Options);
+
+    /// <summary>A new user of this role, logged in. The client sends its access token and holds its refresh cookie.</summary>
+    public async Task<HttpClient> CreateClientAsAsync(UserRole role)
+    {
+        var user = await CreateUserAsync(role);
+        return await CreateClientForAsync(user);
+    }
+
+    public async Task<HttpClient> CreateClientForAsync(User user, string password = DefaultPassword)
+    {
+        var client = CreateApiClient();
+        var response = await LoginAsync(client, user.Username, password);
+        response.EnsureSuccessStatusCode();
+        var session = await response.ReadJsonAsync<AuthResponse>();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.AccessToken);
+        return client;
+    }
+
+    public async Task<T> QueryAsync<T>(Func<AppDbContext, T> query)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return query(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    }
+
+    public async Task<User> FindUserAsync(Guid id)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.AsNoTracking().SingleAsync(u => u.Id == id);
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Logging:LokiUrl", "");
+        builder.UseSetting("Jwt:SigningKey", "test-signing-key-that-is-long-enough-0123456789");
+        builder.UseSetting("RateLimit:LoginPermitPerMinute", "1000");
 
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
+
+            // BCrypt at the production cost would add seconds to every test that logs in.
+            services.RemoveAll<IPasswordHasher>();
+            services.AddSingleton<IPasswordHasher>(new PasswordHasher(FastBcryptWorkFactor));
         });
     }
 }
