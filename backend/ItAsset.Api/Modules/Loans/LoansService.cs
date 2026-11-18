@@ -1,11 +1,13 @@
 using System.Linq.Expressions;
 using ItAsset.Api.Infrastructure.Auth;
 using ItAsset.Api.Infrastructure.Errors;
-using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Infrastructure.Text;
 using ItAsset.Api.Infrastructure.Time;
+using ItAsset.Api.Infrastructure.Http;
+using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.MasterData.Categories;
+using ItAsset.Api.Modules.Movements;
 using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Modules.Loans;
@@ -78,6 +80,104 @@ public sealed class LoansService(AppDbContext db, StaffGuard guard, ICurrentUser
             .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
             .Select(ToDto)
             .ToPagedResultAsync(page, ct);
+    }
+
+    public async Task<PagedResult<LoanRequestDto>> ListAsync(string? status, PageQuery page, CancellationToken ct)
+    {
+        await guard.RequireAsync(ct);
+        var query = db.LoanRequests.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            if (!UpperSnake.TryParse<LoanStatus>(status, out var parsed))
+            {
+                throw new ValidationFailedException("status", "สถานะไม่ถูกต้อง");
+            }
+
+            query = query.Where(l => l.Status == parsed);
+        }
+
+        return await query
+            .OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id)
+            .Select(ToDto)
+            .ToPagedResultAsync(page, ct);
+    }
+
+    public async Task<LoanRequestDto> ApproveAsync(Guid id, ApproveLoanRequest request, CancellationToken ct)
+    {
+        var actor = await guard.RequireAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var loan = await LockPendingAsync(id, ct);
+
+        var assetId = request.AssetId!.Value;
+        var asset = await db.Assets.SingleOrDefaultAsync(a => a.Id == assetId, ct) ?? throw new NotFoundException();
+        if (asset.Status == AssetStatus.Disposed)
+        {
+            throw new DomainException(Messages.AssetDisposedLocked);
+        }
+
+        if (asset.Status != AssetStatus.Spare || asset.HolderUserId is not null || asset.CategoryId != loan.CategoryId)
+        {
+            throw new DomainException(Messages.AssetNotAvailable);
+        }
+
+        if (!await db.Users.AnyAsync(u => u.Id == loan.RequesterId && u.IsActive, ct))
+        {
+            throw new DomainException(Messages.InvalidRequestState);
+        }
+
+        var now = timeProvider.GetUtcNow();
+        db.AssetMovements.Add(new AssetMovement
+        {
+            AssetId = asset.Id,
+            Type = MovementType.LoanOut,
+            FromHolderId = null,
+            ToHolderId = loan.RequesterId,
+            FromLocationId = asset.LocationId,
+            ToLocationId = asset.LocationId,
+            FromDepartmentId = asset.DepartmentId,
+            ToDepartmentId = asset.DepartmentId,
+            LoanRequestId = loan.Id,
+            PerformedBy = actor.Id,
+            PerformedAt = now,
+            Note = TextNormalize.TrimToNull(request.Note),
+        });
+        asset.HolderUserId = loan.RequesterId;
+        asset.Status = AssetStatus.InUse;
+        loan.AssetId = asset.Id;
+        Decide(loan, LoanStatus.Approved, actor.Id, request.Note, now);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return await GetAsync(id, ct);
+    }
+
+    public async Task<LoanRequestDto> RejectAsync(Guid id, RejectLoanRequest request, CancellationToken ct)
+    {
+        var actor = await guard.RequireAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var loan = await LockPendingAsync(id, ct);
+        Decide(loan, LoanStatus.Rejected, actor.Id, request.Note, timeProvider.GetUtcNow());
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return await GetAsync(id, ct);
+    }
+
+    private static void Decide(LoanRequest loan, LoanStatus status, Guid decidedBy, string? note, DateTimeOffset now)
+    {
+        loan.Status = status;
+        loan.DecidedBy = decidedBy;
+        loan.DecidedAt = now;
+        loan.DecisionNote = TextNormalize.TrimToNull(note);
+    }
+
+    /// <summary>Locks the request row so two decisions on it run one after the other, then requires it to be pending.</summary>
+    private async Task<LoanRequest> LockPendingAsync(Guid id, CancellationToken ct)
+    {
+        var loan = await db.LoanRequests
+            .FromSql($"SELECT * FROM loan_requests WHERE id = {id} FOR UPDATE")
+            .AsTracking()
+            .SingleOrDefaultAsync(ct)
+            ?? throw new NotFoundException();
+        return loan.Status == LoanStatus.Pending ? loan : throw new DomainException(Messages.InvalidRequestState);
     }
 
     public async Task<LoanRequestDto> GetAsync(Guid id, CancellationToken ct) =>

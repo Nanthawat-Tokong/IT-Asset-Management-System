@@ -104,9 +104,9 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 **Interfaces:** `GET /loan-requests?status=&page=` (Staff), `POST /loan-requests/{id}/approve {assetId, note?}`, `POST /loan-requests/{id}/reject {note}` (เหตุผลบังคับ)
 
-- [ ] เทสต์ล้ม: approve → คำขอ APPROVED + `decidedBy/At`, asset IN_USE + ผู้ถือ=ผู้ขอ + movement LOAN_OUT (`loan_request_id`); asset ไม่ SPARE หรือคนละประเภท → 409 `AssetNotAvailable`; asset DISPOSED → 409; คำขอไม่ใช่ PENDING → 409 `InvalidRequestState`; ผู้ขอถูกปิดใช้งานแล้ว → 409; reject ต้องมี note, → REJECTED; USER → 403; อนุมัติ 2 คำขอด้วย asset เดียวพร้อมกัน → สำเร็จ 1
-- [ ] เขียน service/endpoint → เทสต์ผ่าน
-- [ ] commit `feat(loans): approve or reject loan requests from a staff queue`
+- [x] เทสต์ล้ม: approve → คำขอ APPROVED + `decidedBy/At`, asset IN_USE + ผู้ถือ=ผู้ขอ + movement LOAN_OUT (`loan_request_id`); asset ไม่ SPARE หรือคนละประเภท → 409 `AssetNotAvailable`; asset DISPOSED → 409; คำขอไม่ใช่ PENDING → 409 `InvalidRequestState`; ผู้ขอถูกปิดใช้งานแล้ว → 409; reject ต้องมี note, → REJECTED; USER → 403; อนุมัติ 2 คำขอด้วย asset เดียวพร้อมกัน → สำเร็จ 1
+- [x] เขียน service/endpoint → เทสต์ผ่าน
+- [x] commit `feat(loans): approve or reject loan requests from a staff queue`
 
 ## Task 6: รับคืน
 

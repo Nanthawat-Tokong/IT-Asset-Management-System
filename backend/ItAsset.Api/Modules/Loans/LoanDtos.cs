@@ -17,3 +17,9 @@ public sealed record LoanRequestDto(
     DateTimeOffset? DecidedAt,
     DateTimeOffset? ReturnedAt,
     DateTimeOffset CreatedAt);
+
+public sealed record ApproveLoanRequest(Guid? AssetId, string? Note);
+
+public sealed record RejectLoanRequest(string? Note);
+
+public sealed record ReturnLoanRequest(string? Note);
