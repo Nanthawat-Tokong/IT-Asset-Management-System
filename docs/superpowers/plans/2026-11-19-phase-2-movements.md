@@ -79,10 +79,10 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 **Interfaces:** `POST /assets/{id}/assign {holderId, note?}`, `POST /assets/{id}/unassign {note?}` (Staff) → คืน `AssetDetailDto`
 
-- [ ] เทสต์ล้ม: assign SPARE→IN_USE + ผู้ถือ + movement ASSIGN (`from/to` ถูกต้อง, `performedBy` = ผู้ทำ); assign asset ที่ไม่ใช่ SPARE → 409 `InvalidAssetState`; holder ไม่มี/ปิดใช้งาน → 400; asset DISPOSED → 409 `AssetDisposedLocked`; USER → 403; ผู้ทำที่ถูกลดบทบาท → 403; unassign IN_USE→SPARE ล้างผู้ถือ + movement UNASSIGN; unassign SPARE → 409
-- [ ] เทสต์ concurrency: assign พร้อมกัน 2 คำขอ → สำเร็จ 1 อีกอัน 409; movement เขียนเพียง 1 แถว
-- [ ] เขียน `MovementsService` + endpoints + validators (note ≤ 500) → เทสต์ผ่าน; audit log มีการเปลี่ยนของ asset
-- [ ] commit `feat(movements): assign and unassign assets with a movement history`
+- [x] เทสต์ล้ม: assign SPARE→IN_USE + ผู้ถือ + movement ASSIGN (`from/to` ถูกต้อง, `performedBy` = ผู้ทำ); assign asset ที่ไม่ใช่ SPARE → 409 `InvalidAssetState`; holder ไม่มี/ปิดใช้งาน → 400; asset DISPOSED → 409 `AssetDisposedLocked`; USER → 403; ผู้ทำที่ถูกลดบทบาท → 403; unassign IN_USE→SPARE ล้างผู้ถือ + movement UNASSIGN; unassign SPARE → 409
+- [x] เทสต์ concurrency: assign พร้อมกัน 2 คำขอ → สำเร็จ 1 อีกอัน 409; movement เขียนเพียง 1 แถว
+- [x] เขียน `MovementsService` + endpoints + validators (note ≤ 500) → เทสต์ผ่าน; audit log มีการเปลี่ยนของ asset
+- [x] commit `feat(movements): assign and unassign assets with a movement history`
 
 ## Task 3: โอนย้าย (transfer) + ประวัติความเคลื่อนไหว
 
