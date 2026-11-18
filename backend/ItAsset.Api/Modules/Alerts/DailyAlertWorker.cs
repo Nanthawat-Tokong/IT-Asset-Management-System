@@ -61,7 +61,8 @@ public sealed class DailyAlertWorker(
         try
         {
             await using var scope = scopes.CreateAsyncScope();
-            return await AlertScanService.ReadRunTimeAsync(scope.ServiceProvider.GetRequiredService<ItAsset.Api.Infrastructure.Persistence.AppDbContext>(), ct);
+            return await AlertScanService.ReadRunTimeAsync(scope.ServiceProvider.GetRequiredService<ItAsset.Api.Infrastructure.Persistence.AppDbContext>(), ct,
+                new TimeOnly(Math.Clamp(options.Value.RunHour, 0, 23), 0));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

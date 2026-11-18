@@ -17,7 +17,7 @@ public sealed class SmtpOptions
     public int Port { get; set; } = 1025;
     public string From { get; set; } = "itasset@localhost";
 
-    /// <summary>Turn on for a real mail server. MailHog in development does not speak TLS.</summary>
+    /// <summary>Turn on for a real mail server. STARTTLS only (e.g. port 587); implicit TLS on 465 is not supported. MailHog in development does not speak TLS.</summary>
     public bool EnableSsl { get; set; }
 
     /// <summary>Optional login. Supply the password through an environment variable or secret store, never a committed file.</summary>
@@ -34,6 +34,11 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSende
         client.EnableSsl = o.EnableSsl;
         if (!string.IsNullOrEmpty(o.Username))
         {
+            if (!o.EnableSsl)
+            {
+                throw new InvalidOperationException("Smtp:Username is set but Smtp:EnableSsl is false; refusing to send a login without TLS (use STARTTLS, usually port 587).");
+            }
+
             client.Credentials = new System.Net.NetworkCredential(o.Username, o.Password);
         }
     }

@@ -158,4 +158,14 @@ public class DigestTests(ApiFactory factory) : IAsyncLifetime
         anonymous.EnableSsl.Should().BeFalse();
         anonymous.Credentials.Should().BeNull();
     }
+
+    [Fact]
+    public void A_login_without_TLS_is_refused_so_the_password_never_crosses_the_network_in_clear()
+    {
+        using var client = new System.Net.Mail.SmtpClient();
+
+        var act = () => SmtpEmailSender.Configure(client, new SmtpOptions { Host = "mail.example.test", Username = "u", Password = "p", EnableSsl = false });
+
+        act.Should().Throw<InvalidOperationException>();
+    }
 }

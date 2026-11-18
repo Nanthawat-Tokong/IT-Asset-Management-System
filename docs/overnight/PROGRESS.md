@@ -1,6 +1,7 @@
 # ความคืบหน้างานข้ามคืน (Phase 2–5)
 
-STATUS: IN_PROGRESS
+STATUS: DONE
+(รอบ 21:03–~21:25 UTC: ปิดงานที่ค้าง — settings เวลารัน/ผู้รับอีเมล, SMTP TLS/login, แก้ Low 6–9 และข้อเสนอรีวิวรอบสุดท้าย; ทุก Phase 2–5 ผ่าน gate แล้ว; สิ่งที่เหลือต้องให้คนทำอยู่ใน `docs/overnight/OWNER-CHECKLIST.md` (Postman/README ห้ามแก้ในงานข้ามคืน, กล้องจริง, SMTP จริง, กฎค่าเสื่อมกับการเงิน))
 (รอบ 20:04–~20:30 UTC: baseline + compose smoke + รีวิวอิสระรอบสุดท้ายเสร็จ ไม่พบ Critical/High — ดูหัวข้อ "รอบ Stage I ครั้งที่ 4" ท้ายไฟล์; ขั้นถัดไป: (a) settings `alert.daily_run_time` และ `alert.email_recipients_role` ให้ worker/digest อ่านจากตั้งค่า (b) SMTP รองรับ TLS/login ผ่าน config (c) แก้ Low 6,7,8,9 ใน final-review-2.md (d) แล้วเขียน DONE) (รอบก่อนหน้า 19:03–19:32 UTC: ทำข้อ 1,2,3,4,5,6,7 ในรายการ "ขั้นถัดไป" เดิมเสร็จแล้ว — ดูหัวข้อ "รอบ Stage I ครั้งที่ 3" ท้ายไฟล์; ขั้นถัดไปจริงคือ compose smoke ซ้ำบนเครื่องที่ build report-service ได้ แล้วให้ผู้รีวิวอิสระตรวจทั้งโปรเจกต์รอบสุดท้ายก่อนเขียน DONE)
 ขั้นตอนปัจจุบัน: Stage I (ปิดโปรเจกต์) — Phase 5 complete แล้ว, รีวิวทั้งโปรเจกต์เสร็จ (`docs/overnight/final-review.md`), High ที่พบ (F-1) แก้แล้ว; ยังเหลือ "requirement ที่ขาด" ตามรีวิว จึงยังไม่เขียน DONE
 ขั้นถัดไป (ตามลำดับ): (1) รายงาน #6 แถวว่างของรายการ FOUND (F-5/phase-5 M2) — แก้ jrxml ให้กรองที่ระดับข้อมูล; (2) ล็อกแถว asset ตอนเปิดรอบตรวจนับกันชนกับการจำหน่าย (phase-5 M3); (3) F-3: mask license key ใน `raw_scan` ให้ครบ (re-mask/verify ใน LicenseKeyMaintenance); (4) F-8: เทสต์ audit ของ loan/repair/movement/disposal + เปลี่ยนเทสต์ mask ของ stock count เดิมให้ไม่ว่างเปล่า (M1); (5) พิมพ์ฉลาก QR จากการเลือกหลายแถวในหน้ารายการทรัพย์สิน; (6) F-4 เอกสาร/ตัวเลือกให้ API บนเครื่องเรียก report-service ได้ใน dev; (7) F-7 ย้าย endpoint เขียนของ Phase 1 ไปใช้ StaffGuard; จากนั้นรัน compose smoke ซ้ำและเขียน DONE
@@ -183,3 +184,20 @@ STATUS: IN_PROGRESS
 ### Decisions to confirm (รอบนี้)
 32. ยังไม่เขียน DONE เพราะ settings (เวลารัน/ผู้รับอีเมล) และ SMTP TLS ยังขาดตามสเปก; Postman/OpenAPI ห้ามแก้ใน run นี้ (อยู่ใน OWNER-CHECKLIST)
 33. `report_ro` อ่านตารางลับได้ (Medium 1) — ยังไม่แก้ ควรทำ column-level grant ก่อน production
+
+
+## รอบ Stage I ครั้งที่ 5 — ปิดโปรเจกต์ (21:03–~21:25 UTC)
+| งาน | commit |
+|---|---|
+| settings `alertDailyRunTime`/`alertEmailRecipientsRole` (API + หน้า Admin + worker อ่านจาก DB ทุก ≤15 นาที); SMTP `EnableSsl/Username/Password`; /me/assets ตรวจสิทธิ์ปัจจุบันจาก DB; POST /maintenance คืน DTO จำกัดสำหรับ USER; วันจำหน่ายห้ามก่อนวันซื้อ; ลิงก์แจ้งเตือนเกินกำหนดของผู้ยืมที่ไม่ใช่ staff ไป `/me` | f2781b0 |
+| แก้ตามรีวิวอิสระ: ห้ามส่ง login SMTP โดยไม่เปิด TLS, ผู้ยืมที่เป็น staff ยังได้อีเมลของตัวเองในโหมด ADMIN, ใช้ `Alerts:RunHour` เป็นค่าเริ่มต้นเมื่อไม่มีแถวใน DB | (commit ถัดไป) |
+
+**ผลทดสอบที่รันจริง:** backend `dotnet test` = **770 ผ่าน / 0 ไม่ผ่าน**; frontend vitest = **202 ผ่าน (32 ไฟล์)**, `npm run build` สำเร็จ, `npm run lint` 0 error (warning เดิม); report-service JUnit ไม่ได้รันซ้ำ (ไม่ได้แก้โค้ดส่วนนั้น; ล่าสุด 21 ผ่าน)
+**Smoke ปลายทาง (รันจริง):** postgres+mailhog ผ่าน compose, API `dotnet run`, ตั้งเวลารันผ่าน `PUT /settings` แล้วรีสตาร์ต → worker รันตามเวลาที่ตั้งเอง ("20 new alerts, 2 digest emails") และ **MailHog ได้อีเมล 2 ฉบับ** (admin, staff) — ปิดช่องว่างเรื่องอีเมลจากรอบก่อน; login/movement/ตรวจนับ/PDF ยืนยันแล้วในรอบ 20:04
+**รีวิวอิสระ (opus) ของ delta:** ไม่พบ Critical/High; Medium 1 (login SMTP ไม่มี TLS — แก้แล้ว); Low ที่ยังไม่แก้: STARTTLS เท่านั้น (พอร์ต 465 ใช้ไม่ได้), เปลี่ยนบทบาทผู้รับอีเมลไม่กระทบรายการที่ค้างส่ง, `ReportAsync` คืน object (Location ของ USER ชี้ทรัพยากรของ staff), PUT settings ยังบังคับ thresholds และไม่ audit
+
+### Decisions to confirm (รอบนี้)
+34. `alertEmailRecipientsRole`: `STAFF` = ผู้ดูแล+เจ้าหน้าที่ (พฤติกรรมเดิม), `ADMIN` = เฉพาะผู้ดูแล; แจ้งเตือนในระบบยังถึงทุกคน
+35. หน้า "จำหน่าย" ยังเป็น dialog (สเปก §4.5 ระบุ flow ไม่ได้บังคับเป็นหน้าแยก); ฟอนต์ Sarabun แทน TH Sarabun New
+36. /me/assets คืน 403 (เดิม 404) สำหรับบัญชีที่ถูกปิด/ต้องเปลี่ยนรหัส
+37. Postman/README ยังไม่แก้ตามกฎของงานนี้ — รายการอยู่ใน OWNER-CHECKLIST

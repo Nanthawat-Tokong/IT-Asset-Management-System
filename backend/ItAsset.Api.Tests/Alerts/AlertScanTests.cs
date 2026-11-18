@@ -190,4 +190,27 @@ public class AlertScanTests(ApiFactory factory) : IAsyncLifetime
         notes.Single(n => n.UserId == admin.Id).EmailPending.Should().BeTrue();
         notes.Single(n => n.UserId == staff.Id).EmailPending.Should().BeFalse();
     }
+
+    [Fact]
+    public async Task In_ADMIN_mode_a_staff_borrower_is_still_mailed_about_their_own_overdue_loan()
+    {
+        await factory.CreateUserAsync(UserRole.Admin);
+        var borrower = await factory.CreateUserAsync(UserRole.Staff);
+        var category = await factory.Data.CreateCategoryAsync();
+        var asset = await factory.Data.CreateAssetAsync(a => { a.Status = AssetStatus.InUse; a.HolderUserId = borrower.Id; });
+        await factory.ExecuteAsync(async db =>
+        {
+            db.SystemSettings.Add(new SystemSetting { Key = AlertScanService.RecipientRoleKey, Value = "ADMIN" });
+            db.LoanRequests.Add(new LoanRequest
+            {
+                RequesterId = borrower.Id, CategoryId = category.Id, AssetId = asset.Id, Purpose = "x", Status = LoanStatus.Approved,
+                StartDate = Today.AddDays(-10), DueDate = Today.AddDays(-1),
+            });
+            await db.SaveChangesAsync();
+        });
+
+        await ScanAsync();
+
+        (await AllAsync()).Single(n => n.UserId == borrower.Id).EmailPending.Should().BeTrue();
+    }
 }

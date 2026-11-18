@@ -63,7 +63,7 @@ public sealed class AlertScanService(AppDbContext db, NotificationService notifi
                 var isStaff = staffIds.Contains(userId);
                 // A borrower who is not on the team cannot open the staff asset page; send them to their own list.
                 candidates.Add((userId, NotificationType.LoanOverdue, loan.AssetId, message,
-                    isStaff ? $"/assets/{loan.AssetId}" : "/me", key, mailedIds.Contains(userId) || !isStaff));
+                    isStaff ? $"/assets/{loan.AssetId}" : "/me", key, mailedIds.Contains(userId) || userId == loan.RequesterId));
             }
         }
 
@@ -114,12 +114,12 @@ public sealed class AlertScanService(AppDbContext db, NotificationService notifi
         }
     }
 
-    public static async Task<TimeOnly> ReadRunTimeAsync(AppDbContext db, CancellationToken ct)
+    public static async Task<TimeOnly> ReadRunTimeAsync(AppDbContext db, CancellationToken ct, TimeOnly? fallback = null)
     {
         var raw = await db.SystemSettings.AsNoTracking().Where(s => s.Key == RunTimeKey).Select(s => s.Value).SingleOrDefaultAsync(ct);
         return raw is not null && TimeOnly.TryParseExact(raw, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var t)
             ? t
-            : DefaultRunTime;
+            : fallback ?? DefaultRunTime;
     }
 
     /// <summary>"STAFF" = every admin and staff member is mailed (default); "ADMIN" = admins only.</summary>
