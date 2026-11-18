@@ -116,6 +116,40 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return client;
     }
 
+    /// <summary>A client with no cookie jar, so a test decides exactly which refresh token is sent.</summary>
+    public HttpClient CreateCookielessClient() => CreateClient(new WebApplicationFactoryClientOptions
+    {
+        BaseAddress = new Uri("https://localhost"),
+        HandleCookies = false,
+        AllowAutoRedirect = false,
+    });
+
+    public static string RefreshCookieHeaderOf(HttpResponseMessage response) =>
+        response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith($"{AuthService.RefreshCookieName}="));
+
+    /// <summary>The refresh token value the response set.</summary>
+    public static string RefreshCookieOf(HttpResponseMessage response)
+    {
+        var header = RefreshCookieHeaderOf(response);
+        var start = AuthService.RefreshCookieName.Length + 1;
+        return header[start..header.IndexOf(';')];
+    }
+
+    public Task<HttpResponseMessage> PostWithRefreshCookieAsync(string path, string token)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, path);
+        request.Headers.Add("Cookie", $"{AuthService.RefreshCookieName}={token}");
+        return CreateCookielessClient().SendAsync(request);
+    }
+
+    public Task<HttpResponseMessage> RefreshAsync(string token) => PostWithRefreshCookieAsync("/api/v1/auth/refresh", token);
+
+    public async Task ExecuteAsync(Func<AppDbContext, Task> action)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        await action(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    }
+
     public async Task<T> QueryAsync<T>(Func<AppDbContext, T> query)
     {
         await using var scope = Services.CreateAsyncScope();

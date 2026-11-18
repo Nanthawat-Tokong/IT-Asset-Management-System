@@ -22,6 +22,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApiLogging();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddApiAuth();
+builder.Services.AddApiRateLimiting();
 builder.Services.AddPersistence();
 builder.Services.ConfigureHttpJsonOptions(options => ApiJson.Configure(options.SerializerOptions));
 builder.Services.AddApiProblemDetails();
@@ -51,6 +52,7 @@ app.UseApiRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

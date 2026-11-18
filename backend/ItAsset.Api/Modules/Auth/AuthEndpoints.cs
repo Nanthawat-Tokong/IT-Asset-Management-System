@@ -20,13 +20,38 @@ public static class AuthEndpoints
         group.MapPost("/login", async (LoginRequest request, AuthService auth, HttpResponse response, CancellationToken ct) =>
                 ToResult(await auth.LoginAsync(request, response, ct)))
             .WithValidation<LoginRequest>()
+            .RequireRateLimiting(RateLimiting.LoginPolicy)
             .AllowAnonymous();
 
+        group.MapPost("/refresh", async (HttpContext context, AuthService auth, CancellationToken ct) =>
+                ToResult(await auth.RefreshAsync(RefreshCookie(context), context.Response, ct)))
+            .AllowAnonymous();
+
+        group.MapPost("/logout", async (HttpContext context, AuthService auth, CancellationToken ct) =>
+            {
+                await auth.LogoutAsync(RefreshCookie(context), context.Response, ct);
+                return Results.NoContent();
+            })
+            .AllowAnonymous();
+
+        group.MapPost("/change-password", async (
+                ChangePasswordRequest request,
+                ICurrentUser currentUser,
+                AuthService auth,
+                HttpResponse response,
+                CancellationToken ct) =>
+                Results.Ok(await auth.ChangePasswordAsync(RequireUserId(currentUser), request, response, ct)))
+            .WithValidation<ChangePasswordRequest>();
+
         group.MapGet("/me", async (ICurrentUser currentUser, AuthService auth, CancellationToken ct) =>
-            Results.Ok(await auth.GetUserAsync(currentUser.UserId ?? throw new NotFoundException(), ct)));
+            Results.Ok(await auth.GetUserAsync(RequireUserId(currentUser), ct)));
 
         return api;
     }
+
+    private static string? RefreshCookie(HttpContext context) => context.Request.Cookies[AuthService.RefreshCookieName];
+
+    private static Guid RequireUserId(ICurrentUser currentUser) => currentUser.UserId ?? throw new NotFoundException();
 
     private static IResult ToResult(AuthOutcome outcome) =>
         outcome.Session is { } session ? Results.Ok(session) : ApiProblems.Unauthorized(outcome.Error!);
