@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fontFamilies>
+  <fontFamily name="Sarabun">
+    <normal><![CDATA[fonts/Sarabun_400Regular.ttf]]></normal>
+    <bold><![CDATA[fonts/Sarabun_700Bold.ttf]]></bold>
+    <italic><![CDATA[fonts/Sarabun_400Regular.ttf]]></italic>
+    <boldItalic><![CDATA[fonts/Sarabun_700Bold.ttf]]></boldItalic>
+    <pdfEncoding>Identity-H</pdfEncoding>
+    <pdfEmbedded>true</pdfEmbedded>
+    <exportFonts/>
+  </fontFamily>
+</fontFamilies>

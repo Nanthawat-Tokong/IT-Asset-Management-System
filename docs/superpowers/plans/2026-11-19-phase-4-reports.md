@@ -18,9 +18,9 @@
 - สคีมาเทสต์ของ JUnit สร้างจาก `dotnet ef migrations script` เพื่อให้ตรงกับของจริง
 
 ## Task 1: โครง report-service + /render + ฟอนต์
-- [ ] เทสต์ล้ม (JUnit): token ผิด/ไม่มี → 401; report ไม่รู้จัก/format ผิด → 400; รายงานตัวอย่างออก PDF ที่ขึ้นต้น `%PDF` และมีข้อความไทยฝังฟอนต์
-- [ ] Spring Boot project, `RenderController`, `ReportRegistry` (compile+cache .jrxml ตอน start), ฟอนต์ Sarabun + `jasperreports_extension.properties`
-- [ ] commit `feat(reports): add the report service skeleton with Thai font`
+- [x] เทสต์ล้ม (JUnit): token ผิด/ไม่มี → 401; report ไม่รู้จัก/format ผิด → 400; รายงานตัวอย่างออก PDF ที่ขึ้นต้น `%PDF` และมีข้อความไทยฝังฟอนต์
+- [x] Spring Boot project, `RenderController`, `ReportRegistry` (compile+cache .jrxml ตอน start), ฟอนต์ Sarabun + `jasperreports_extension.properties`
+- [x] commit `feat(reports): add the report service skeleton with Thai font`
 
 ## Task 2: รายงาน #1 ทะเบียนทรัพย์สิน, #7 ทรัพย์สินที่จำหน่าย
 - [ ] เทสต์ล้ม: render PDF+XLSX กับข้อมูลตัวอย่างจากสคีมาจริง (Testcontainers Postgres), ตัวกรองทำงาน
