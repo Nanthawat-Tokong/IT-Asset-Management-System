@@ -1,5 +1,6 @@
 using ItAsset.Api.Infrastructure.Auth;
 using ItAsset.Api.Infrastructure.Http;
+using ItAsset.Api.Modules.Assets.Qr;
 
 namespace ItAsset.Api.Modules.Assets;
 
@@ -9,6 +10,7 @@ public static class AssetsEndpoints
     {
         services.AddScoped<AssetCodeGenerator>();
         services.AddScoped<AssetsService>();
+        services.AddScoped<QrMatchingService>();
         return services;
     }
 
@@ -25,6 +27,10 @@ public static class AssetsEndpoints
 
         group.MapGet("/gov-asset-no/next", async (Guid categoryId, DateOnly? purchaseDate, AssetsService assets, CancellationToken ct) =>
             Results.Ok(await assets.ProposeGovAssetNoAsync(categoryId, purchaseDate, ct)));
+
+        group.MapPost("/parse-qr", async (ParseQrRequest request, QrMatchingService matching, CancellationToken ct) =>
+                Results.Ok(await matching.MatchAsync(QrTextParser.Parse(request.Text), ct)))
+            .WithValidation<ParseQrRequest>();
 
         group.MapPost("/", async (CreateAssetRequest request, AssetsService assets, CancellationToken ct) =>
             {
