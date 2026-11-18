@@ -1,4 +1,5 @@
 using System.Net;
+using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Users;
 using ItAsset.Api.Tests.Infrastructure;
@@ -24,6 +25,17 @@ public class GovAssetNoEndpointTests(ApiFactory factory) : IAsyncLifetime
         var response = await _staff.GetAsync($"/api/v1/assets/gov-asset-no/next?categoryId={categoryId}{query}");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         return (await response.ReadJsonAsync<GovAssetNoProposal>()).Proposal;
+    }
+
+    [Fact]
+    public async Task Buddhist_year_purchase_date_is_refused_instead_of_giving_a_wrong_fiscal_year()
+    {
+        var category = await factory.Data.CreateCategoryAsync();
+
+        var response = await _staff.GetAsync($"/api/v1/assets/gov-asset-no/next?categoryId={category.Id}&purchaseDate=2568-04-01");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Errors!["purchaseDate"].Should().Equal(Messages.ChristianYearRequired);
     }
 
     [Fact]

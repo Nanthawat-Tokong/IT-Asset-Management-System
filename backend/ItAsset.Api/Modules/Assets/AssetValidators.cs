@@ -1,4 +1,5 @@
 using FluentValidation;
+using ItAsset.Api.Infrastructure.Time;
 
 namespace ItAsset.Api.Modules.Assets;
 
@@ -33,6 +34,11 @@ public sealed class AssetFieldsValidator : AbstractValidator<IAssetFields>
         RuleFor(x => x.PurchasePrice)
             .GreaterThanOrEqualTo(0).WithMessage("ราคาต้องไม่ติดลบ")
             .PrecisionScale(AssetRules.PricePrecision, AssetRules.PriceScale, true).WithMessage("ราคาไม่ถูกต้อง");
+        RuleFor(x => x.PurchaseDate).ChristianYear();
+        RuleFor(x => x.WarrantyStart).ChristianYear();
+        RuleFor(x => x.WarrantyEnd).ChristianYear();
+        RuleFor(x => x.LicenseExpiry).ChristianYear();
+        RuleFor(x => x.NextMaintenanceDate).ChristianYear();
         RuleFor(x => x.WarrantyEnd)
             .GreaterThanOrEqualTo(x => x.WarrantyStart).WithMessage("วันสิ้นสุดประกันต้องไม่ก่อนวันเริ่มประกัน")
             .When(x => x.WarrantyStart is not null && x.WarrantyEnd is not null);

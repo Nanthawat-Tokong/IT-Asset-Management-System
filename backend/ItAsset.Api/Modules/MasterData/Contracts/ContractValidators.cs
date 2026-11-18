@@ -1,4 +1,5 @@
 using FluentValidation;
+using ItAsset.Api.Infrastructure.Time;
 
 namespace ItAsset.Api.Modules.MasterData.Contracts;
 
@@ -14,9 +15,14 @@ public sealed class SaveContractRequestValidator : AbstractValidator<SaveContrac
     {
         RuleFor(x => x.ContractNo).NotEmpty().WithMessage("กรุณาระบุเลขที่สัญญา").MaximumLength(ContractRules.MaxContractNoLength);
         RuleFor(x => x.VendorId).NotEmpty().WithMessage("กรุณาเลือกผู้ขาย");
-        RuleFor(x => x.StartDate).NotEmpty().WithMessage("กรุณาระบุวันเริ่ม");
+        RuleFor(x => x.StartDate)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage("กรุณาระบุวันเริ่ม")
+            .ChristianYear();
         RuleFor(x => x.EndDate)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage("กรุณาระบุวันสิ้นสุด")
+            .ChristianYear()
             .GreaterThanOrEqualTo(x => x.StartDate).WithMessage("วันสิ้นสุดต้องไม่ก่อนวันเริ่ม");
         RuleFor(x => x.Description).MaximumLength(ContractRules.MaxDescriptionLength);
     }

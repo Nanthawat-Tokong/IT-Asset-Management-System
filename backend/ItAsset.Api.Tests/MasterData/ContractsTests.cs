@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Modules.MasterData.Contracts;
 using ItAsset.Api.Modules.Users;
@@ -23,6 +24,24 @@ public class ContractsTests(ApiFactory factory) : IAsyncLifetime
 
     private static Task<HttpResponseMessage> PostAsync(HttpClient client, SaveContractRequest request) =>
         client.PostAsJsonAsync(Url, request, ApiJson.Options);
+
+    [Fact]
+    public async Task Buddhist_years_in_contract_dates_return_400_field_errors()
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        var vendor = await factory.Data.CreateVendorAsync();
+
+        var response = await PostAsync(staff, Contract(vendor.Id) with
+        {
+            StartDate = new DateOnly(2568, 4, 1),
+            EndDate = new DateOnly(2571, 3, 31),
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var errors = (await response.ReadProblemAsync()).Errors!;
+        errors["startDate"].Should().Equal(Messages.ChristianYearRequired);
+        errors["endDate"].Should().Equal(Messages.ChristianYearRequired);
+    }
 
     [Fact]
     public async Task Crud_roundtrip_returns_vendor_name()

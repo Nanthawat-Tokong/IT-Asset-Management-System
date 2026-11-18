@@ -17,4 +17,5 @@ public static class Messages
     public const string Internal = "เกิดข้อผิดพลาดภายในระบบ กรุณาติดต่อผู้ดูแลระบบพร้อมรหัสอ้างอิง";
     public const string AssetDisposedLocked = "ทรัพย์สินถูกจำหน่ายแล้ว ไม่สามารถแก้ไขได้";
     public const string CannotChangeSelf = "ไม่สามารถเปลี่ยนบทบาทหรือปิดใช้งานบัญชีของตนเองได้";
+    public const string ChristianYearRequired = "กรุณาระบุปีเป็น ค.ศ. เช่น 2025";
 }

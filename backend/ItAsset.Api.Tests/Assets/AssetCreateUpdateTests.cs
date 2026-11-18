@@ -80,6 +80,28 @@ public class AssetCreateUpdateTests(ApiFactory factory) : IAsyncLifetime
         _staff.PostAsJsonAsync(Url, request, ApiJson.Options);
 
     [Fact]
+    public async Task Buddhist_years_in_date_fields_return_400_field_errors()
+    {
+        var typedInBuddhistEra = new DateOnly(2568, 4, 1);
+
+        var response = await PostAsync(NewAsset() with
+        {
+            PurchaseDate = typedInBuddhistEra,
+            WarrantyStart = typedInBuddhistEra,
+            WarrantyEnd = new DateOnly(2571, 3, 31),
+            LicenseExpiry = typedInBuddhistEra,
+            NextMaintenanceDate = typedInBuddhistEra,
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var errors = (await response.ReadProblemAsync()).Errors!;
+        foreach (var field in new[] { "purchaseDate", "warrantyStart", "warrantyEnd", "licenseExpiry", "nextMaintenanceDate" })
+        {
+            errors[field].Should().Equal(Messages.ChristianYearRequired);
+        }
+    }
+
+    [Fact]
     public async Task Create_asset_with_missing_required_status_returns_400_and_creates_nothing()
     {
         var body = JsonSerializer.SerializeToNode(NewAsset(), ApiJson.Options)!.AsObject();

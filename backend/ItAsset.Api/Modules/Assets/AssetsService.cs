@@ -72,6 +72,11 @@ public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes, Tim
     /// <summary>Suggests the next government asset number; staff may still change it.</summary>
     public async Task<GovAssetNoProposal> ProposeGovAssetNoAsync(Guid categoryId, DateOnly? purchaseDate, CancellationToken ct)
     {
+        if (purchaseDate is { } date && !DateRules.HasChristianYear(date))
+        {
+            throw new ValidationFailedException("purchaseDate", Messages.ChristianYearRequired);
+        }
+
         var category = await db.AssetCategories.AsNoTracking()
             .Where(c => c.Id == categoryId)
             .Select(c => new { c.GovCodePrefix })
