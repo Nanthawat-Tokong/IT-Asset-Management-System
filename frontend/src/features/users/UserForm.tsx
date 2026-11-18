@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useAuth } from '../../auth/useAuth'
+import { ControlledSelect } from '../../components/ControlledSelect'
 import { Field } from '../../components/Field'
 import { FormActions } from '../../components/FormActions'
 import { inputClass } from '../../components/styles'
@@ -35,7 +36,8 @@ const updateSchema = z.object({ ...profile, isActive: z.boolean() })
 type CreateValues = z.infer<typeof createSchema>
 type UpdateValues = z.infer<typeof updateSchema>
 
-function DepartmentOptions({ currentId }: { currentId?: string | null }) {
+/** Active departments, plus the user's current one even if it was deactivated later. */
+function useDepartmentOptions(currentId?: string | null) {
   const departments = departmentHooks.useList({ ...ALL_OPTIONS, includeInactive: true })
   return (
     <>
@@ -65,8 +67,10 @@ interface CreateUserFormProps {
 }
 
 export function CreateUserForm({ onSubmit, onCancel }: CreateUserFormProps) {
+  const departmentOptions = useDepartmentOptions()
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -104,9 +108,9 @@ export function CreateUserForm({ onSubmit, onCancel }: CreateUserFormProps) {
           </select>
         </Field>
         <Field label="หน่วยงาน" error={errors.departmentId?.message}>
-          <select className={inputClass} {...register('departmentId')}>
-            <DepartmentOptions />
-          </select>
+          <ControlledSelect control={control} name="departmentId">
+            {departmentOptions}
+          </ControlledSelect>
         </Field>
       </div>
       <FormActions busy={isSubmitting} onCancel={onCancel} />
@@ -123,21 +127,22 @@ interface EditUserFormProps {
 export function EditUserForm({ initial, onSubmit, onCancel }: EditUserFormProps) {
   const { user } = useAuth()
   const isSelf = user?.id === initial.id
+  const departmentOptions = useDepartmentOptions(initial.departmentId)
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<UpdateValues>({
     resolver: zodResolver(updateSchema),
-    values: {
+    defaultValues: {
       fullName: initial.fullName,
       email: initial.email ?? '',
       role: initial.role,
       departmentId: initial.departmentId ?? '',
       isActive: initial.isActive,
     },
-    resetOptions: { keepDirtyValues: true },
   })
 
   const submit = handleSubmit((values) =>
@@ -170,9 +175,9 @@ export function EditUserForm({ initial, onSubmit, onCancel }: EditUserFormProps)
           </Field>
         )}
         <Field label="หน่วยงาน" error={errors.departmentId?.message}>
-          <select className={inputClass} {...register('departmentId')}>
-            <DepartmentOptions currentId={initial.departmentId} />
-          </select>
+          <ControlledSelect control={control} name="departmentId">
+            {departmentOptions}
+          </ControlledSelect>
         </Field>
       </div>
       {!isSelf && (

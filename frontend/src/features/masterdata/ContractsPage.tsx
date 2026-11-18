@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { ControlledSelect } from '../../components/ControlledSelect'
 import { Field } from '../../components/Field'
 import { FormActions } from '../../components/FormActions'
 import { inputClass } from '../../components/styles'
@@ -15,19 +16,19 @@ function ContractForm({ initial, onSubmit, onCancel }: CrudFormProps<ContractDto
   const vendors = vendorHooks.useList(ALL_OPTIONS)
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<ContractValues>({
     resolver: zodResolver(contractSchema),
-    values: {
+    defaultValues: {
       contractNo: initial?.contractNo ?? '',
       vendorId: initial?.vendorId ?? '',
       startDate: initial?.startDate ?? '',
       endDate: initial?.endDate ?? '',
       description: initial?.description ?? '',
     },
-    resetOptions: { keepDirtyValues: true },
   })
 
   const submit = handleSubmit((values) =>
@@ -40,14 +41,14 @@ function ContractForm({ initial, onSubmit, onCancel }: CrudFormProps<ContractDto
         <input className={inputClass} autoFocus {...register('contractNo')} />
       </Field>
       <Field label="ผู้ขาย" required error={errors.vendorId?.message}>
-        <select className={inputClass} disabled={vendors.isLoading} {...register('vendorId')}>
+        <ControlledSelect control={control} name="vendorId">
           <option value="">เลือกผู้ขาย</option>
           {vendors.data?.items.map((vendor) => (
             <option key={vendor.id} value={vendor.id}>
               {vendor.name}
             </option>
           ))}
-        </select>
+        </ControlledSelect>
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="วันเริ่ม" required error={errors.startDate?.message}>

@@ -1,0 +1,72 @@
+import type { ParseQrResponse } from '../../types/api'
+import type { AssetFormValues } from './assetSchema'
+
+export interface QrNotice {
+  kind: 'vendor-missing' | 'contract-missing' | 'department-missing' | 'existing-asset' | 'unrecognized'
+  text: string
+  assetId?: string
+  /** The scanned text, shown so staff can check it and fill the form by hand. */
+  rawText?: string
+}
+
+function appendSpec(spec: string, extras: string | null): string {
+  if (!extras || spec.includes(extras)) return spec
+  return spec ? `${spec}\n${extras}` : extras
+}
+
+function buildNotices(response: ParseQrResponse, rawText: string): QrNotice[] {
+  const { parsed, existingAsset, vendorId, contractId, departmentId } = response
+  const notices: QrNotice[] = []
+
+  if (existingAsset) {
+    notices.push({
+      kind: 'existing-asset',
+      text: `QR นี้ตรงกับทรัพย์สิน ${existingAsset.assetCode} ที่มีอยู่แล้ว`,
+      assetId: existingAsset.id,
+    })
+  } else if (parsed.systemAssetCode) {
+    notices.push({ kind: 'unrecognized', text: `ไม่พบทรัพย์สินรหัส ${parsed.systemAssetCode} ในระบบ`, rawText })
+  }
+
+  const vendorLabel = parsed.vendorName ?? parsed.vendorCode
+  if (vendorLabel && !vendorId) {
+    notices.push({ kind: 'vendor-missing', text: `ไม่พบผู้ขาย "${vendorLabel}" ในระบบ` })
+  }
+  if (parsed.contractNo && !contractId) {
+    notices.push({ kind: 'contract-missing', text: `ไม่พบสัญญา "${parsed.contractNo}" ในระบบ` })
+  }
+  if (parsed.departmentName && !departmentId) {
+    notices.push({ kind: 'department-missing', text: `ไม่พบหน่วยงาน "${parsed.departmentName}" ในระบบ กรุณาเลือกเอง` })
+  }
+  if (!parsed.isRecognized) {
+    notices.push({ kind: 'unrecognized', text: 'อ่านข้อมูลจาก QR ไม่ได้ กรุณาตรวจสอบข้อความและกรอกข้อมูลเอง', rawText })
+  }
+
+  return notices
+}
+
+/** Fills only what the QR provided; everything else in the form stays as it is. */
+export function applyQrResult(
+  response: ParseQrResponse,
+  current: AssetFormValues,
+  rawText: string,
+): { values: AssetFormValues; notices: QrNotice[] } {
+  const { parsed } = response
+
+  return {
+    values: {
+      ...current,
+      serialNumber: parsed.serialNumber ?? current.serialNumber,
+      brand: parsed.brand ?? current.brand,
+      model: parsed.model ?? current.model,
+      warrantyStart: parsed.warrantyStart ?? current.warrantyStart,
+      warrantyEnd: parsed.warrantyEnd ?? current.warrantyEnd,
+      vendorId: response.vendorId ?? current.vendorId,
+      contractId: response.contractId ?? current.contractId,
+      departmentId: response.departmentId ?? current.departmentId,
+      spec: appendSpec(current.spec, parsed.specExtras),
+      qrRaw: rawText,
+    },
+    notices: buildNotices(response, rawText),
+  }
+}

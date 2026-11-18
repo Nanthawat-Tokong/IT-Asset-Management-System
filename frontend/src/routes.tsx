@@ -5,6 +5,7 @@ import { useAuth } from './auth/useAuth'
 import { NotFoundPage } from './components/NotFoundPage'
 import { PageHeader } from './components/PageHeader'
 import { RouteError } from './components/RouteError'
+import { AssetFormPage } from './features/assets/AssetFormPage'
 import { AssetsListPage } from './features/assets/AssetsListPage'
 import { AuditLogPage } from './features/audit/AuditLogPage'
 import { ChangePasswordPage } from './features/auth/ChangePasswordPage'
@@ -49,9 +50,9 @@ export const routes: RouteObject[] = [
                     element: <RequireRole roles={['ADMIN', 'STAFF']} />,
                     children: [
                       { path: '/assets', element: <AssetsListPage /> },
-                      { path: '/assets/new', element: <Placeholder title="เพิ่มทรัพย์สิน" /> },
+                      { path: '/assets/new', element: <AssetFormPage /> },
                       { path: '/assets/:id', element: <Placeholder title="รายละเอียดทรัพย์สิน" /> },
-                      { path: '/assets/:id/edit', element: <Placeholder title="แก้ไขทรัพย์สิน" /> },
+                      { path: '/assets/:id/edit', element: <AssetFormPage /> },
                       { path: '/master/departments', element: <DepartmentsPage /> },
                       { path: '/master/locations', element: <LocationsPage /> },
                       { path: '/master/categories', element: <CategoriesPage /> },
