@@ -14,6 +14,7 @@ namespace ItAsset.Api.Modules.Auth;
 /// <summary>Either a new session, or the message to return with HTTP 401.</summary>
 public sealed record AuthOutcome(AuthResponse? Session, string? Error);
 
+/// <summary>Every change to a session runs under the user lock, see <see cref="UserLocks"/>.</summary>
 public sealed class AuthService(
     AppDbContext db,
     IAuthProvider authProvider,
@@ -28,27 +29,36 @@ public sealed class AuthService(
     public const string RefreshCookiePath = "/api/v1/auth";
 
     private const int RefreshTokenBytes = 32;
+    private const string WrongCurrentPassword = "รหัสผ่านปัจจุบันไม่ถูกต้อง";
 
     private static readonly AuthOutcome SessionRejected = new(null, Messages.Unauthenticated);
 
     public async Task<AuthOutcome> LoginAsync(LoginRequest request, HttpResponse response, CancellationToken ct)
     {
         var result = await authProvider.AuthenticateAsync(request.Username, request.Password, ct);
-        var userId = result.User?.Id;
         if (result.Status != AuthStatus.Success)
         {
-            audit.Add(
-                AuditAction.LoginFailed,
-                nameof(User),
-                userId?.ToString(),
-                after: new { username = User.NormalizeUsername(request.Username) },
-                userId: userId);
-            await db.SaveChangesAsync(ct);
-            return new AuthOutcome(null, result.Status == AuthStatus.Locked ? Messages.AccountLocked : Messages.InvalidCredentials);
+            return await RejectLoginAsync(request, result, ct);
         }
 
-        audit.Add(AuditAction.LoginSuccess, nameof(User), userId?.ToString(), userId: userId);
-        return new AuthOutcome(await IssueSessionAsync(result.User!, response, ct), null);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var user = await db.LockUserAsync(result.User!.Id, ct);
+
+        // The password was checked before the lock, so the account may have changed since.
+        if (user is not { IsActive: true }
+            || user.PasswordHash != result.User.PasswordHash
+            || user.LockedUntil > timeProvider.GetUtcNow())
+        {
+            await transaction.RollbackAsync(ct);
+            return await RejectLoginAsync(request, new AuthResult(AuthStatus.InvalidCredentials, result.User), ct);
+        }
+
+        user.FailedLoginCount = 0;
+        user.LockedUntil = null;
+        audit.Add(AuditAction.LoginSuccess, nameof(User), user.Id.ToString(), userId: user.Id);
+        var session = await IssueSessionAsync(user, response, ct);
+        await transaction.CommitAsync(ct);
+        return new AuthOutcome(session, null);
     }
 
     public async Task<AuthUserDto> GetUserAsync(Guid userId, CancellationToken ct)
@@ -72,10 +82,21 @@ public sealed class AuthService(
 
     public async Task LogoutAsync(string? token, HttpResponse response, CancellationToken ct)
     {
-        if (!string.IsNullOrEmpty(token))
+        if (await FindOwnerAsync(token, ct) is { } userId)
         {
-            var hash = HashToken(token);
-            await RevokeAsync(db.RefreshTokens.Where(t => t.TokenHash == hash && t.RevokedAt == null), ct);
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            await db.LockUserAsync(userId, ct);
+
+            // A refresh that finished first moved this session to a newer token, so the newest one ends here.
+            var hash = HashToken(token!);
+            var current = await db.RefreshTokens.SingleAsync(t => t.TokenHash == hash, ct);
+            while (current.ReplacedById is { } nextId)
+            {
+                current = await db.RefreshTokens.SingleAsync(t => t.Id == nextId, ct);
+            }
+
+            await RevokeAsync(db.RefreshTokens.Where(t => t.Id == current.Id && t.RevokedAt == null), ct);
+            await transaction.CommitAsync(ct);
         }
 
         ClearCookie(response);
@@ -83,59 +104,79 @@ public sealed class AuthService(
 
     public async Task<AuthOutcome> ChangePasswordAsync(Guid userId, ChangePasswordRequest request, HttpResponse response, CancellationToken ct)
     {
-        var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId, ct) ?? throw new NotFoundException();
-        if (!user.IsActive)
+        var snapshot = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId, ct) ?? throw new NotFoundException();
+        string? newHash = null;
+        if (snapshot.IsActive)
+        {
+            if (!passwordHasher.Verify(request.CurrentPassword, snapshot.PasswordHash))
+            {
+                throw new ValidationFailedException("currentPassword", WrongCurrentPassword);
+            }
+
+            if (passwordHasher.Verify(request.NewPassword, snapshot.PasswordHash))
+            {
+                throw new ValidationFailedException("newPassword", "รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม");
+            }
+
+            newHash = passwordHasher.Hash(request.NewPassword);
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var user = await db.LockUserAsync(userId, ct) ?? throw new NotFoundException();
+        if (!user.IsActive || newHash is null)
         {
             // The access token of a deactivated user is still valid for a while; it must not start a new session.
             await RevokeAllAsync(user.Id, ct);
+            await transaction.CommitAsync(ct);
             ClearCookie(response);
             return SessionRejected;
         }
 
-        if (!passwordHasher.Verify(request.CurrentPassword, user.PasswordHash))
+        // A password set while this request was hashing must not be overwritten.
+        if (user.PasswordHash != snapshot.PasswordHash)
         {
-            throw new ValidationFailedException("currentPassword", "รหัสผ่านปัจจุบันไม่ถูกต้อง");
+            throw new ValidationFailedException("currentPassword", WrongCurrentPassword);
         }
 
-        if (passwordHasher.Verify(request.NewPassword, user.PasswordHash))
-        {
-            throw new ValidationFailedException("newPassword", "รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม");
-        }
-
-        user.PasswordHash = passwordHasher.Hash(request.NewPassword);
+        user.PasswordHash = newHash;
         user.MustChangePassword = false;
-
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await RevokeAllAsync(user.Id, ct);
         var session = await IssueSessionAsync(user, response, ct);
         await transaction.CommitAsync(ct);
         return new AuthOutcome(session, null);
     }
 
-    /// <summary>Ends every session of the user; each ends at the latest when its access token expires.</summary>
+    /// <summary>
+    /// Ends every session of the user; each ends at the latest when its access token expires.
+    /// Call it inside the transaction that holds the user lock.
+    /// </summary>
     public Task RevokeAllAsync(Guid userId, CancellationToken ct) =>
         RevokeAsync(db.RefreshTokens.Where(t => t.UserId == userId && t.RevokedAt == null), ct);
 
-    /// <summary>Creates an access token and a refresh token, saves pending changes and sets the cookie.</summary>
-    public async Task<AuthResponse> IssueSessionAsync(User user, HttpResponse response, CancellationToken ct)
+    private async Task<AuthOutcome> RejectLoginAsync(LoginRequest request, AuthResult result, CancellationToken ct)
     {
-        var (token, plainText) = NewRefreshToken(user);
-        return await SaveSessionAsync(user, token, plainText, response, ct);
+        var userId = result.User?.Id;
+        audit.Add(
+            AuditAction.LoginFailed,
+            nameof(User),
+            userId?.ToString(),
+            after: new { username = User.NormalizeUsername(request.Username) },
+            userId: userId);
+        await db.SaveChangesAsync(ct);
+        return new AuthOutcome(null, result.Status == AuthStatus.Locked ? Messages.AccountLocked : Messages.InvalidCredentials);
     }
 
     private async Task<AuthOutcome> RotateAsync(string? token, HttpResponse response, CancellationToken ct)
     {
-        if (string.IsNullOrEmpty(token))
+        if (await FindOwnerAsync(token, ct) is not { } userId)
         {
             return SessionRejected;
         }
 
-        var hash = HashToken(token);
-        var stored = await db.RefreshTokens.AsNoTracking().SingleOrDefaultAsync(t => t.TokenHash == hash, ct);
-        if (stored is null)
-        {
-            return SessionRejected;
-        }
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var user = await db.LockUserAsync(userId, ct);
+        var hash = HashToken(token!);
+        var stored = await db.RefreshTokens.SingleAsync(t => t.TokenHash == hash, ct);
 
         if (stored.RevokedAt is not null)
         {
@@ -143,7 +184,8 @@ public sealed class AuthService(
             // or a password change just stops working, so the user's current sessions stay.
             if (stored.ReplacedById is not null)
             {
-                await RevokeAllAsync(stored.UserId, ct);
+                await RevokeAllAsync(userId, ct);
+                await transaction.CommitAsync(ct);
             }
 
             return SessionRejected;
@@ -155,35 +197,40 @@ public sealed class AuthService(
             return SessionRejected;
         }
 
-        var user = await db.Users.SingleOrDefaultAsync(u => u.Id == stored.UserId, ct);
         if (user is not { IsActive: true })
         {
-            await RevokeAllAsync(stored.UserId, ct);
+            await RevokeAllAsync(userId, ct);
+            await transaction.CommitAsync(ct);
             return SessionRejected;
         }
 
         var (replacement, plainText) = NewRefreshToken(user);
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-
-        // The condition makes this atomic: of two parallel requests with one token, only one can win.
-        var claimed = await db.RefreshTokens
-            .Where(t => t.Id == stored.Id && t.RevokedAt == null)
-            .ExecuteUpdateAsync(
-                setters => setters
-                    .SetProperty(t => t.RevokedAt, now)
-                    .SetProperty(t => t.ReplacedById, replacement.Id)
-                    .SetProperty(t => t.UpdatedAt, now),
-                ct);
-        if (claimed == 0)
-        {
-            await transaction.RollbackAsync(ct);
-            await RevokeAllAsync(stored.UserId, ct);
-            return SessionRejected;
-        }
-
+        stored.RevokedAt = now;
+        stored.ReplacedById = replacement.Id;
         var session = await SaveSessionAsync(user, replacement, plainText, response, ct);
         await transaction.CommitAsync(ct);
         return new AuthOutcome(session, null);
+    }
+
+    private async Task<Guid?> FindOwnerAsync(string? token, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(token))
+        {
+            return null;
+        }
+
+        var hash = HashToken(token);
+        return await db.RefreshTokens.AsNoTracking()
+            .Where(t => t.TokenHash == hash)
+            .Select(t => (Guid?)t.UserId)
+            .SingleOrDefaultAsync(ct);
+    }
+
+    /// <summary>Creates an access token and a refresh token, saves pending changes and sets the cookie.</summary>
+    private Task<AuthResponse> IssueSessionAsync(User user, HttpResponse response, CancellationToken ct)
+    {
+        var (token, plainText) = NewRefreshToken(user);
+        return SaveSessionAsync(user, token, plainText, response, ct);
     }
 
     private (RefreshToken Token, string PlainText) NewRefreshToken(User user)

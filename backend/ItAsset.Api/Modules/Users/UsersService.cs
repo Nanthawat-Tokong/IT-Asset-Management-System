@@ -92,7 +92,8 @@ public sealed class UsersService(
 
     public async Task<UserDto> UpdateAsync(Guid id, UpdateUserRequest request, CancellationToken ct)
     {
-        var user = await FindAsync(id, ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var user = await db.LockUserAsync(id, ct) ?? throw new NotFoundException();
         if (id == currentUser.UserId && (request.Role != user.Role || !request.IsActive))
         {
             throw new DomainException(Messages.CannotChangeSelf);
@@ -120,7 +121,6 @@ public sealed class UsersService(
         user.DepartmentId = request.DepartmentId;
         user.IsActive = request.IsActive;
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await db.SaveChangesAsync(ct);
         if (deactivated)
         {
@@ -133,20 +133,20 @@ public sealed class UsersService(
 
     public async Task ResetPasswordAsync(Guid id, ResetPasswordRequest request, CancellationToken ct)
     {
-        var user = await FindAsync(id, ct);
-        user.PasswordHash = passwordHasher.Hash(request.NewPassword);
+        // Hashing is slow, so it happens before the user is locked.
+        var passwordHash = passwordHasher.Hash(request.NewPassword);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var user = await db.LockUserAsync(id, ct) ?? throw new NotFoundException();
+        user.PasswordHash = passwordHash;
         user.MustChangePassword = true;
         user.FailedLoginCount = 0;
         user.LockedUntil = null;
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await db.SaveChangesAsync(ct);
         await auth.RevokeAllAsync(user.Id, ct);
         await transaction.CommitAsync(ct);
     }
-
-    private async Task<User> FindAsync(Guid id, CancellationToken ct) =>
-        await db.Users.SingleOrDefaultAsync(u => u.Id == id, ct) ?? throw new NotFoundException();
 
     private async Task EnsureDepartmentUsableAsync(Guid? departmentId, CancellationToken ct)
     {

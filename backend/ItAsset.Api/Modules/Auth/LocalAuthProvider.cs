@@ -13,7 +13,7 @@ public sealed class LocalAuthProvider(AppDbContext db, IPasswordHasher hasher, T
     public async Task<AuthResult> AuthenticateAsync(string username, string password, CancellationToken ct)
     {
         var normalized = User.NormalizeUsername(username);
-        var user = await db.Users.SingleOrDefaultAsync(u => u.Username == normalized, ct);
+        var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Username == normalized, ct);
         if (user is null || !user.IsActive)
         {
             hasher.VerifyAgainstDummy(password);
@@ -32,8 +32,6 @@ public sealed class LocalAuthProvider(AppDbContext db, IPasswordHasher hasher, T
             return new AuthResult(AuthStatus.InvalidCredentials, user);
         }
 
-        user.FailedLoginCount = 0;
-        user.LockedUntil = null;
         return new AuthResult(AuthStatus.Success, user);
     }
 
