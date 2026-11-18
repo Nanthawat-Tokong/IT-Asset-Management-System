@@ -104,7 +104,9 @@ public sealed class AlertScanService(AppDbContext db, NotificationService notifi
         }
     }
 
-    private async Task<int[]> LoadThresholdsAsync(CancellationToken ct)
+    private Task<int[]> LoadThresholdsAsync(CancellationToken ct) => ReadThresholdsAsync(db, ct);
+
+    public static async Task<int[]> ReadThresholdsAsync(AppDbContext db, CancellationToken ct)
     {
         var raw = await db.SystemSettings.AsNoTracking().Where(s => s.Key == ThresholdsKey).Select(s => s.Value).SingleOrDefaultAsync(ct);
         try
