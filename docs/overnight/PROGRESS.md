@@ -1,6 +1,6 @@
 # ความคืบหน้างานข้ามคืน (Phase 2: ความเคลื่อนไหวของทรัพย์สิน)
 
-STATUS: DONE
+STATUS: IN_PROGRESS
 ขั้นตอนปัจจุบัน: เสร็จสิ้น Stage A–E (ไม่เริ่ม Phase 3)
 ขั้นถัดไป: เจ้าของโปรเจกต์ตรวจ `Decisions to confirm`, รายการ Medium/Low ใน `docs/overnight/phase-2-review.md` และ `phase-0-1-review.md` แล้วตัดสินใจเรื่อง PR/merge เอง; (ข้อความเดิมของขั้นถัดไปด้านล่างล้าสมัยแล้ว): **Task 12** (frontend คิวคำขอยืมและคิวงานซ่อมของเจ้าหน้าที่) → Task 13 (หน้า "ของฉัน") → Task 14 (ตรวจปิดเฟส) แล้วทำ Stage E (รีวิวอิสระรอบสุดท้ายด้วย opus ของ `origin/feature/phase-0-1..HEAD`, แก้ Critical/High, เขียน STATUS: DONE)
 
