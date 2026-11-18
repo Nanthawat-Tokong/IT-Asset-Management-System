@@ -28,8 +28,8 @@
 - [x] commit `feat(reports): asset register and disposal reports`
 
 ## Task 3: รายงาน #2 ทะเบียนคุมรายชิ้น, #3 สรุปค่าเสื่อมปีงบ (ใช้ `v_asset_depreciation`)
-- [ ] เทสต์ล้ม: ยอดรวมค่าเสื่อมตรงกับ view; ปีงบ พ.ศ.
-- [ ] commit `feat(reports): per-asset ledger and yearly depreciation summary`
+- [x] เทสต์ล้ม: ยอดรวมค่าเสื่อมตรงกับ view; ปีงบ พ.ศ.
+- [x] commit `feat(reports): per-asset ledger and yearly depreciation summary`
 
 ## Task 4: รายงาน #4 ใกล้หมดประกัน/ไลเซนส์, #5 ประวัติซ่อมและค่าใช้จ่าย, #8 ฉลาก QR (PDF เท่านั้น)
 - [ ] เทสต์ล้ม: #8 ปฏิเสธ xlsx; รายการ asset ที่เลือกเท่านั้น; ไม่มีคอลัมน์ license key
