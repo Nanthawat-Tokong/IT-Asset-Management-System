@@ -170,9 +170,9 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 ## Task 13: Frontend — หน้า "ของฉัน" (ทุกบทบาท)
 
-- [ ] เทสต์ล้ม: แสดงทรัพย์สินที่ถือ (มือถือเป็นหลัก) พร้อมปุ่ม "แจ้งซ่อม" ต่อชิ้น; ฟอร์ม "ขอยืม" (ประเภท, วัตถุประสงค์, วันยืม/คืน — ตรวจ due ≥ start ด้วย Zod); แผง "คำขอของฉัน" แสดงสถานะ PENDING/APPROVED/REJECTED/RETURNED/CANCELLED (ข้อความเหตุผลที่ปฏิเสธ) พร้อมปุ่มยกเลิกขณะ PENDING; แผง "งานซ่อมที่ฉันแจ้ง" แสดงสถานะ
-- [ ] เขียน component ใช้ hooks จาก `/me/*` และ `/loan-requests`, `/maintenance` → ผ่าน
-- [ ] commit `feat(web): let users request loans, report repairs and follow their status from My assets`
+- [x] เทสต์ล้ม: แสดงทรัพย์สินที่ถือ (มือถือเป็นหลัก) พร้อมปุ่ม "แจ้งซ่อม" ต่อชิ้น; ฟอร์ม "ขอยืม" (ประเภท, วัตถุประสงค์, วันยืม/คืน — ตรวจ due ≥ start ด้วย Zod); แผง "คำขอของฉัน" แสดงสถานะ PENDING/APPROVED/REJECTED/RETURNED/CANCELLED (ข้อความเหตุผลที่ปฏิเสธ) พร้อมปุ่มยกเลิกขณะ PENDING; แผง "งานซ่อมที่ฉันแจ้ง" แสดงสถานะ
+- [x] เขียน component ใช้ hooks จาก `/me/*` และ `/loan-requests`, `/maintenance` → ผ่าน
+- [x] commit `feat(web): let users request loans, report repairs and follow their status from My assets`
 
 ## Task 14: ปิดเฟส — ตรวจทั้งระบบ
 
