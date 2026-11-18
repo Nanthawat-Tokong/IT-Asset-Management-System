@@ -3,8 +3,9 @@ import { RequireAuth } from './auth/RequireAuth'
 import { RequireRole } from './auth/RequireRole'
 import { useAuth } from './auth/useAuth'
 import { NotFoundPage } from './components/NotFoundPage'
-import { PageHeader } from './components/PageHeader'
 import { RouteError } from './components/RouteError'
+import { AssetByCodeRedirect } from './features/assets/AssetByCodeRedirect'
+import { AssetDetailPage } from './features/assets/AssetDetailPage'
 import { AssetFormPage } from './features/assets/AssetFormPage'
 import { AssetsListPage } from './features/assets/AssetsListPage'
 import { AuditLogPage } from './features/audit/AuditLogPage'
@@ -15,6 +16,7 @@ import { ContractsPage } from './features/masterdata/ContractsPage'
 import { DepartmentsPage } from './features/masterdata/DepartmentsPage'
 import { LocationsPage } from './features/masterdata/LocationsPage'
 import { VendorsPage } from './features/masterdata/VendorsPage'
+import { MyAssetsPage } from './features/me/MyAssetsPage'
 import { UsersPage } from './features/users/UsersPage'
 import { AppLayout } from './layout/AppLayout'
 import { homePathFor } from './layout/nav'
@@ -22,10 +24,6 @@ import { homePathFor } from './layout/nav'
 function HomeRedirect() {
   const { user } = useAuth()
   return <Navigate to={user ? homePathFor(user.role) : '/login'} replace />
-}
-
-function Placeholder({ title }: { title: string }) {
-  return <PageHeader title={title} />
 }
 
 export const routes: RouteObject[] = [
@@ -44,14 +42,14 @@ export const routes: RouteObject[] = [
                 errorElement: <RouteError />,
                 children: [
                   { path: '/', element: <HomeRedirect /> },
-                  { path: '/me', element: <Placeholder title="ทรัพย์สินของฉัน" /> },
-                  { path: '/a/:code', element: <Placeholder title="ทรัพย์สิน" /> },
+                  { path: '/me', element: <MyAssetsPage /> },
+                  { path: '/a/:code', element: <AssetByCodeRedirect /> },
                   {
                     element: <RequireRole roles={['ADMIN', 'STAFF']} />,
                     children: [
                       { path: '/assets', element: <AssetsListPage /> },
                       { path: '/assets/new', element: <AssetFormPage /> },
-                      { path: '/assets/:id', element: <Placeholder title="รายละเอียดทรัพย์สิน" /> },
+                      { path: '/assets/:id', element: <AssetDetailPage /> },
                       { path: '/assets/:id/edit', element: <AssetFormPage /> },
                       { path: '/master/departments', element: <DepartmentsPage /> },
                       { path: '/master/locations', element: <LocationsPage /> },

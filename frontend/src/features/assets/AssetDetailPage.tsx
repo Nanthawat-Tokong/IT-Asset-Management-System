@@ -1,0 +1,172 @@
+import { QRCodeSVG } from 'qrcode.react'
+import { useState, type ReactNode } from 'react'
+import { Link, useParams } from 'react-router'
+import { useAuth } from '../../auth/useAuth'
+import { NotFoundPage } from '../../components/NotFoundPage'
+import { PageHeader } from '../../components/PageHeader'
+import { Spinner } from '../../components/Spinner'
+import { StatusBadge } from '../../components/StatusBadge'
+import { primaryButton } from '../../components/styles'
+import { ApiError } from '../../lib/api'
+import { formatThaiDate } from '../../lib/dates'
+import { errorMessage } from '../../lib/forms'
+import type { AssetDetailDto } from '../../types/api'
+import { useAuditLogs } from '../audit/api'
+import { AuditLogTable } from '../audit/AuditLogTable'
+import { useAsset } from './api'
+import { todayInBangkok, warrantyTone, warrantyToneClass } from './warranty'
+
+const HISTORY_PAGE_SIZE = 50
+
+type Tab = 'info' | 'history'
+
+function formatPrice(price: number | null): string {
+  return price === null
+    ? '-'
+    : `${price.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท`
+}
+
+function InfoSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white p-4">
+      <h2 className="mb-3 font-semibold">{title}</h2>
+      <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">{children}</dl>
+    </section>
+  )
+}
+
+function Info({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-slate-500">{label}</dt>
+      <dd className="whitespace-pre-wrap break-words text-sm">{children || '-'}</dd>
+    </div>
+  )
+}
+
+function AssetInfo({ asset }: { asset: AssetDetailDto }) {
+  const tone = warrantyTone(asset.warrantyEnd, todayInBangkok())
+
+  return (
+    <div className="space-y-4">
+      <InfoSection title="ข้อมูลทั่วไป">
+        <Info label="รหัสทรัพย์สิน">{asset.assetCode}</Info>
+        <Info label="เลขครุภัณฑ์">{asset.govAssetNo}</Info>
+        <Info label="ประเภท">{asset.categoryName}</Info>
+        <Info label="ยี่ห้อ/รุ่น">{`${asset.brand} ${asset.model}`}</Info>
+        <Info label="Serial Number">{asset.serialNumber}</Info>
+        <Info label="บำรุงรักษาครั้งถัดไป">{formatThaiDate(asset.nextMaintenanceDate)}</Info>
+        <Info label="รายละเอียด">{asset.spec}</Info>
+        <Info label="หมายเหตุ">{asset.notes}</Info>
+      </InfoSection>
+
+      <InfoSection title="การจัดซื้อและสัญญา">
+        <Info label="วันที่จัดซื้อ">{formatThaiDate(asset.purchaseDate)}</Info>
+        <Info label="ราคาจัดซื้อ">{formatPrice(asset.purchasePrice)}</Info>
+        <Info label="ผู้ขาย">{asset.vendorName}</Info>
+        <Info label="เบอร์ Service Desk">{asset.vendorServiceDeskPhone}</Info>
+        <Info label="สัญญา">{asset.contractNo}</Info>
+      </InfoSection>
+
+      <InfoSection title="การรับประกันและไลเซนส์">
+        <Info label="วันเริ่มประกัน">{formatThaiDate(asset.warrantyStart)}</Info>
+        <Info label="วันสิ้นสุดประกัน">
+          <span className={warrantyToneClass[tone]}>{formatThaiDate(asset.warrantyEnd)}</span>
+        </Info>
+        {asset.categoryKind === 'SOFTWARE' && (
+          <>
+            <Info label="License Key">{asset.licenseKey}</Info>
+            <Info label="วันหมดอายุไลเซนส์">{formatThaiDate(asset.licenseExpiry)}</Info>
+          </>
+        )}
+      </InfoSection>
+
+      <InfoSection title="ที่ตั้งและผู้ถือ">
+        <Info label="สถานที่">{asset.locationName}</Info>
+        <Info label="หน่วยงาน">{asset.departmentName}</Info>
+        <Info label="ผู้ถือ">{asset.holderName}</Info>
+      </InfoSection>
+    </div>
+  )
+}
+
+function AssetHistory({ assetId }: { assetId: string }) {
+  const logs = useAuditLogs({ entityType: 'Asset', entityId: assetId, pageSize: HISTORY_PAGE_SIZE })
+  return <AuditLogTable logs={logs.data?.items} isLoading={logs.isLoading} error={logs.error} />
+}
+
+export function AssetDetailPage() {
+  const { id } = useParams()
+  const { user } = useAuth()
+  const asset = useAsset(id)
+  const [tab, setTab] = useState<Tab>('info')
+
+  if (asset.isLoading) return <Spinner />
+  if (asset.error instanceof ApiError && asset.error.status === 404) {
+    return <NotFoundPage message="ไม่พบทรัพย์สิน" />
+  }
+  if (!asset.data) {
+    return (
+      <p role="alert" className="text-sm text-red-700">
+        {errorMessage(asset.error)}
+      </p>
+    )
+  }
+
+  const item = asset.data
+  // Spec §6: the audit log is for administrators only.
+  const canSeeHistory = user?.role === 'ADMIN'
+  const tabs: [Tab, string][] = canSeeHistory
+    ? [
+        ['info', 'ข้อมูล'],
+        ['history', 'ประวัติการแก้ไข'],
+      ]
+    : [['info', 'ข้อมูล']]
+
+  return (
+    <>
+      <PageHeader
+        title={
+          <span className="flex flex-wrap items-center gap-2">
+            {item.assetCode}
+            <StatusBadge status={item.status} />
+          </span>
+        }
+        actions={
+          item.status !== 'DISPOSED' && (
+            <Link to={`/assets/${item.id}/edit`} className={primaryButton}>
+              แก้ไข
+            </Link>
+          )
+        }
+      />
+
+      <div role="tablist" aria-label="ข้อมูลทรัพย์สิน" className="mb-4 flex gap-1 border-b border-slate-200">
+        {tabs.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={tab === value}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${tab === value ? 'border-blue-700 text-blue-800' : 'border-transparent text-slate-600'}`}
+            onClick={() => setTab(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'history' && canSeeHistory ? (
+        <AssetHistory assetId={item.id} />
+      ) : (
+        <div className="grid items-start gap-4 lg:grid-cols-[1fr_auto]">
+          <AssetInfo asset={item} />
+          <aside className="justify-self-start rounded-lg border border-slate-200 bg-white p-4 text-center">
+            <QRCodeSVG value={`${window.location.origin}/a/${item.assetCode}`} size={160} />
+            <p className="mt-2 text-sm font-semibold">{item.assetCode}</p>
+          </aside>
+        </div>
+      )}
+    </>
+  )
+}
