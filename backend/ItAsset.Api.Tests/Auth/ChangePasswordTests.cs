@@ -33,7 +33,6 @@ public class ChangePasswordTests(ApiFactory factory) : IAsyncLifetime
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         (await response.ReadJsonAsync<AuthResponse>()).User.MustChangePassword.Should().BeFalse();
-        // New token first: replaying a revoked token ends every session of the user, by design.
         (await factory.RefreshAsync(ApiFactory.RefreshCookieOf(response))).StatusCode.Should().Be(HttpStatusCode.OK);
         (await factory.RefreshAsync(oldToken)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await factory.LoginAsync(factory.CreateApiClient(), user.Username, NewPassword)).StatusCode.Should().Be(HttpStatusCode.OK);

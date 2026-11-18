@@ -139,8 +139,13 @@ public sealed class AuthService(
 
         if (stored.RevokedAt is not null)
         {
-            // A used token came back: it may be stolen, so the whole chain ends.
-            await RevokeAllAsync(stored.UserId, ct);
+            // Only a token already exchanged for a new one proves a copy exists. One ended by logout
+            // or a password change just stops working, so the user's current sessions stay.
+            if (stored.ReplacedById is not null)
+            {
+                await RevokeAllAsync(stored.UserId, ct);
+            }
+
             return SessionRejected;
         }
 

@@ -1,5 +1,7 @@
 using System.Net;
+using System.Net.Http.Json;
 using ItAsset.Api.Infrastructure.Errors;
+using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.Users;
 using ItAsset.Api.Tests.Infrastructure;
@@ -84,6 +86,34 @@ public class RefreshTests(ApiFactory factory) : IAsyncLifetime
         (await factory.RefreshAsync(tokenA)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
 
         (await factory.RefreshAsync(tokenB)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Token_revoked_by_a_password_change_does_not_end_the_new_session()
+    {
+        var user = await factory.CreateUserAsync(UserRole.Staff);
+        var otherDevice = ApiFactory.RefreshCookieOf(await factory.LoginAsync(factory.CreateApiClient(), user.Username));
+        var client = await factory.CreateClientForAsync(user);
+        var changed = await client.PostAsJsonAsync(
+            "/api/v1/auth/change-password",
+            new ChangePasswordRequest(ApiFactory.DefaultPassword, "N3w-Passw0rd"),
+            ApiJson.Options);
+
+        (await factory.RefreshAsync(otherDevice)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        (await factory.RefreshAsync(ApiFactory.RefreshCookieOf(changed))).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Token_ended_by_logout_does_not_end_other_sessions()
+    {
+        var (user, loggedOut) = await LoginAsync();
+        var otherDevice = ApiFactory.RefreshCookieOf(await factory.LoginAsync(factory.CreateApiClient(), user.Username));
+        await factory.PostWithRefreshCookieAsync("/api/v1/auth/logout", loggedOut);
+
+        (await factory.RefreshAsync(loggedOut)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        (await factory.RefreshAsync(otherDevice)).StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]
