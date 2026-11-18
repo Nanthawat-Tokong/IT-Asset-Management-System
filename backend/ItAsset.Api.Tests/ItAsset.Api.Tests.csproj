@@ -27,4 +27,8 @@
     <ProjectReference Include="..\ItAsset.Api\ItAsset.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Assets/Qr/Fixtures/*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
