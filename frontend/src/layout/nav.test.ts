@@ -15,17 +15,19 @@ describe('visibleNav', () => {
     expect(paths).toContain('/master/vendors')
     expect(paths).toContain('/loans')
     expect(paths).toContain('/maintenance')
+    expect(paths).toContain('/dashboard')
+    expect(paths).toContain('/reports')
   })
 
-  it('shows all eleven pages to an admin', () => {
-    expect(visibleNav('ADMIN')).toHaveLength(11)
+  it('shows all thirteen pages to an admin (the eleven of Phase 2 plus dashboard and reports)', () => {
+    expect(visibleNav('ADMIN')).toHaveLength(13)
   })
 })
 
 describe('homePathFor', () => {
   it('sends each role to its start page', () => {
     expect(homePathFor('USER')).toBe('/me')
-    expect(homePathFor('STAFF')).toBe('/assets')
-    expect(homePathFor('ADMIN')).toBe('/assets')
+    expect(homePathFor('STAFF')).toBe('/dashboard')
+    expect(homePathFor('ADMIN')).toBe('/dashboard')
   })
 })

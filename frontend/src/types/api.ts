@@ -386,3 +386,20 @@ export interface NotificationDto {
   isRead: boolean
   createdAt: string
 }
+
+export interface DashboardSummaryDto {
+  byStatus: { status: AssetStatus; count: number }[]
+  byCategory: { name: string; count: number }[]
+  byDepartment: { name: string; count: number }[]
+  totalPurchaseValue: number
+  totalBookValue: number
+  warrantyExpiring30: number
+  openRepairs: number
+  pendingLoans: number
+}
+
+export interface ReportCatalogItem {
+  key: string
+  title: string
+  pdfOnly: boolean
+}

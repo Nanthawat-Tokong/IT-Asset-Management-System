@@ -75,6 +75,6 @@ describe('LoginPage', () => {
 
     await submit('staff', 'Passw0rd!')
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/assets'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'))
   })
 })

@@ -27,6 +27,8 @@ export interface ApiFetchOptions {
   method?: string
   json?: unknown
   signal?: AbortSignal
+  /** Return the body as a file instead of JSON (report downloads). */
+  blob?: boolean
 }
 
 // The access token lives only in memory; the refresh token is an HttpOnly cookie.
@@ -90,7 +92,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     throw await toApiError(response)
   }
 
-  return (await readBody(response)) as T
+  return (options.blob ? await response.blob() : await readBody(response)) as T
 }
 
 function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {

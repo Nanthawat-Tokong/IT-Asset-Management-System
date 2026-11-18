@@ -18,6 +18,8 @@ import { LocationsPage } from './features/masterdata/LocationsPage'
 import { VendorsPage } from './features/masterdata/VendorsPage'
 import { LoanQueuePage } from './features/loans/LoanQueuePage'
 import { MaintenanceQueuePage } from './features/maintenance/MaintenanceQueuePage'
+import { DashboardPage } from './features/dashboard/DashboardPage'
+import { ReportsPage } from './features/reports/ReportsPage'
 import { NotificationsPage } from './features/notifications/NotificationsPage'
 import { MyAssetsPage } from './features/me/MyAssetsPage'
 import { UsersPage } from './features/users/UsersPage'
@@ -51,6 +53,8 @@ export const routes: RouteObject[] = [
                   {
                     element: <RequireRole roles={['ADMIN', 'STAFF']} />,
                     children: [
+                      { path: '/dashboard', element: <DashboardPage /> },
+                      { path: '/reports', element: <ReportsPage /> },
                       { path: '/assets', element: <AssetsListPage /> },
                       { path: '/assets/new', element: <AssetFormPage /> },
                       { path: '/assets/:id', element: <AssetDetailPage /> },

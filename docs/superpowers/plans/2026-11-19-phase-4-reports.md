@@ -46,12 +46,12 @@
 - [x] commit `feat(reports): export reports through the API`
 
 ## Task 7: แดชบอร์ด API
-- [ ] เทสต์ล้ม: `GET /dashboard/summary` (Staff) = จำนวนตามสถานะ/ประเภท/หน่วยงาน, มูลค่ารวม, มูลค่าตามบัญชีรวม (จาก view ณ วันนี้), ใกล้หมดประกัน 30 วัน, งานซ่อมค้าง, คำขอยืมรออนุมัติ; USER 403; ไม่รวม DISPOSED ในจำนวนที่ใช้งาน
-- [ ] commit `feat(dashboard): add the dashboard summary endpoint`
+- [x] เทสต์ล้ม: `GET /dashboard/summary` (Staff) = จำนวนตามสถานะ/ประเภท/หน่วยงาน, มูลค่ารวม, มูลค่าตามบัญชีรวม (จาก view ณ วันนี้), ใกล้หมดประกัน 30 วัน, งานซ่อมค้าง, คำขอยืมรออนุมัติ; USER 403; ไม่รวม DISPOSED ในจำนวนที่ใช้งาน
+- [x] commit `feat(dashboard): add the dashboard summary endpoint`
 
 ## Task 8: Frontend (แดชบอร์ด Recharts + หน้ารายงาน)
-- [ ] หน้า `/dashboard` (Staff) และ `/reports` (เลือกรายงาน, พารามิเตอร์, ดาวน์โหลด, แสดง 503 ภาษาไทย) + เมนู; เทสต์ Vitest
-- [ ] commit `feat(web): dashboard and reports pages`
+- [x] หน้า `/dashboard` (Staff) และ `/reports` (เลือกรายงาน, พารามิเตอร์, ดาวน์โหลด, แสดง 503 ภาษาไทย) + เมนู; เทสต์ Vitest
+- [x] commit `feat(web): dashboard and reports pages`
 
 ## Task 9: ตรวจปิดเฟส
 - [ ] suites ทั้งหมด (dotnet, vitest, JUnit) + build + lint, รีวิวอิสระ opus → `docs/overnight/phase-4-review.md`, แก้ Critical/High, บันทึก "Phase 4 complete"
