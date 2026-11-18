@@ -9,6 +9,7 @@ using ItAsset.Api.Infrastructure.Seeding;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Audit;
 using ItAsset.Api.Modules.Auth;
+using ItAsset.Api.Modules.Dashboard;
 using ItAsset.Api.Modules.Depreciation;
 using ItAsset.Api.Modules.Disposals;
 using ItAsset.Api.Modules.Health;
@@ -58,6 +59,7 @@ builder.Services.AddDepreciationModule();
 builder.Services.AddDisposalsModule();
 builder.Services.AddNotificationsModule();
 builder.Services.AddReportsModule();
+builder.Services.AddDashboardModule();
 builder.Services.AddScoped<DevSeeder>();
 
 var app = builder.Build();
@@ -112,6 +114,7 @@ api.MapDepreciationEndpoints();
 api.MapDisposalEndpoints();
 api.MapNotificationEndpoints();
 api.MapReportsEndpoints();
+api.MapDashboardEndpoints();
 api.MapMeEndpoints();
 api.MapAuditEndpoints();
 
