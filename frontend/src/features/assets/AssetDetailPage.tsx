@@ -14,6 +14,7 @@ import type { AssetDetailDto } from '../../types/api'
 import { useAuditLogs } from '../audit/api'
 import { AuditLogTable } from '../audit/AuditLogTable'
 import { AssetActionDialog, type AssetActionKind } from '../movements/AssetActionDialogs'
+import { MaintenanceTab } from '../maintenance/MaintenanceTab'
 import { MovementsTab } from '../movements/MovementsTab'
 import { useAsset } from './api'
 import { LicenseKeyPanel } from './LicenseKeyPanel'
@@ -21,7 +22,7 @@ import { todayInBangkok, warrantyTone, warrantyToneClass } from './warranty'
 
 const HISTORY_PAGE_SIZE = 50
 
-type Tab = 'info' | 'movements' | 'history'
+type Tab = 'info' | 'movements' | 'maintenance' | 'history'
 
 function formatPrice(price: number | null): string {
   return price === null
@@ -124,6 +125,7 @@ export function AssetDetailPage() {
   const tabs: [Tab, string][] = [
     ['info', 'ข้อมูล'],
     ['movements', 'ความเคลื่อนไหว'],
+    ['maintenance', 'ซ่อม/บำรุงรักษา'],
     ...(canSeeHistory ? ([['history', 'ประวัติการแก้ไข']] as [Tab, string][]) : []),
   ]
 
@@ -181,6 +183,8 @@ export function AssetDetailPage() {
 
       {tab === 'movements' ? (
         <MovementsTab assetId={item.id} />
+      ) : tab === 'maintenance' ? (
+        <MaintenanceTab asset={item} />
       ) : tab === 'history' && canSeeHistory ? (
         <AssetHistory assetId={item.id} />
       ) : (

@@ -29,3 +29,25 @@ export function useMaintenanceAction(id: string) {
     ]),
   })
 }
+
+export function useAssetMaintenance(assetId: string) {
+  return useQuery({
+    queryKey: [KEY, 'asset', assetId],
+    queryFn: ({ signal }) => apiFetch<Paged<MaintenanceDto>>(`/assets/${assetId}/maintenance?pageSize=100`, { signal }),
+  })
+}
+
+export type AssetMaintenanceAction =
+  | { path: 'maintenance'; body: { assetId: string; symptom: string } }
+  | { path: 'maintenance/preventive'; body: { assetId: string; performedOn: string; note?: string; cost?: number } }
+
+export function useAssetMaintenanceAction() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ path, body }: AssetMaintenanceAction) => apiFetch<MaintenanceDto>(`/${path}`, { method: 'POST', json: body }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: [KEY] }),
+      queryClient.invalidateQueries({ queryKey: ['assets'] }),
+    ]),
+  })
+}

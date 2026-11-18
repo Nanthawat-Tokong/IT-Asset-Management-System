@@ -164,9 +164,9 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 ## Task 12b: แท็บ "ซ่อม" บนรายละเอียดทรัพย์สิน + แจ้งซ่อม/บำรุงรักษาเชิงป้องกันโดยเจ้าหน้าที่
 
-- [ ] เทสต์ล้ม: แท็บแสดงงานซ่อมของ asset นั้น; ปุ่ม "แจ้งซ่อม" (ส่ง `POST /maintenance`) และ "บันทึกบำรุงรักษา" (`POST /maintenance/preventive`, วันที่ไม่เกินวันนี้) แสดงข้อความ 409 จากเซิร์ฟเวอร์
-- [ ] เขียน component → ผ่าน, build + lint
-- [ ] commit `feat(web): maintenance tab, repair report and preventive maintenance on the asset page`
+- [x] เทสต์ล้ม: แท็บแสดงงานซ่อมของ asset นั้น; ปุ่ม "แจ้งซ่อม" (ส่ง `POST /maintenance`) และ "บันทึกบำรุงรักษา" (`POST /maintenance/preventive`, วันที่ไม่เกินวันนี้) แสดงข้อความ 409 จากเซิร์ฟเวอร์
+- [x] เขียน component → ผ่าน, build + lint
+- [x] commit `feat(web): maintenance tab, repair report and preventive maintenance on the asset page`
 
 ## Task 13: Frontend — หน้า "ของฉัน" (ทุกบทบาท)
 
