@@ -44,6 +44,7 @@ export function setAuthFailureHandler(handler: () => void): void {
 
 /**
  * Gets a new access token from the refresh cookie, or null when the session is over.
+ * Throws when the server could not answer, because the session may still be valid.
  * Refresh tokens are single use, so tabs take turns: a tab reusing a spent token would end the session.
  */
 export function refreshSession(): Promise<AuthResponse | null> {
@@ -80,9 +81,13 @@ function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
 
 async function requestRefresh(): Promise<AuthResponse | null> {
   const response = await fetch(`${API_PREFIX}/auth/refresh`, { method: 'POST', credentials: 'include' })
-  if (!response.ok) {
+  if (response.status === 401) {
     accessToken = null
     return null
+  }
+  // A server failure says nothing about the session: open forms stay on screen and can be saved again.
+  if (!response.ok) {
+    throw await toApiError(response)
   }
 
   const session = (await response.json()) as AuthResponse

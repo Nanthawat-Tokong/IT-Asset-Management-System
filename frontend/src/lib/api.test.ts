@@ -94,6 +94,36 @@ describe('apiFetch', () => {
     expect(onFailure).toHaveBeenCalledOnce()
   })
 
+  it('keeps the session and reports the error when refresh fails on the server', async () => {
+    const onFailure = vi.fn()
+    setAuthFailureHandler(onFailure)
+    mockFetch((path) => (path === '/api/v1/auth/refresh' ? problem(500, 'เกิดข้อผิดพลาดภายในระบบ') : problem(401, 'กรุณาเข้าสู่ระบบ')))
+
+    await expect(apiFetch('/assets/a1', { method: 'PUT', json: {} })).rejects.toMatchObject({
+      status: 500,
+      message: 'เกิดข้อผิดพลาดภายในระบบ',
+    })
+
+    expect(onFailure).not.toHaveBeenCalled()
+  })
+
+  it('can save again after the server recovers from a failed refresh', async () => {
+    let refreshes = 0
+    let saves = 0
+    mockFetch((path) => {
+      if (path === '/api/v1/auth/refresh') {
+        refreshes += 1
+        return refreshes === 1 ? problem(503, 'ระบบไม่พร้อมใช้งาน') : jsonResponse(session)
+      }
+      saves += 1
+      return saves < 3 ? problem(401, 'กรุณาเข้าสู่ระบบ') : jsonResponse({ id: 'a1' })
+    })
+
+    await expect(apiFetch('/assets/a1', { method: 'PUT', json: {} })).rejects.toMatchObject({ status: 503 })
+
+    await expect(apiFetch('/assets/a1', { method: 'PUT', json: {} })).resolves.toEqual({ id: 'a1' })
+  })
+
   it('does not refresh for /auth/* calls', async () => {
     const fetchMock = mockFetch(() => problem(401, 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'))
 
