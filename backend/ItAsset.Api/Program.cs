@@ -7,6 +7,7 @@ using ItAsset.Api.Infrastructure.Logging;
 using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Infrastructure.Seeding;
 using ItAsset.Api.Modules.Assets;
+using ItAsset.Api.Modules.Audit;
 using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.Health;
 using ItAsset.Api.Modules.MasterData;
@@ -77,6 +78,7 @@ api.MapUsersEndpoints();
 api.MapMasterDataEndpoints();
 api.MapAssetsEndpoints();
 api.MapMeEndpoints();
+api.MapAuditEndpoints();
 
 await app.RunAsync();
 
