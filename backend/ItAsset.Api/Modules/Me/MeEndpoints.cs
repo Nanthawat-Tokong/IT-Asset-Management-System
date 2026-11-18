@@ -4,6 +4,7 @@ using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Loans;
+using ItAsset.Api.Modules.Maintenance;
 using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Modules.Me;
@@ -48,6 +49,12 @@ public static class MeEndpoints
                 LoansService loans,
                 CancellationToken ct) =>
             Results.Ok(await loans.ListMineAsync(page, ct)));
+
+        group.MapGet("/maintenance", async (
+                [AsParameters] PageQuery page,
+                MaintenanceService maintenance,
+                CancellationToken ct) =>
+            Results.Ok(await maintenance.ListMineAsync(page, ct)));
 
         // The answer is the same 404 for someone else's asset and for a code that does not exist,
         // so asset codes cannot be probed through this address.

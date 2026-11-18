@@ -1,0 +1,124 @@
+using System.Linq.Expressions;
+using ItAsset.Api.Infrastructure.Auth;
+using ItAsset.Api.Infrastructure.Errors;
+using ItAsset.Api.Infrastructure.Http;
+using ItAsset.Api.Infrastructure.Persistence;
+using ItAsset.Api.Modules.Assets;
+using ItAsset.Api.Modules.Users;
+using Microsoft.EntityFrameworkCore;
+
+namespace ItAsset.Api.Modules.Maintenance;
+
+public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimeProvider timeProvider)
+{
+    private static readonly MaintenanceStatus[] Active =
+        [MaintenanceStatus.Open, MaintenanceStatus.InProgress, MaintenanceStatus.SentToVendor];
+
+    public Expression<Func<MaintenanceRecord, MaintenanceDto>> ToDto => m => new MaintenanceDto(
+        m.Id,
+        m.AssetId,
+        m.Asset.AssetCode,
+        m.Asset.Brand + " " + m.Asset.Model,
+        m.Kind,
+        m.Symptom,
+        m.Status,
+        db.Users.Where(u => u.Id == m.ReportedBy).Select(u => u.FullName).FirstOrDefault() ?? "",
+        db.Users.Where(u => u.Id == m.AssignedTo).Select(u => u.FullName).FirstOrDefault(),
+        m.VendorTicketNo,
+        m.Cost,
+        m.Resolution,
+        m.ReportedAt,
+        m.ResolvedAt,
+        m.Asset.WarrantyEnd,
+        m.Asset.Vendor != null ? m.Asset.Vendor.ServiceDeskPhone : null,
+        m.Asset.Contract != null ? m.Asset.Contract.ContractNo : null);
+
+    /// <summary>
+    /// A user reports only what they hold, staff anything. A user gets the same 404 for an asset that is not
+    /// theirs and one that does not exist.
+    /// </summary>
+    public async Task<MaintenanceDto> ReportAsync(ReportRepairRequest request, CancellationToken ct)
+    {
+        var caller = await guard.RequireActiveUserAsync(ct);
+        var isStaff = caller.Role is UserRole.Admin or UserRole.Staff;
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        // The asset row is locked, so two reports for it run one after the other and the duplicate check holds.
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM assets WHERE id = {request.AssetId} FOR NO KEY UPDATE", ct);
+        var asset = await db.Assets.AsNoTracking().SingleOrDefaultAsync(a => a.Id == request.AssetId, ct);
+        if (asset is null || (!isStaff && (asset.HolderUserId != caller.Id || asset.Status == AssetStatus.Disposed)))
+        {
+            throw new NotFoundException();
+        }
+
+        if (asset.Status == AssetStatus.Disposed)
+        {
+            throw new DomainException(Messages.AssetDisposedLocked);
+        }
+
+        if (await db.MaintenanceRecords.AnyAsync(
+                m => m.AssetId == asset.Id && m.Kind == MaintenanceKind.Repair && Active.Contains(m.Status), ct))
+        {
+            throw new DomainException(Messages.Duplicate);
+        }
+
+        var record = new MaintenanceRecord
+        {
+            AssetId = asset.Id,
+            Kind = MaintenanceKind.Repair,
+            Symptom = request.Symptom.Trim(),
+            Status = MaintenanceStatus.Open,
+            ReportedBy = caller.Id,
+            ReportedAt = timeProvider.GetUtcNow(),
+        };
+        db.MaintenanceRecords.Add(record);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return await GetAsync(record.Id, ct);
+    }
+
+    public async Task<PagedResult<MaintenanceDto>> ListAsync(string? status, Guid? assetId, PageQuery page, CancellationToken ct)
+    {
+        await guard.RequireAsync(ct);
+        var query = db.MaintenanceRecords.AsNoTracking();
+        if (assetId is { } id)
+        {
+            if (!await db.Assets.AnyAsync(a => a.Id == id, ct))
+            {
+                throw new NotFoundException();
+            }
+
+            query = query.Where(m => m.AssetId == id);
+        }
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            if (!UpperSnake.TryParse<MaintenanceStatus>(status, out var parsed))
+            {
+                throw new ValidationFailedException("status", "สถานะไม่ถูกต้อง");
+            }
+
+            query = query.Where(m => m.Status == parsed);
+        }
+
+        return await query
+            .OrderByDescending(m => m.ReportedAt).ThenByDescending(m => m.Id)
+            .Select(ToDto)
+            .ToPagedResultAsync(page, ct);
+    }
+
+    public async Task<PagedResult<MyMaintenanceDto>> ListMineAsync(PageQuery page, CancellationToken ct)
+    {
+        var caller = await guard.RequireActiveUserAsync(ct);
+        return await db.MaintenanceRecords.AsNoTracking()
+            .Where(m => m.ReportedBy == caller.Id)
+            .OrderByDescending(m => m.ReportedAt).ThenByDescending(m => m.Id)
+            .Select(m => new MyMaintenanceDto(
+                m.Id, m.Asset.AssetCode, m.Asset.Brand + " " + m.Asset.Model, m.Symptom, m.Status, m.Resolution, m.ReportedAt, m.ResolvedAt))
+            .ToPagedResultAsync(page, ct);
+    }
+
+    public async Task<MaintenanceDto> GetAsync(Guid id, CancellationToken ct) =>
+        await db.MaintenanceRecords.AsNoTracking().Where(m => m.Id == id).Select(ToDto).SingleOrDefaultAsync(ct)
+        ?? throw new NotFoundException();
+}

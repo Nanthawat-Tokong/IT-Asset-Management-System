@@ -120,9 +120,9 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 **Interfaces:** `POST /maintenance {assetId, symptom}` (REPAIR; ผู้ถือ asset หรือ Staff), `GET /maintenance?status=&page=` (Staff), `GET /assets/{id}/maintenance` (Staff), `GET /me/maintenance` (ของที่ฉันแจ้ง)
 
-- [ ] เทสต์ล้ม: USER แจ้งซ่อมของที่ตนถือ → OPEN; ของคนอื่น/ไม่มีอยู่ → 404 เหมือนกัน; Staff แจ้งชิ้นใดก็ได้; asset DISPOSED → 409; แจ้งซ้ำขณะมีงาน OPEN/IN_PROGRESS/SENT_TO_VENDOR ของ asset เดียวกัน → 409 (`Duplicate`); symptom ว่าง → 400; `/me/maintenance` ไม่รั่วฟิลด์ภายใน (cost, vendorTicketNo ของงานอื่น)
-- [ ] เขียน `MaintenanceService` (ส่วนแจ้ง/รายการ) + endpoints → เทสต์ผ่าน
-- [ ] commit `feat(maintenance): report repairs and list maintenance records`
+- [x] เทสต์ล้ม: USER แจ้งซ่อมของที่ตนถือ → OPEN; ของคนอื่น/ไม่มีอยู่ → 404 เหมือนกัน; Staff แจ้งชิ้นใดก็ได้; asset DISPOSED → 409; แจ้งซ้ำขณะมีงาน OPEN/IN_PROGRESS/SENT_TO_VENDOR ของ asset เดียวกัน → 409 (`Duplicate`); symptom ว่าง → 400; `/me/maintenance` ไม่รั่วฟิลด์ภายใน (cost, vendorTicketNo ของงานอื่น)
+- [x] เขียน `MaintenanceService` (ส่วนแจ้ง/รายการ) + endpoints → เทสต์ผ่าน
+- [x] commit `feat(maintenance): report repairs and list maintenance records`
 
 ## Task 8: วงจรงานซ่อม (start, send-to-vendor, resolve, cancel)
 
