@@ -25,4 +25,6 @@ public static class Messages
     public const string AssetNotAvailable = "ทรัพย์สินที่เลือกไม่พร้อมให้ยืม (ต้องเป็นสถานะสำรองและตรงประเภทที่ขอ)";
     public const string TargetNotFound = "ไม่พบข้อมูลที่เลือกหรือถูกปิดใช้งาน";
     public const string NotInWarranty = "ทรัพย์สินนี้อยู่นอกระยะประกัน ไม่สามารถส่งผู้ขายได้";
+    public const string DisposalDateInFuture = "วันที่จำหน่ายต้องไม่เกินวันนี้";
+    public const string LoanClosedByDisposal = "ปิดคำขอเนื่องจากทรัพย์สินถูกจำหน่าย";
 }

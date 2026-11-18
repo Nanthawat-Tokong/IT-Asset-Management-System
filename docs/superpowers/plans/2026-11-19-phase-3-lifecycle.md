@@ -19,9 +19,9 @@
 - [x] commit `feat(depreciation): add v_asset_depreciation and the depreciation endpoint`
 
 ## Task 2: จำหน่าย
-- [ ] เทสต์ล้ม: dispose → DISPOSED, ล้างผู้ถือ, disposal 1:1 (book value ณ วันจำหน่าย), ปิดคำขอยืม/งานซ่อมค้าง; จำหน่ายซ้ำ 409; method ผิด/เหตุผลว่าง/วันที่อนาคต 400; USER/สิทธิ์ถูกถอน 403; asset ที่จำหน่ายแล้วแก้/โอนไม่ได้ (เดิม); แจ้งซ่อมไม่ได้
-- [ ] ตาราง `disposals` + migration, `DisposalService`, `POST /assets/{id}/dispose`
-- [ ] commit `feat(disposal): dispose assets and lock them`
+- [x] เทสต์ล้ม: dispose → DISPOSED, ล้างผู้ถือ, disposal 1:1 (book value ณ วันจำหน่าย), ปิดคำขอยืม/งานซ่อมค้าง; จำหน่ายซ้ำ 409; method ผิด/เหตุผลว่าง/วันที่อนาคต 400; USER/สิทธิ์ถูกถอน 403; asset ที่จำหน่ายแล้วแก้/โอนไม่ได้ (เดิม); แจ้งซ่อมไม่ได้
+- [x] ตาราง `disposals` + migration, `DisposalService`, `POST /assets/{id}/dispose`
+- [x] commit `feat(disposal): dispose assets and lock them`
 
 ## Task 3: การแจ้งเตือนในระบบ
 - [ ] เทสต์ล้ม: `GET /notifications` (ของตนเท่านั้น, แบ่งหน้า), `POST /notifications/{id}/read` (ของคนอื่น 404), `read-all`, unread count
