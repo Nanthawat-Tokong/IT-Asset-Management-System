@@ -8,6 +8,10 @@ namespace ItAsset.Api.Modules.Assets;
 /// <summary>Query string of GET /assets.</summary>
 public sealed class AssetListQuery
 {
+    public const int MaxSearchWords = 10;
+    public const int MaxSearchLength = 200;
+    public const string SearchTooLong = "คำค้นยาวเกินไป ใช้ได้ไม่เกิน 10 คำ และ 200 ตัวอักษร";
+
     private const string DefaultSort = "-createdAt";
 
     public string? Q { get; set; }
@@ -24,7 +28,7 @@ public sealed class AssetListQuery
     private IQueryable<Asset> ApplyFilters(IQueryable<Asset> assets)
     {
         // Every word must match some field: the list shows "HP ProDesk" although brand and model are separate.
-        foreach (var word in (Q ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var word in SearchWords())
         {
             var pattern = LikePattern.Contains(word);
             assets = assets.Where(a =>
@@ -71,6 +75,19 @@ public sealed class AssetListQuery
         }
 
         return assets;
+    }
+
+    /// <summary>Each word nests the query one level deeper, so an unlimited count could overflow the stack.</summary>
+    private string[] SearchWords()
+    {
+        var text = (Q ?? "").Trim();
+        var words = text.Split((char[]?)null, MaxSearchWords + 1, StringSplitOptions.RemoveEmptyEntries);
+        if (text.Length > MaxSearchLength || words.Length > MaxSearchWords)
+        {
+            throw new ValidationFailedException("q", SearchTooLong);
+        }
+
+        return words;
     }
 
     // Empty dates always sort last. The asset code breaks ties so paging stays stable.

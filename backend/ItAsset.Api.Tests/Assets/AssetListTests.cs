@@ -67,6 +67,49 @@ public class AssetListTests(ApiFactory factory) : IAsyncLifetime
         page.Items.Should().ContainSingle().Which.Model.Should().Be("ProDesk 400 G9");
     }
 
+    [Theory]
+    [InlineData(11)]
+    [InlineData(300)] // Without the limit this many words overflowed the stack and ended the whole API process.
+    [InlineData(4000)]
+    public async Task Search_with_too_many_words_returns_400(int words)
+    {
+        await factory.Data.CreateAssetAsync();
+
+        var response = await _staff.GetAsync($"{Url}?q={string.Join('+', Enumerable.Repeat("hp", words))}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Errors!["q"].Should().Equal(AssetListQuery.SearchTooLong);
+    }
+
+    [Fact]
+    public async Task Search_longer_than_the_limit_returns_400()
+    {
+        var response = await _staff.GetAsync($"{Url}?q={new string('a', AssetListQuery.MaxSearchLength + 1)}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Errors!["q"].Should().Equal(AssetListQuery.SearchTooLong);
+    }
+
+    [Fact]
+    public async Task Search_at_the_limits_is_accepted()
+    {
+        await factory.Data.CreateAssetAsync();
+
+        (await ListAsync("?q=" + string.Join('+', Enumerable.Repeat("hp", AssetListQuery.MaxSearchWords)))).Total.Should().Be(1);
+        (await ListAsync("?q=" + new string('a', AssetListQuery.MaxSearchLength))).Total.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Parallel_searches_at_the_word_limit_all_succeed()
+    {
+        await factory.Data.CreateAssetAsync();
+        var q = string.Join('+', Enumerable.Repeat("hp", AssetListQuery.MaxSearchWords));
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => _staff.GetAsync($"{Url}?q={q}")));
+
+        responses.Should().OnlyContain(response => response.StatusCode == HttpStatusCode.OK);
+    }
+
     [Fact]
     public async Task Search_requires_every_word_to_match()
     {

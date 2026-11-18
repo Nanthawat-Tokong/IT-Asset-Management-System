@@ -14,6 +14,7 @@ interface AssetFiltersProps {
 }
 
 const WARRANTY_WINDOWS = [30, 90, 365]
+const MAX_SEARCH_LENGTH = 200
 
 const SORT_OPTIONS = [
   { value: '', label: 'เพิ่มล่าสุด' },
@@ -51,6 +52,7 @@ export function AssetFilters({ values, onChange }: AssetFiltersProps) {
         value={values.q}
         onChange={(value) => onChange('q', value)}
         placeholder="ค้นหารหัส เลขครุภัณฑ์ Serial ยี่ห้อ รุ่น"
+        maxLength={MAX_SEARCH_LENGTH}
       />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <Field label="สถานะ">

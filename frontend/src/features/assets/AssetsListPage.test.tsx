@@ -50,6 +50,15 @@ describe('AssetsListPage', () => {
     expect(url).toContain('page=2')
   })
 
+  it('limits the search box to what the API accepts', async () => {
+    stubApi()
+
+    renderRoutes(routes, '/assets')
+    await screen.findByText('IT-000001')
+
+    expect(screen.getByRole('searchbox')).toHaveAttribute('maxlength', '200')
+  })
+
   it('shows the row with Thai dates and status', async () => {
     stubApi()
 

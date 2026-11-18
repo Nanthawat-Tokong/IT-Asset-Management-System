@@ -7,10 +7,11 @@ interface SearchInputProps {
   value: string
   onChange: (value: string) => void
   placeholder?: string
+  maxLength?: number
 }
 
 /** Reports the text only after typing pauses, so each key press does not call the API. */
-export function SearchInput({ value, onChange, placeholder = 'ค้นหา' }: SearchInputProps) {
+export function SearchInput({ value, onChange, placeholder = 'ค้นหา', maxLength }: SearchInputProps) {
   const [text, setText] = useState(value)
   const onChangeRef = useRef(onChange)
 
@@ -34,6 +35,7 @@ export function SearchInput({ value, onChange, placeholder = 'ค้นหา' }
       placeholder={placeholder}
       className={`${inputClass} sm:w-72`}
       value={text}
+      maxLength={maxLength}
       onChange={(event) => setText(event.target.value)}
     />
   )
