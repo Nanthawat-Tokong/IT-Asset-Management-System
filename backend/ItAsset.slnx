@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ItAsset.Api.Tests/ItAsset.Api.Tests.csproj" />
+  <Project Path="ItAsset.Api/ItAsset.Api.csproj" />
+</Solution>

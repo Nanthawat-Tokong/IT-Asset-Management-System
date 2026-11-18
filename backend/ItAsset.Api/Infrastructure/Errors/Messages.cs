@@ -1,0 +1,20 @@
+namespace ItAsset.Api.Infrastructure.Errors;
+
+/// <summary>Standard user-facing messages (ProblemDetails.detail). Tests assert against these.</summary>
+public static class Messages
+{
+    public const string InvalidCredentials = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
+    public const string AccountLocked = "บัญชีถูกล็อกชั่วคราว กรุณาลองใหม่ภายหลัง";
+    public const string Unauthenticated = "กรุณาเข้าสู่ระบบ";
+    public const string Forbidden = "คุณไม่มีสิทธิ์ดำเนินการนี้";
+    public const string PasswordChangeRequired = "กรุณาเปลี่ยนรหัสผ่านก่อนใช้งาน";
+    public const string NotFound = "ไม่พบข้อมูล";
+    public const string ValidationFailed = "ข้อมูลไม่ถูกต้อง";
+    public const string ConcurrencyConflict = "ข้อมูลถูกแก้ไขโดยผู้อื่น กรุณาโหลดใหม่";
+    public const string Duplicate = "ข้อมูลซ้ำกับที่มีอยู่แล้ว";
+    public const string InUse = "ข้อมูลนี้ถูกใช้งานอยู่ ไม่สามารถลบได้ (ให้ปิดใช้งานแทน)";
+    public const string RateLimited = "เข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่";
+    public const string Internal = "เกิดข้อผิดพลาดภายในระบบ กรุณาติดต่อผู้ดูแลระบบพร้อมรหัสอ้างอิง";
+    public const string AssetDisposedLocked = "ทรัพย์สินถูกจำหน่ายแล้ว ไม่สามารถแก้ไขได้";
+    public const string CannotChangeSelf = "ไม่สามารถเปลี่ยนบทบาทหรือปิดใช้งานบัญชีของตนเองได้";
+}
