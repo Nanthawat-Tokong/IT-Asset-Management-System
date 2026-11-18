@@ -67,6 +67,12 @@ public sealed class UsersService(
 
     public async Task<UserDto> CreateAsync(CreateUserRequest request, CancellationToken ct)
     {
+        // Hashing is slow, so it happens before anything is locked.
+        var passwordHash = passwordHasher.Hash(request.InitialPassword);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await LockForAdminChangeAsync(targetId: null, ct);
+
         var username = User.NormalizeUsername(request.Username);
         if (await db.Users.AnyAsync(u => u.Username == username, ct))
         {
@@ -78,7 +84,7 @@ public sealed class UsersService(
         var user = new User
         {
             Username = username,
-            PasswordHash = passwordHasher.Hash(request.InitialPassword),
+            PasswordHash = passwordHash,
             FullName = request.FullName.Trim(),
             Email = TextNormalize.TrimToNull(request.Email),
             Role = request.Role,
@@ -87,13 +93,14 @@ public sealed class UsersService(
         };
         db.Users.Add(user);
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
         return await GetAsync(user.Id, ct);
     }
 
     public async Task<UserDto> UpdateAsync(Guid id, UpdateUserRequest request, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var user = await db.LockUserAsync(id, ct) ?? throw new NotFoundException();
+        var user = await LockForAdminChangeAsync(id, ct) ?? throw new NotFoundException();
         if (id == currentUser.UserId && (request.Role != user.Role || !request.IsActive))
         {
             throw new DomainException(Messages.CannotChangeSelf);
@@ -137,7 +144,7 @@ public sealed class UsersService(
         var passwordHash = passwordHasher.Hash(request.NewPassword);
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var user = await db.LockUserAsync(id, ct) ?? throw new NotFoundException();
+        var user = await LockForAdminChangeAsync(id, ct) ?? throw new NotFoundException();
         user.PasswordHash = passwordHash;
         user.MustChangePassword = true;
         user.FailedLoginCount = 0;
@@ -146,6 +153,24 @@ public sealed class UsersService(
         await db.SaveChangesAsync(ct);
         await auth.RevokeAllAsync(user.Id, ct);
         await transaction.CommitAsync(ct);
+    }
+
+    /// <summary>
+    /// Locks the caller and the target, then confirms from the database that the caller is still an active
+    /// administrator: their access token may be older than a demotion, deactivation or password reset.
+    /// </summary>
+    private async Task<User?> LockForAdminChangeAsync(Guid? targetId, CancellationToken ct)
+    {
+        var callerId = currentUser.UserId ?? throw new ForbiddenException();
+        var users = await db.LockUsersAsync(targetId is { } id ? [callerId, id] : [callerId], ct);
+
+        var caller = users.SingleOrDefault(u => u.Id == callerId);
+        if (caller is not { IsActive: true, Role: UserRole.Admin, MustChangePassword: false })
+        {
+            throw new ForbiddenException();
+        }
+
+        return users.SingleOrDefault(u => u.Id == targetId);
     }
 
     private async Task EnsureDepartmentUsableAsync(Guid? departmentId, CancellationToken ct)

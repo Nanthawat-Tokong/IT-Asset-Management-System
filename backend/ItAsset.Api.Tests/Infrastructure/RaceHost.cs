@@ -143,6 +143,8 @@ public sealed class RaceHost : IAsyncDisposable
 
     public static bool LocksUser(string sql) => sql.Contains("FROM users", StringComparison.Ordinal) && sql.Contains("FOR NO KEY UPDATE", StringComparison.Ordinal);
 
+    public static bool UpdatesUser(string sql) => sql.Contains("UPDATE users", StringComparison.Ordinal);
+
     public static bool InsertsRefreshToken(string sql) => sql.Contains("INSERT INTO refresh_tokens", StringComparison.Ordinal);
 
     public static bool RevokesRefreshTokens(string sql) =>
@@ -187,6 +189,17 @@ public sealed class RaceHost : IAsyncDisposable
 
     public Task<HttpResponseMessage> UpdateUserAsync(string adminToken, Guid userId, string fullName, string role, bool isActive) =>
         Client(adminToken).PutAsJsonAsync($"/api/v1/users/{userId}", new { fullName, email = (string?)null, role, departmentId = (Guid?)null, isActive });
+
+    public Task<HttpResponseMessage> CreateUserAsync(string adminToken, string username, string role) =>
+        Client(adminToken).PostAsJsonAsync("/api/v1/users", new
+        {
+            username,
+            fullName = "ผู้ใช้ใหม่",
+            email = (string?)null,
+            role,
+            departmentId = (Guid?)null,
+            initialPassword = "Start-Pass1!",
+        });
 
     public Task<int> LiveTokenCountAsync(Guid userId) =>
         _factory.QueryAsync(db => db.RefreshTokens.AsNoTracking().Count(t => t.UserId == userId && t.RevokedAt == null));

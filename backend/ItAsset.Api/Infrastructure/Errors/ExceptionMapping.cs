@@ -11,6 +11,7 @@ public static class ExceptionMapping
     public static MappedError Map(Exception ex) => ex switch
     {
         ValidationFailedException v => Error(400, Messages.ValidationFailed, new Dictionary<string, string[]> { [v.Field] = [v.Message] }),
+        ForbiddenException f => Error(403, f.Message),
         NotFoundException n => Error(404, n.Message),
         DomainException d => Error(409, d.Message),
         // Thrown for unreadable bodies/parameters when ThrowOnBadRequest is on (Development).

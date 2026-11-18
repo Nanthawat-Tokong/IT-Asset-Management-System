@@ -6,6 +6,9 @@ public sealed class DomainException(string message) : Exception(message);
 /// <summary>The requested record does not exist (HTTP 404).</summary>
 public sealed class NotFoundException(string message = Messages.NotFound) : Exception(message);
 
+/// <summary>The caller's current rights, read from the database, do not allow this (HTTP 403).</summary>
+public sealed class ForbiddenException() : Exception(Messages.Forbidden);
+
 /// <summary>A single field failed a check that needs the database (HTTP 400 with errors[field]).</summary>
 public sealed class ValidationFailedException(string field, string message) : Exception(message)
 {
