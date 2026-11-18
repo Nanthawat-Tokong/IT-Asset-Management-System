@@ -13,10 +13,10 @@
 - แจ้งเตือน: ผู้รับ Staff+Admin ที่ active; LOAN_OVERDUE รวมผู้ยืม; อีเมลส่งผ่าน `IEmailSender` (SMTP → MailHog เท่านั้นในเครื่องพัฒนา; เทสต์ใช้ test double)
 
 ## Task 1: ค่าเสื่อมราคา (view + endpoint)
-- [ ] เทสต์ล้ม (integration บน view): ปีแรกตามวัน, ข้ามปีงบ, floor 1 บาท, ราคา ≤1 ไม่คิด, หยุดเมื่อจำหน่าย
-- [ ] migration `Depreciation` (CREATE VIEW เท่านั้น), keyless entity `DepreciationRow`
-- [ ] `GET /assets/{id}/depreciation` (Staff): schedule + มูลค่าตามบัญชีวันนี้ (ไม่มีราคา → null) ; USER → 403
-- [ ] commit `feat(depreciation): add v_asset_depreciation and the depreciation endpoint`
+- [x] เทสต์ล้ม (integration บน view): ปีแรกตามวัน, ข้ามปีงบ, floor 1 บาท, ราคา ≤1 ไม่คิด, หยุดเมื่อจำหน่าย
+- [x] migration `Depreciation` (CREATE VIEW เท่านั้น), keyless entity `DepreciationRow`
+- [x] `GET /assets/{id}/depreciation` (Staff): schedule + มูลค่าตามบัญชีวันนี้ (ไม่มีราคา → null) ; USER → 403
+- [x] commit `feat(depreciation): add v_asset_depreciation and the depreciation endpoint`
 
 ## Task 2: จำหน่าย
 - [ ] เทสต์ล้ม: dispose → DISPOSED, ล้างผู้ถือ, disposal 1:1 (book value ณ วันจำหน่าย), ปิดคำขอยืม/งานซ่อมค้าง; จำหน่ายซ้ำ 409; method ผิด/เหตุผลว่าง/วันที่อนาคต 400; USER/สิทธิ์ถูกถอน 403; asset ที่จำหน่ายแล้วแก้/โอนไม่ได้ (เดิม); แจ้งซ่อมไม่ได้

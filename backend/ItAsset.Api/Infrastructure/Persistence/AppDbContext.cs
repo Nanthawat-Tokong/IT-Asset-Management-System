@@ -1,6 +1,8 @@
 using ItAsset.Api.Infrastructure.Audit;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Auth;
+using ItAsset.Api.Modules.Depreciation;
+using ItAsset.Api.Modules.Disposals;
 using ItAsset.Api.Modules.Loans;
 using ItAsset.Api.Modules.MasterData.Categories;
 using ItAsset.Api.Modules.MasterData.Contracts;
@@ -28,6 +30,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AssetMovement> AssetMovements => Set<AssetMovement>();
     public DbSet<LoanRequest> LoanRequests => Set<LoanRequest>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
+    public DbSet<Disposal> Disposals => Set<Disposal>();
+    public DbSet<DepreciationRow> DepreciationRows => Set<DepreciationRow>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
@@ -41,6 +45,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         StoreAsUpperSnake<LoanStatus>(configurationBuilder);
         StoreAsUpperSnake<MaintenanceKind>(configurationBuilder);
         StoreAsUpperSnake<MaintenanceStatus>(configurationBuilder);
+        StoreAsUpperSnake<DisposalMethod>(configurationBuilder);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
