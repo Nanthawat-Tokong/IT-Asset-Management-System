@@ -15,6 +15,7 @@ public static class AssetsEndpoints
             .ValidateOnStart();
         services.AddSingleton<ILicenseKeyProtector, LicenseKeyProtector>();
 
+        services.AddScoped<StaffGuard>();
         services.AddScoped<AssetCodeGenerator>();
         services.AddScoped<AssetsService>();
         services.AddScoped<LicenseKeyMaintenance>();
@@ -57,8 +58,9 @@ public static class AssetsEndpoints
                 Results.Ok(await assets.UpdateAsync(id, request, ct)))
             .WithValidation<UpdateAssetRequest>();
 
-        group.MapPost("/{id:guid}/license-key/reveal", async (Guid id, AssetsService assets, HttpResponse response, CancellationToken ct) =>
+        group.MapPost("/{id:guid}/license-key/reveal", async (Guid id, AssetsService assets, StaffGuard guard, HttpResponse response, CancellationToken ct) =>
             {
+                await guard.RequireAsync(ct);
                 var licenseKey = await assets.RevealLicenseKeyAsync(id, ct);
                 response.Headers.CacheControl = "no-store";
                 return Results.Ok(licenseKey);
