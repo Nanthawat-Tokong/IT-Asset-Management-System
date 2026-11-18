@@ -1,0 +1,118 @@
+{
+  "uid": "itasset-ops",
+  "title": "IT Asset — ปฏิบัติการ",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "อัตรา error ของ API (ต่อนาที)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({app=\"itasset-api\",level=~\"Error|Fatal\"}[1m]))",
+          "queryType": "range"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "อัตรา error ของ report-service (ต่อนาที)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({app=\"report-service\",level=\"ERROR\"}[1m]))",
+          "queryType": "range"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "คำขอที่ช้า (elapsedMs > 1000)",
+      "type": "logs",
+      "datasource": {
+        "type": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{app=\"itasset-api\"} | json | elapsedMs > 1000",
+          "queryType": "range"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "ล็อกอินล้มเหลว (401 ที่ /auth/login)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({app=\"itasset-api\"} |= \"/auth/login\" | json | statusCode = 401 [5m]))",
+          "queryType": "range"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "ผลรันงานแจ้งเตือนรายวัน",
+      "type": "logs",
+      "datasource": {
+        "type": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{app=\"itasset-api\"} |= \"Daily alert run\"",
+          "queryType": "range"
+        }
+      ]
+    }
+  ]
+}

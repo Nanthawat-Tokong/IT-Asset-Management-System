@@ -56,6 +56,7 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - ./docker/grafana/provisioning:/etc/grafana/provisioning
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards
     depends_on:
       - loki
 
