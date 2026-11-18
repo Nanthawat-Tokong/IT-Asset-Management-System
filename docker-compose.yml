@@ -29,12 +29,16 @@ services:
     build: ./report-service
     environment:
       REPORT_TOKEN: dev-report-token-change-me
+      SPRING_PROFILES_ACTIVE: loki
+      LOKI_URL: http://loki:3100/loki/api/v1/push
       REPORT_DB_URL: jdbc:postgresql://postgres:5432/itasset
       REPORT_DB_USER: report_ro
       REPORT_DB_PASSWORD: report_ro_dev
     depends_on:
       postgres:
         condition: service_healthy
+      loki:
+        condition: service_started
 
   loki:
     image: grafana/loki:3.4.2
