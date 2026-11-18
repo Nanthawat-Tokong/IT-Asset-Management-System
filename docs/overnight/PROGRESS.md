@@ -1,6 +1,7 @@
 # ความคืบหน้างานข้ามคืน (Phase 2–5)
 
 STATUS: IN_PROGRESS
+(รอบล่าสุด 19:03–19:32 UTC: ทำข้อ 1,2,3,4,5,6,7 ในรายการ "ขั้นถัดไป" เดิมเสร็จแล้ว — ดูหัวข้อ "รอบ Stage I ครั้งที่ 3" ท้ายไฟล์; ขั้นถัดไปจริงคือ compose smoke ซ้ำบนเครื่องที่ build report-service ได้ แล้วให้ผู้รีวิวอิสระตรวจทั้งโปรเจกต์รอบสุดท้ายก่อนเขียน DONE)
 ขั้นตอนปัจจุบัน: Stage I (ปิดโปรเจกต์) — Phase 5 complete แล้ว, รีวิวทั้งโปรเจกต์เสร็จ (`docs/overnight/final-review.md`), High ที่พบ (F-1) แก้แล้ว; ยังเหลือ "requirement ที่ขาด" ตามรีวิว จึงยังไม่เขียน DONE
 ขั้นถัดไป (ตามลำดับ): (1) รายงาน #6 แถวว่างของรายการ FOUND (F-5/phase-5 M2) — แก้ jrxml ให้กรองที่ระดับข้อมูล; (2) ล็อกแถว asset ตอนเปิดรอบตรวจนับกันชนกับการจำหน่าย (phase-5 M3); (3) F-3: mask license key ใน `raw_scan` ให้ครบ (re-mask/verify ใน LicenseKeyMaintenance); (4) F-8: เทสต์ audit ของ loan/repair/movement/disposal + เปลี่ยนเทสต์ mask ของ stock count เดิมให้ไม่ว่างเปล่า (M1); (5) พิมพ์ฉลาก QR จากการเลือกหลายแถวในหน้ารายการทรัพย์สิน; (6) F-4 เอกสาร/ตัวเลือกให้ API บนเครื่องเรียก report-service ได้ใน dev; (7) F-7 ย้าย endpoint เขียนของ Phase 1 ไปใช้ StaffGuard; จากนั้นรัน compose smoke ซ้ำและเขียน DONE
 หมายเหตุ: ผู้ใช้สั่ง "ทำต่อไปเลย" หลังรอบก่อนเขียน DONE (DONE เดิมหมายถึงเฉพาะ Phase 2) จึงเปลี่ยนเป็น IN_PROGRESS
@@ -147,3 +148,27 @@ STATUS: IN_PROGRESS
 25. Settings API มีเฉพาะ `alertThresholdsDays` (ส่วน run-time และ role ผู้รับอีเมลยังกำหนดผ่าน config/ค่าคงที่)
 26. mask key ของ asset ที่ตรงกับการสแกนใช้ key ปัจจุบันเท่านั้น (key ที่ตั้งทีหลังไม่ถูก re-mask ย้อนหลังใน `raw_scan`) — F-3 ยังเปิดอยู่
 27. รายการที่เหลือจาก final-review.md (Medium/Low) ที่ยังไม่แก้: UTC ในรายงาน, ไม่มี connection pool/timeout ใน report-service, `report_ro` อ่าน password hash/plaintext key ได้ (M3 phase-4), ไม่มี catch-up ของรอบ 07:00 ที่พลาด, QrBaseUrl ไม่ถูกตรวจ, Loki/Grafana ของ report-service, Postman/README
+
+
+## รอบ Stage I ครั้งที่ 3 (19:03–~19:32 UTC)
+| งาน | commit |
+|---|---|
+| F-5/M2 รายงาน #6 ไม่พิมพ์แถว FOUND (printWhenExpression ระดับ band + เทสต์ 80 แถว = 1 หน้า) | 1c49851 |
+| F-3 re-mask `raw_scan` เมื่อตั้ง key ภายหลัง + mask `RawScan` ใน audit | 8ffc850 |
+| M3 เปิดรอบตรวจนับรอการจำหน่ายที่ค้างอยู่ (`FOR SHARE` เฉพาะแถวที่ไม่ DISPOSED) + เทสต์ | 5858320 + แก้ตามรีวิว |
+| F-7 policy Staff/Admin ตรวจสิทธิ์ปัจจุบันจาก DB ก่อน binding (เทสต์ 36 เคสสำหรับ write endpoint ทั้งหมดของ Phase 1) | 1e4bb90 |
+| F-8 เทสต์ audit ของ movement/loan/repair/disposal; เทสต์ mask key ของ stock count ไม่ว่างเปล่าแล้ว | 968a2d4 |
+| พิมพ์ฉลาก QR จากการเลือกหลายแถวในหน้ารายการ | 3d124a5 |
+| F-4 `docker-compose.dev-ports.yml` (เปิดเฉพาะ 127.0.0.1:8081 แบบ opt-in) | f881c1f |
+| §10 report-service → Loki (profile `loki`) | 5962b43 |
+| §10 Grafana dashboard (error, คำขอช้า, ล็อกอินล้มเหลว, ผลรันแจ้งเตือน) provision แล้วตรวจว่า Grafana โหลดได้ | 40a361e + แก้ระดับ level |
+
+**ผลทดสอบที่รันจริง:** backend `dotnet test` = **756 ผ่าน / 0 ไม่ผ่าน** (ก่อนแก้ล็อกเล็กน้อยตามรีวิว; หลังแก้รันเฉพาะ StockCounts+Disposal = 43 ผ่าน); frontend vitest = **202 ผ่าน (32 ไฟล์)**, build สำเร็จ, lint 0 error; report-service JUnit = **21 ผ่าน / 0 ไม่ผ่าน**
+
+**รีวิวอิสระ (opus) ของ delta รอบนี้:** ไม่พบ Critical/High; Medium 1 (Grafana level ตัวพิมพ์ใหญ่ — แก้แล้ว), Low: (a) race ระหว่างสแกนกับตั้ง key อาจเหลือ key ใน `raw_scan` ได้ในกรณีเวลาตรงพอดี + `LicenseKeyMaintenance` ยังไม่ครอบคลุม `raw_scan` ของแถวที่รั่วมาก่อน; (b) frontend: เลือกเกิน 200 แล้วเงียบ, selection ไม่ถูกล้างหลังพิมพ์/เปลี่ยนตัวกรอง; แก้ล็อกให้แคบลง (ข้อ 3) และคอมเมนต์ compose แล้ว
+
+### Decisions to confirm (รอบนี้)
+28. policy `Staff`/`Admin` ตรวจ DB ทุกคำขอ (1 query เพิ่ม) — ครอบคลุม GET ของ assets/ข้อมูลหลักด้วย เลือกเพื่อความปลอดภัยสม่ำเสมอ
+29. `docker-compose.dev-ports.yml` เป็นทางเลือก opt-in เพื่อให้ API บนเครื่องเรียก report-service ได้ โดยไม่แตะ compose หลัก (สเปกห้ามเปิดพอร์ต)
+30. ยังไม่แก้: phase-4 M1 (เขตเวลา JVM — รายงานปัจจุบันไม่พิมพ์เวลา timestamp จึงผลกระทบจำกัด), phase-4 M3 (`report_ro` อ่าน password_hash/plaintext key ได้ — ต้องจำกัดสิทธิ์ระดับคอลัมน์ ซึ่งเสี่ยงทำรายงานพังเมื่อเพิ่มคอลัมน์), F-9, race (a) และ (b) ข้างบน
+31. ยังไม่ได้ทำ: Postman/README (ห้ามแก้), เขียน DONE — ยังไม่ได้รัน compose smoke ครบวงจรซ้ำและยังไม่มีรีวิวอิสระทั้งโปรเจกต์รอบสุดท้ายหลังแก้เหล่านี้

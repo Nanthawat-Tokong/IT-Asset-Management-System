@@ -4,7 +4,7 @@
 #
 #   docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d
 #
-# Never use it on a shared or production host: the token below is a development value.
+# Never use it on a shared or production host: the report token in docker-compose.yml is a development value.
 services:
   report-service:
     ports:

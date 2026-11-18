@@ -25,7 +25,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(count_over_time({app=\"itasset-api\",level=~\"Error|Fatal\"}[1m]))",
+          "expr": "sum(count_over_time({app=\"itasset-api\",level=~\"error|fatal\"}[1m]))",
           "queryType": "range"
         }
       ]
