@@ -112,9 +112,9 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 **Interfaces:** `POST /loan-requests/{id}/return {note?}` (Staff)
 
-- [ ] เทสต์ล้ม: return คำขอ APPROVED → RETURNED + `returnedAt`, asset SPARE + ล้างผู้ถือ + movement LOAN_RETURN; คำขอไม่ใช่ APPROVED → 409; asset ถูกย้ายผู้ถือไปแล้วนอกคำขอ (holder ≠ ผู้ยืม) → 409 `InvalidAssetState` (ไม่เขียนทับ); asset อยู่ REPAIR ระหว่างยืม → คืนได้แต่คงสถานะ REPAIR และล้างผู้ถือ? **ไม่ทำ** ให้ 409 (ดู Decisions)
-- [ ] เขียน service/endpoint → เทสต์ผ่าน
-- [ ] commit `feat(loans): record loan returns`
+- [x] เทสต์ล้ม: return คำขอ APPROVED → RETURNED + `returnedAt`, asset SPARE + ล้างผู้ถือ + movement LOAN_RETURN; คำขอไม่ใช่ APPROVED → 409; asset ถูกย้ายผู้ถือไปแล้วนอกคำขอ (holder ≠ ผู้ยืม) → 409 `InvalidAssetState` (ไม่เขียนทับ); asset อยู่ REPAIR ระหว่างยืม → คืนได้แต่คงสถานะ REPAIR และล้างผู้ถือ? **ไม่ทำ** ให้ 409 (ดู Decisions)
+- [x] เขียน service/endpoint → เทสต์ผ่าน
+- [x] commit `feat(loans): record loan returns`
 
 ## Task 7: แจ้งซ่อม (report) + รายการ
 

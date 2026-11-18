@@ -161,6 +161,52 @@ public sealed class LoansService(AppDbContext db, StaffGuard guard, ICurrentUser
         return await GetAsync(id, ct);
     }
 
+    public async Task<LoanRequestDto> ReturnAsync(Guid id, ReturnLoanRequest request, CancellationToken ct)
+    {
+        var actor = await guard.RequireAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var loan = await db.LoanRequests
+            .FromSql($"SELECT * FROM loan_requests WHERE id = {id} FOR UPDATE")
+            .AsTracking()
+            .SingleOrDefaultAsync(ct)
+            ?? throw new NotFoundException();
+        if (loan.Status != LoanStatus.Approved || loan.AssetId is not { } assetId)
+        {
+            throw new DomainException(Messages.InvalidRequestState);
+        }
+
+        var asset = await db.Assets.SingleAsync(a => a.Id == assetId, ct);
+        // Changed outside the loan (moved, handed on, sent for repair): staff settle that first, nothing is overwritten.
+        if (asset.Status != AssetStatus.InUse || asset.HolderUserId != loan.RequesterId)
+        {
+            throw new DomainException(Messages.InvalidAssetState);
+        }
+
+        var now = timeProvider.GetUtcNow();
+        db.AssetMovements.Add(new AssetMovement
+        {
+            AssetId = asset.Id,
+            Type = MovementType.LoanReturn,
+            FromHolderId = asset.HolderUserId,
+            ToHolderId = null,
+            FromLocationId = asset.LocationId,
+            ToLocationId = asset.LocationId,
+            FromDepartmentId = asset.DepartmentId,
+            ToDepartmentId = asset.DepartmentId,
+            LoanRequestId = loan.Id,
+            PerformedBy = actor.Id,
+            PerformedAt = now,
+            Note = TextNormalize.TrimToNull(request.Note),
+        });
+        asset.HolderUserId = null;
+        asset.Status = AssetStatus.Spare;
+        loan.Status = LoanStatus.Returned;
+        loan.ReturnedAt = now;
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return await GetAsync(id, ct);
+    }
+
     private static void Decide(LoanRequest loan, LoanStatus status, Guid decidedBy, string? note, DateTimeOffset now)
     {
         loan.Status = status;

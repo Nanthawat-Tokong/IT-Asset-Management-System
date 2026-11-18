@@ -41,6 +41,10 @@ public static class LoansEndpoints
                 Results.Ok(await loans.RejectAsync(id, request, ct)))
             .WithValidation<RejectLoanRequest>();
 
+        staff.MapPost("/{id:guid}/return", async (Guid id, ReturnLoanRequest request, LoansService loans, CancellationToken ct) =>
+                Results.Ok(await loans.ReturnAsync(id, request, ct)))
+            .WithValidation<ReturnLoanRequest>();
+
         return api;
     }
 }
