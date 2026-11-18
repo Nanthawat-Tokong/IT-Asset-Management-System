@@ -13,7 +13,8 @@ public sealed record QrParseResult(
     string? VendorCode = null,
     string? ServiceDeskPhone = null,
     string? DepartmentName = null,
-    string? SpecExtras = null)
+    string? SpecExtras = null,
+    string? UnreadWarranty = null)
 {
     /// <summary>False means nothing was understood: staff check the raw text and match it by hand.</summary>
     public bool IsRecognized =>

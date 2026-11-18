@@ -95,14 +95,31 @@ public static partial class QrTextParser
             return result with { DepartmentName = result.DepartmentName ?? value };
         }
 
-        if (label.Contains("รับประกัน", StringComparison.Ordinal) || label.Contains("warranty", StringComparison.OrdinalIgnoreCase))
+        if (label.Contains("ประกัน", StringComparison.Ordinal) || label.Contains("warranty", StringComparison.OrdinalIgnoreCase))
         {
-            var (start, end) = ThaiDateParser.ParseRange(value);
-            return result with { WarrantyStart = result.WarrantyStart ?? start, WarrantyEnd = result.WarrantyEnd ?? end };
+            return ReadWarranty(result, label, value);
         }
 
         extras.Add($"{label}: {value}");
         return result;
+    }
+
+    /// <summary>Reads a period or one labelled date. Anything else is reported so staff can check it.</summary>
+    private static QrParseResult ReadWarranty(QrParseResult result, string label, string value)
+    {
+        var (start, end) = ThaiDateParser.ParseRange(value);
+        if (start is null && ThaiDateParser.ParseDate(value) is { } date)
+        {
+            var wording = $"{label} {value}";
+            var saysEnd = WarrantyEndWord().IsMatch(wording);
+            var saysStart = WarrantyStartWord().IsMatch(wording);
+            start = saysStart && !saysEnd ? date : null;
+            end = saysEnd && !saysStart ? date : null;
+        }
+
+        return start is null && end is null
+            ? result with { UnreadWarranty = result.UnreadWarranty ?? value }
+            : result with { WarrantyStart = result.WarrantyStart ?? start, WarrantyEnd = result.WarrantyEnd ?? end };
     }
 
     private static QrParseResult ReadVendorLine(QrParseResult result, string line)
@@ -149,4 +166,10 @@ public static partial class QrTextParser
 
     [GeneratedRegex(@"^(?<name>.+?)\s*\((?<code>[A-Za-z0-9-]+)\)$")]
     private static partial Regex VendorWithCode();
+
+    [GeneratedRegex(@"หมด|สิ้นสุด|ครบกำหนด|ถึง|\b(?:end|ends|expires?|expiry|until)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex WarrantyEndWord();
+
+    [GeneratedRegex(@"เริ่ม|\b(?:start|starts|from)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex WarrantyStartWord();
 }

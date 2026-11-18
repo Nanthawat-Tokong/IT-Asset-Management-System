@@ -26,7 +26,44 @@ public class QrTextParserTests
         result.DepartmentName.Should().Be("ฝ่ายพัฒนาระบบธุรกิจหลัก");
         result.SpecExtras.Should().Be("ขนาดหน้าจอ: 23.8 นิ้ว (PC Type2)");
         result.SystemAssetCode.Should().BeNull();
+        result.UnreadWarranty.Should().BeNull();
         result.IsRecognized.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("วันหมดประกัน : 31 มีนาคม 2571")]
+    [InlineData("ประกันถึง : 31 มี.ค. 71")]
+    [InlineData("Warranty expires: 2028-03-31")]
+    public void A_single_end_date_fills_only_the_warranty_end(string text)
+    {
+        var result = QrTextParser.Parse(text);
+
+        result.WarrantyStart.Should().BeNull();
+        result.WarrantyEnd.Should().Be(new DateOnly(2028, 3, 31));
+        result.UnreadWarranty.Should().BeNull();
+    }
+
+    [Fact]
+    public void A_single_start_date_fills_only_the_warranty_start()
+    {
+        var result = QrTextParser.Parse("วันเริ่มรับประกัน : 1 เมษายน 2568");
+
+        result.WarrantyStart.Should().Be(new DateOnly(2025, 4, 1));
+        result.WarrantyEnd.Should().BeNull();
+        result.UnreadWarranty.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("ระยะเวลารับประกัน : 3 ปี", "3 ปี")]
+    [InlineData("Warranty: see contract", "see contract")]
+    [InlineData("วันเริ่ม-วันครบกำหนดการรับประกัน : 1 เมษายน 2568", "1 เมษายน 2568")]
+    public void Warranty_text_that_cannot_be_read_is_reported(string text, string unread)
+    {
+        var result = QrTextParser.Parse(text);
+
+        result.WarrantyStart.Should().BeNull();
+        result.WarrantyEnd.Should().BeNull();
+        result.UnreadWarranty.Should().Be(unread);
     }
 
     [Fact]
