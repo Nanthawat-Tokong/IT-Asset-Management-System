@@ -36,9 +36,9 @@
 - [x] commit `feat(reports): expiry, repair cost and QR label reports`
 
 ## Task 5: Dockerfile + compose + DB role read-only
-- [ ] `report-service/Dockerfile` (multi-stage), service ใน `docker-compose.yml` **ไม่มี ports**, `docker/postgres/init/01-report-role.sql` (role `report_ro`, `ALTER DEFAULT PRIVILEGES ... GRANT SELECT`)
-- [ ] เทสต์ JUnit: role `report_ro` เขียนไม่ได้ (INSERT/UPDATE/DELETE ถูกปฏิเสธ)
-- [ ] commit `feat(reports): containerise the report service with a read-only database role`
+- [x] `report-service/Dockerfile` (multi-stage), service ใน `docker-compose.yml` **ไม่มี ports**, `docker/postgres/init/01-report-role.sql` (role `report_ro`, `ALTER DEFAULT PRIVILEGES ... GRANT SELECT`)
+- [x] เทสต์ JUnit: role `report_ro` เขียนไม่ได้ (INSERT/UPDATE/DELETE ถูกปฏิเสธ)
+- [x] commit `feat(reports): containerise the report service with a read-only database role`
 
 ## Task 6: API `GET /reports/{key}` (proxy)
 - [ ] เทสต์ล้ม (xUnit, ใช้ HttpMessageHandler ปลอม): USER 403/ไม่ล็อกอิน 401/สิทธิ์ถูกถอน 403; key/format/พารามิเตอร์ผิด 400; #8 xlsx → 400; สำเร็จ stream ไฟล์ + `Content-Disposition` + audit EXPORT; report-service ล่ม/timeout → 503 ข้อความมาตรฐาน; ส่งหัว token ไปด้วย
