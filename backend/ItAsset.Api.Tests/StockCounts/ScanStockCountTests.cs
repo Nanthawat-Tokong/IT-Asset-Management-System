@@ -144,15 +144,23 @@ public class ScanStockCountTests(ApiFactory factory) : IAsyncLifetime
     [Fact]
     public async Task A_license_key_in_the_scanned_text_is_masked_before_it_is_stored_or_returned()
     {
-        var asset = await factory.Data.CreateAssetAsync();
-        var (client, countId) = await OpenRoundAsync();
         const string key = "ABCDE-12345-FGHIJ-67890-KLMNO";
+        var asset = await factory.Data.CreateAssetAsync(a =>
+        {
+            a.SerialNumber = "SNKEY1";
+            a.LicenseKey = key;
+        });
+        var (client, countId) = await OpenRoundAsync();
 
-        var response = await ScanAsync(client, countId, $"{asset.AssetCode}\nLicense Key: {key}", asset.LocationId);
+        // Unlabelled, so only the asset's own known key can mask it; the item must really be stored.
+        var response = await ScanAsync(client, countId, $"Serial Number: SNKEY1\nOffice {key}", asset.LocationId);
 
         var result = await response.ReadJsonAsync<ScanResultDto>();
+        result.Outcome.Should().Be(ScanOutcome.Found);
         result.RawText.Should().NotContain(key);
-        (await ItemAsync(countId, asset.Id)).RawScan.Should().NotContain(key);
+        var item = await ItemAsync(countId, asset.Id);
+        item.Result.Should().Be(StockCountResult.Found);
+        item.RawScan.Should().NotBeNullOrEmpty().And.NotContain(key);
     }
 
     [Fact]
