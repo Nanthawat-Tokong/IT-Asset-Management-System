@@ -8,6 +8,7 @@ using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Infrastructure.Seeding;
 using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.Health;
+using ItAsset.Api.Modules.Users;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -37,6 +38,7 @@ builder.Services.AddOptions<CorsOptions>().Configure<IConfiguration>((options, c
 builder.Services.AddOpenApi();
 
 builder.Services.AddAuthModule();
+builder.Services.AddUsersModule();
 
 var app = builder.Build();
 
@@ -54,6 +56,7 @@ app.UseStatusCodePages();
 app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<MustChangePasswordMiddleware>();
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
@@ -66,6 +69,7 @@ if (app.Environment.IsDevelopment())
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapHealthEndpoints();
 api.MapAuthEndpoints();
+api.MapUsersEndpoints();
 
 await app.RunAsync();
 

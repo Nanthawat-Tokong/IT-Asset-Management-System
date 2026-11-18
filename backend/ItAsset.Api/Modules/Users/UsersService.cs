@@ -1,0 +1,172 @@
+using System.Linq.Expressions;
+using ItAsset.Api.Infrastructure.Audit;
+using ItAsset.Api.Infrastructure.Auth;
+using ItAsset.Api.Infrastructure.Errors;
+using ItAsset.Api.Infrastructure.Http;
+using ItAsset.Api.Infrastructure.Persistence;
+using ItAsset.Api.Infrastructure.Text;
+using ItAsset.Api.Modules.Auth;
+using Microsoft.EntityFrameworkCore;
+
+namespace ItAsset.Api.Modules.Users;
+
+public sealed class UsersService(
+    AppDbContext db,
+    AuthService auth,
+    IPasswordHasher passwordHasher,
+    IAuditWriter audit,
+    ICurrentUser currentUser)
+{
+    private const int LookupLimit = 20;
+
+    private static readonly Expression<Func<User, UserDto>> ToDto = u => new UserDto(
+        u.Id,
+        u.Username,
+        u.FullName,
+        u.Email,
+        u.Role,
+        u.DepartmentId,
+        u.Department != null ? u.Department.Name : null,
+        u.IsActive,
+        u.MustChangePassword,
+        u.LockedUntil,
+        u.CreatedAt);
+
+    public Task<PagedResult<UserDto>> ListAsync(UserListQuery filter, PageQuery page, CancellationToken ct)
+    {
+        var query = Search(db.Users.AsNoTracking(), filter.Q);
+
+        if (!string.IsNullOrWhiteSpace(filter.Role))
+        {
+            if (!UpperSnake.TryParse<UserRole>(filter.Role, out var role))
+            {
+                throw new ValidationFailedException("role", "บทบาทไม่ถูกต้อง");
+            }
+
+            query = query.Where(u => u.Role == role);
+        }
+
+        if (filter.IsActive is { } isActive)
+        {
+            query = query.Where(u => u.IsActive == isActive);
+        }
+
+        return query.OrderBy(u => u.Username).Select(ToDto).ToPagedResultAsync(page, ct);
+    }
+
+    public Task<List<UserLookupDto>> LookupAsync(string? q, CancellationToken ct) =>
+        Search(db.Users.AsNoTracking().Where(u => u.IsActive), q)
+            .OrderBy(u => u.Username)
+            .Take(LookupLimit)
+            .Select(u => new UserLookupDto(u.Id, u.Username, u.FullName, u.Department != null ? u.Department.Name : null))
+            .ToListAsync(ct);
+
+    public async Task<UserDto> GetAsync(Guid id, CancellationToken ct) =>
+        await db.Users.AsNoTracking().Where(u => u.Id == id).Select(ToDto).SingleOrDefaultAsync(ct)
+        ?? throw new NotFoundException();
+
+    public async Task<UserDto> CreateAsync(CreateUserRequest request, CancellationToken ct)
+    {
+        var username = User.NormalizeUsername(request.Username);
+        if (await db.Users.AnyAsync(u => u.Username == username, ct))
+        {
+            throw new DomainException("ชื่อผู้ใช้นี้มีอยู่แล้ว");
+        }
+
+        await EnsureDepartmentUsableAsync(request.DepartmentId, ct);
+
+        var user = new User
+        {
+            Username = username,
+            PasswordHash = passwordHasher.Hash(request.InitialPassword),
+            FullName = request.FullName.Trim(),
+            Email = TextNormalize.TrimToNull(request.Email),
+            Role = request.Role,
+            DepartmentId = request.DepartmentId,
+            MustChangePassword = true,
+        };
+        db.Users.Add(user);
+        await db.SaveChangesAsync(ct);
+        return await GetAsync(user.Id, ct);
+    }
+
+    public async Task<UserDto> UpdateAsync(Guid id, UpdateUserRequest request, CancellationToken ct)
+    {
+        var user = await FindAsync(id, ct);
+        if (id == currentUser.UserId && (request.Role != user.Role || !request.IsActive))
+        {
+            throw new DomainException(Messages.CannotChangeSelf);
+        }
+
+        if (request.DepartmentId != user.DepartmentId)
+        {
+            await EnsureDepartmentUsableAsync(request.DepartmentId, ct);
+        }
+
+        var deactivated = user.IsActive && !request.IsActive;
+        if (request.Role != user.Role)
+        {
+            audit.Add(
+                AuditAction.RoleChange,
+                nameof(User),
+                user.Id.ToString(),
+                before: new { role = user.Role },
+                after: new { role = request.Role });
+        }
+
+        user.FullName = request.FullName.Trim();
+        user.Email = TextNormalize.TrimToNull(request.Email);
+        user.Role = request.Role;
+        user.DepartmentId = request.DepartmentId;
+        user.IsActive = request.IsActive;
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.SaveChangesAsync(ct);
+        if (deactivated)
+        {
+            await auth.RevokeAllAsync(user.Id, ct);
+        }
+
+        await transaction.CommitAsync(ct);
+        return await GetAsync(user.Id, ct);
+    }
+
+    public async Task ResetPasswordAsync(Guid id, ResetPasswordRequest request, CancellationToken ct)
+    {
+        var user = await FindAsync(id, ct);
+        user.PasswordHash = passwordHasher.Hash(request.NewPassword);
+        user.MustChangePassword = true;
+        user.FailedLoginCount = 0;
+        user.LockedUntil = null;
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.SaveChangesAsync(ct);
+        await auth.RevokeAllAsync(user.Id, ct);
+        await transaction.CommitAsync(ct);
+    }
+
+    private async Task<User> FindAsync(Guid id, CancellationToken ct) =>
+        await db.Users.SingleOrDefaultAsync(u => u.Id == id, ct) ?? throw new NotFoundException();
+
+    private async Task EnsureDepartmentUsableAsync(Guid? departmentId, CancellationToken ct)
+    {
+        if (departmentId is { } id && !await db.Departments.AnyAsync(d => d.Id == id && d.IsActive, ct))
+        {
+            throw new ValidationFailedException("departmentId", "ไม่พบหน่วยงานที่เลือกหรือถูกปิดใช้งาน");
+        }
+    }
+
+    private static IQueryable<User> Search(IQueryable<User> users, string? q)
+    {
+        if (string.IsNullOrWhiteSpace(q))
+        {
+            return users;
+        }
+
+        var pattern = LikePattern.Contains(q);
+        return users.Where(u =>
+            EF.Functions.ILike(u.Username, pattern)
+            || EF.Functions.ILike(u.FullName, pattern)
+            || (u.Email != null && EF.Functions.ILike(u.Email, pattern)));
+    }
+}
