@@ -104,6 +104,7 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
 
     public async Task<PagedResult<MovementDto>> ListAsync(Guid assetId, PageQuery page, CancellationToken ct)
     {
+        await guard.RequireAsync(ct);
         if (!await db.Assets.AnyAsync(a => a.Id == assetId, ct))
         {
             throw new NotFoundException();

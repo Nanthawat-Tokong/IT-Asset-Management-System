@@ -142,9 +142,11 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 ## Task 10: ทบทวนสิทธิ์ข้าม endpoint ของเฟส 2 (เทสต์ตารางสิทธิ์)
 
-- [ ] เขียนเทสต์แบบ theory ไล่ทุก endpoint ใหม่ × (ไม่ล็อกอิน=401, USER, STAFF, ADMIN, STAFF ที่ถูกลดเป็น USER ด้วย token เก่า, ผู้ใช้ปิดใช้งานด้วย token เก่า) ตามตาราง spec §6
-- [ ] แก้ช่องโหว่ที่พบ (ถ้ามี) → ผ่านทั้งหมด
-- [ ] commit `test(authz): cover every phase 2 endpoint against the role table and stale tokens`
+> ผลจริง: พบช่องโหว่ 1 จุด — `GET /assets/{id}/movements` ไม่ตรวจสิทธิ์ปัจจุบันจาก DB (เชื่อ role ใน token) แก้โดยเรียก `StaffGuard` ใน `MovementsService.ListAsync`; ทดสอบ `MustChangePassword` ครบ
+
+- [x] เขียนเทสต์แบบ theory ไล่ทุก endpoint ใหม่ × (ไม่ล็อกอิน=401, USER, STAFF, ADMIN, STAFF ที่ถูกลดเป็น USER ด้วย token เก่า, ผู้ใช้ปิดใช้งานด้วย token เก่า) ตามตาราง spec §6
+- [x] แก้ช่องโหว่ที่พบ (ถ้ามี) → ผ่านทั้งหมด
+- [x] commit `test(authz): cover every phase 2 endpoint against the role table and stale tokens`
 
 ## Task 11: Frontend — แท็บความเคลื่อนไหวและปุ่ม action บนหน้าทรัพย์สิน
 
