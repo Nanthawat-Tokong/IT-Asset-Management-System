@@ -1,0 +1,221 @@
+using System.Linq.Expressions;
+using ItAsset.Api.Infrastructure.Errors;
+using ItAsset.Api.Infrastructure.Persistence;
+using ItAsset.Api.Infrastructure.Text;
+using Microsoft.EntityFrameworkCore;
+
+namespace ItAsset.Api.Modules.Assets;
+
+public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes)
+{
+    private const string ReferenceNotFound = "ไม่พบข้อมูลที่เลือกหรือถูกปิดใช้งาน";
+
+    public static readonly Expression<Func<Asset, AssetListItemDto>> ToListItem = a => new AssetListItemDto(
+        a.Id,
+        a.AssetCode,
+        a.GovAssetNo,
+        a.Category.Name,
+        a.Brand,
+        a.Model,
+        a.SerialNumber,
+        a.Status,
+        a.Location.Name,
+        a.Department != null ? a.Department.Name : null,
+        a.Holder != null ? a.Holder.FullName : null,
+        a.WarrantyEnd);
+
+    private static readonly Expression<Func<Asset, AssetDetailDto>> ToDetail = a => new AssetDetailDto(
+        a.Id,
+        a.AssetCode,
+        a.GovAssetNo,
+        a.CategoryId,
+        a.Category.Name,
+        a.Category.Kind,
+        a.Brand,
+        a.Model,
+        a.Spec,
+        a.SerialNumber,
+        a.PurchaseDate,
+        a.PurchasePrice,
+        a.VendorId,
+        a.Vendor != null ? a.Vendor.Name : null,
+        a.Vendor != null ? a.Vendor.ServiceDeskPhone : null,
+        a.ContractId,
+        a.Contract != null ? a.Contract.ContractNo : null,
+        a.WarrantyStart,
+        a.WarrantyEnd,
+        a.LicenseKey,
+        a.LicenseExpiry,
+        a.LocationId,
+        a.Location.Name,
+        a.DepartmentId,
+        a.Department != null ? a.Department.Name : null,
+        a.HolderUserId,
+        a.Holder != null ? a.Holder.FullName : null,
+        a.Status,
+        a.NextMaintenanceDate,
+        a.QrRaw,
+        a.Notes,
+        a.RowVersion,
+        a.CreatedAt,
+        a.UpdatedAt);
+
+    /// <summary>The stored form of a serial number: trimmed, upper case, blank becomes null.</summary>
+    public static string? NormalizeSerial(string? serial) =>
+        TextNormalize.TrimToNull(serial)?.ToUpperInvariant();
+
+    public async Task<AssetDetailDto> GetAsync(Guid id, CancellationToken ct) =>
+        await db.Assets.AsNoTracking().Where(a => a.Id == id).Select(ToDetail).SingleOrDefaultAsync(ct)
+        ?? throw new NotFoundException();
+
+    public async Task<AssetDetailDto> GetByCodeAsync(string assetCode, CancellationToken ct)
+    {
+        var code = assetCode.Trim().ToUpperInvariant();
+        return await db.Assets.AsNoTracking().Where(a => a.AssetCode == code).Select(ToDetail).SingleOrDefaultAsync(ct)
+            ?? throw new NotFoundException();
+    }
+
+    public async Task<AssetDetailDto> CreateAsync(CreateAssetRequest request, CancellationToken ct)
+    {
+        var asset = new Asset
+        {
+            LocationId = request.LocationId,
+            DepartmentId = request.DepartmentId,
+            HolderUserId = request.HolderUserId,
+            Status = request.Status,
+        };
+
+        await EnsureLocationUsableAsync(request.LocationId, ct);
+        if (request.DepartmentId is { } departmentId && !await db.Departments.AnyAsync(d => d.Id == departmentId && d.IsActive, ct))
+        {
+            throw new ValidationFailedException("departmentId", ReferenceNotFound);
+        }
+
+        if (request.HolderUserId is { } holderId && !await db.Users.AnyAsync(u => u.Id == holderId && u.IsActive, ct))
+        {
+            throw new ValidationFailedException("holderUserId", ReferenceNotFound);
+        }
+
+        await ApplyFieldsAsync(asset, request, ct);
+
+        // Last, so a rejected request does not use up a number.
+        asset.AssetCode = await codes.NextAsync(ct);
+        db.Assets.Add(asset);
+        await db.SaveChangesAsync(ct);
+        return await GetAsync(asset.Id, ct);
+    }
+
+    public async Task<AssetDetailDto> UpdateAsync(Guid id, UpdateAssetRequest request, CancellationToken ct)
+    {
+        var asset = await db.Assets.SingleOrDefaultAsync(a => a.Id == id, ct) ?? throw new NotFoundException();
+        if (asset.Status == AssetStatus.Disposed)
+        {
+            throw new DomainException(Messages.AssetDisposedLocked);
+        }
+
+        // Checked here too: a request that changes nothing sends no UPDATE for the database to reject.
+        if (asset.RowVersion != request.RowVersion)
+        {
+            throw new DomainException(Messages.ConcurrencyConflict);
+        }
+
+        db.Entry(asset).Property(a => a.RowVersion).OriginalValue = request.RowVersion;
+        await ApplyFieldsAsync(asset, request, ct);
+        await db.SaveChangesAsync(ct);
+        return await GetAsync(id, ct);
+    }
+
+    private async Task ApplyFieldsAsync(Asset asset, IAssetFields fields, CancellationToken ct)
+    {
+        // A value the asset already has stays valid even if that record was deactivated later.
+        if (fields.CategoryId != asset.CategoryId
+            && !await db.AssetCategories.AnyAsync(c => c.Id == fields.CategoryId && c.IsActive, ct))
+        {
+            throw new ValidationFailedException("categoryId", ReferenceNotFound);
+        }
+
+        var vendorId = await ResolveVendorAsync(fields, ct);
+        var serial = NormalizeSerial(fields.SerialNumber);
+        var govAssetNo = TextNormalize.TrimToNull(fields.GovAssetNo);
+        await EnsureUniqueAsync(asset, serial, govAssetNo, ct);
+
+        asset.CategoryId = fields.CategoryId;
+        asset.Brand = fields.Brand.Trim();
+        asset.Model = fields.Model.Trim();
+        asset.Spec = TextNormalize.TrimToNull(fields.Spec);
+        asset.SerialNumber = serial;
+        asset.GovAssetNo = govAssetNo;
+        asset.PurchaseDate = fields.PurchaseDate;
+        asset.PurchasePrice = fields.PurchasePrice;
+        asset.VendorId = vendorId;
+        asset.ContractId = fields.ContractId;
+        asset.WarrantyStart = fields.WarrantyStart;
+        asset.WarrantyEnd = fields.WarrantyEnd;
+        asset.LicenseKey = TextNormalize.TrimToNull(fields.LicenseKey);
+        asset.LicenseExpiry = fields.LicenseExpiry;
+        asset.NextMaintenanceDate = fields.NextMaintenanceDate;
+        asset.QrRaw = TextNormalize.TrimToNull(fields.QrRaw);
+        asset.Notes = TextNormalize.TrimToNull(fields.Notes);
+    }
+
+    private async Task<Guid?> ResolveVendorAsync(IAssetFields fields, CancellationToken ct)
+    {
+        if (fields.VendorId is { } vendorId && !await db.Vendors.AnyAsync(v => v.Id == vendorId, ct))
+        {
+            throw new ValidationFailedException("vendorId", ReferenceNotFound);
+        }
+
+        if (fields.ContractId is not { } contractId)
+        {
+            return fields.VendorId;
+        }
+
+        var contract = await db.Contracts.AsNoTracking()
+            .Where(c => c.Id == contractId)
+            .Select(c => new { c.VendorId })
+            .SingleOrDefaultAsync(ct)
+            ?? throw new ValidationFailedException("contractId", ReferenceNotFound);
+
+        if (fields.VendorId is not null && fields.VendorId != contract.VendorId)
+        {
+            throw new ValidationFailedException("contractId", "สัญญาไม่ตรงกับผู้ขายที่เลือก");
+        }
+
+        return contract.VendorId;
+    }
+
+    private async Task EnsureUniqueAsync(Asset asset, string? serial, string? govAssetNo, CancellationToken ct)
+    {
+        if (serial is not null)
+        {
+            var owner = await db.Assets.AsNoTracking()
+                .Where(a => a.SerialNumber == serial && a.Id != asset.Id)
+                .Select(a => a.AssetCode)
+                .FirstOrDefaultAsync(ct);
+            if (owner is not null)
+            {
+                throw new DomainException($"Serial Number นี้มีอยู่ในระบบแล้ว ({owner})");
+            }
+        }
+
+        if (govAssetNo is not null)
+        {
+            var owner = await db.Assets.AsNoTracking()
+                .Where(a => a.GovAssetNo == govAssetNo && a.Id != asset.Id)
+                .Select(a => a.AssetCode)
+                .FirstOrDefaultAsync(ct);
+            if (owner is not null)
+            {
+                throw new DomainException($"เลขครุภัณฑ์นี้มีอยู่ในระบบแล้ว ({owner})");
+            }
+        }
+    }
+
+    private async Task EnsureLocationUsableAsync(Guid locationId, CancellationToken ct)
+    {
+        if (!await db.Locations.AnyAsync(l => l.Id == locationId && l.IsActive, ct))
+        {
+            throw new ValidationFailedException("locationId", ReferenceNotFound);
+        }
+    }
+}

@@ -6,9 +6,11 @@ using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Logging;
 using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Infrastructure.Seeding;
+using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.Health;
 using ItAsset.Api.Modules.MasterData;
+using ItAsset.Api.Modules.Me;
 using ItAsset.Api.Modules.Users;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +42,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddAuthModule();
 builder.Services.AddUsersModule();
+builder.Services.AddAssetsModule();
 
 var app = builder.Build();
 
@@ -72,6 +75,8 @@ api.MapHealthEndpoints();
 api.MapAuthEndpoints();
 api.MapUsersEndpoints();
 api.MapMasterDataEndpoints();
+api.MapAssetsEndpoints();
+api.MapMeEndpoints();
 
 await app.RunAsync();
 

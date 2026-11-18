@@ -1,0 +1,38 @@
+using ItAsset.Api.Infrastructure.Auth;
+using ItAsset.Api.Infrastructure.Http;
+
+namespace ItAsset.Api.Modules.Assets;
+
+public static class AssetsEndpoints
+{
+    public static IServiceCollection AddAssetsModule(this IServiceCollection services)
+    {
+        services.AddScoped<AssetCodeGenerator>();
+        services.AddScoped<AssetsService>();
+        return services;
+    }
+
+    public static RouteGroupBuilder MapAssetsEndpoints(this RouteGroupBuilder api)
+    {
+        var group = api.MapGroup("/assets").WithTags("Assets").RequireAuthorization(Policies.Staff);
+
+        group.MapPost("/", async (CreateAssetRequest request, AssetsService assets, CancellationToken ct) =>
+            {
+                var created = await assets.CreateAsync(request, ct);
+                return Results.Created($"/api/v1/assets/{created.Id}", created);
+            })
+            .WithValidation<CreateAssetRequest>();
+
+        group.MapGet("/{id:guid}", async (Guid id, AssetsService assets, CancellationToken ct) =>
+            Results.Ok(await assets.GetAsync(id, ct)));
+
+        group.MapGet("/by-code/{assetCode}", async (string assetCode, AssetsService assets, CancellationToken ct) =>
+            Results.Ok(await assets.GetByCodeAsync(assetCode, ct)));
+
+        group.MapPut("/{id:guid}", async (Guid id, UpdateAssetRequest request, AssetsService assets, CancellationToken ct) =>
+                Results.Ok(await assets.UpdateAsync(id, request, ct)))
+            .WithValidation<UpdateAssetRequest>();
+
+        return api;
+    }
+}

@@ -1,4 +1,5 @@
 using ItAsset.Api.Infrastructure.Audit;
+using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.MasterData.Categories;
 using ItAsset.Api.Modules.MasterData.Contracts;
@@ -20,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AssetCategory> AssetCategories => Set<AssetCategory>();
     public DbSet<Vendor> Vendors => Set<Vendor>();
     public DbSet<Contract> Contracts => Set<Contract>();
+    public DbSet<Asset> Assets => Set<Asset>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
@@ -28,10 +30,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         StoreAsUpperSnake<UserRole>(configurationBuilder);
         StoreAsUpperSnake<AuditAction>(configurationBuilder);
         StoreAsUpperSnake<CategoryKind>(configurationBuilder);
+        StoreAsUpperSnake<AssetStatus>(configurationBuilder);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasSequence<long>(AssetCodeGenerator.SequenceName);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

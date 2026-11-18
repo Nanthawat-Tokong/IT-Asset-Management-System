@@ -22,6 +22,8 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("asset_code_seq");
+
             modelBuilder.Entity("ItAsset.Api.Infrastructure.Audit.AuditLog", b =>
                 {
                     b.Property<long>("Id")
@@ -79,6 +81,183 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_audit_logs_entity_type_entity_id");
 
                     b.ToTable("audit_logs", (string)null);
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.Assets.Asset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AssetCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("asset_code");
+
+                    b.Property<string>("Brand")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("brand");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<Guid?>("ContractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contract_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<string>("GovAssetNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("gov_asset_no");
+
+                    b.Property<Guid?>("HolderUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("holder_user_id");
+
+                    b.Property<DateOnly?>("LicenseExpiry")
+                        .HasColumnType("date")
+                        .HasColumnName("license_expiry");
+
+                    b.Property<string>("LicenseKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("license_key");
+
+                    b.Property<Guid>("LocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("location_id");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("model");
+
+                    b.Property<DateOnly?>("NextMaintenanceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("next_maintenance_date");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<DateOnly?>("PurchaseDate")
+                        .HasColumnType("date")
+                        .HasColumnName("purchase_date");
+
+                    b.Property<decimal?>("PurchasePrice")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("purchase_price");
+
+                    b.Property<string>("QrRaw")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("qr_raw");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("serial_number");
+
+                    b.Property<string>("Spec")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("spec");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("StatusBeforeRepair")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status_before_repair");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid?>("VendorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vendor_id");
+
+                    b.Property<DateOnly?>("WarrantyEnd")
+                        .HasColumnType("date")
+                        .HasColumnName("warranty_end");
+
+                    b.Property<DateOnly?>("WarrantyStart")
+                        .HasColumnType("date")
+                        .HasColumnName("warranty_start");
+
+                    b.HasKey("Id")
+                        .HasName("pk_assets");
+
+                    b.HasIndex("AssetCode")
+                        .IsUnique()
+                        .HasDatabaseName("ix_assets_asset_code");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_assets_category_id");
+
+                    b.HasIndex("ContractId")
+                        .HasDatabaseName("ix_assets_contract_id");
+
+                    b.HasIndex("DepartmentId")
+                        .HasDatabaseName("ix_assets_department_id");
+
+                    b.HasIndex("GovAssetNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_assets_gov_asset_no")
+                        .HasFilter("gov_asset_no IS NOT NULL");
+
+                    b.HasIndex("HolderUserId")
+                        .HasDatabaseName("ix_assets_holder_user_id");
+
+                    b.HasIndex("LocationId")
+                        .HasDatabaseName("ix_assets_location_id");
+
+                    b.HasIndex("SerialNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_assets_serial_number")
+                        .HasFilter("serial_number IS NOT NULL");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_assets_status");
+
+                    b.HasIndex("VendorId")
+                        .HasDatabaseName("ix_assets_vendor_id");
+
+                    b.ToTable("assets", (string)null);
                 });
 
             modelBuilder.Entity("ItAsset.Api.Modules.Auth.RefreshToken", b =>
@@ -529,6 +708,59 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_users_username");
 
                     b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.Assets.Asset", b =>
+                {
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Categories.AssetCategory", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_assets_asset_categories_category_id");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Contracts.Contract", "Contract")
+                        .WithMany()
+                        .HasForeignKey("ContractId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_assets_contracts_contract_id");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Departments.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_assets_departments_department_id");
+
+                    b.HasOne("ItAsset.Api.Modules.Users.User", "Holder")
+                        .WithMany()
+                        .HasForeignKey("HolderUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_assets_users_holder_user_id");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Locations.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_assets_locations_location_id");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Vendors.Vendor", "Vendor")
+                        .WithMany()
+                        .HasForeignKey("VendorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_assets_vendors_vendor_id");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Contract");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Holder");
+
+                    b.Navigation("Location");
+
+                    b.Navigation("Vendor");
                 });
 
             modelBuilder.Entity("ItAsset.Api.Modules.Auth.RefreshToken", b =>
