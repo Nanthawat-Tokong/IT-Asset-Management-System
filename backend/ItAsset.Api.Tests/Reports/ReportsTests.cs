@@ -68,6 +68,8 @@ public class ReportsTests(ApiFactory factory) : IAsyncLifetime
     [InlineData("disposals?format=pdf&fromDate=2026-12-01&toDate=2026-01-01", HttpStatusCode.BadRequest)]
     [InlineData("disposals?format=pdf&fromDate=01/12/2026", HttpStatusCode.BadRequest)]
     [InlineData("qr-labels?format=pdf&assetIds=", HttpStatusCode.BadRequest)]
+    [InlineData("stock-count-result?format=pdf", HttpStatusCode.BadRequest)]
+    [InlineData("stock-count-result?format=pdf&stockCountId=abc", HttpStatusCode.BadRequest)]
     public async Task Bad_keys_formats_and_parameters_are_refused_before_report_service_is_called(string path, HttpStatusCode expected)
     {
         var client = await StaffAsync();
@@ -135,6 +137,20 @@ public class ReportsTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_stock_count_report_passes_the_round_id_to_report_service_in_both_formats()
+    {
+        var client = await StaffAsync();
+        var roundId = Guid.NewGuid();
+
+        (await client.GetAsync($"/api/v1/reports/stock-count-result?format=xlsx&stockCountId={roundId}")).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var call = factory.ReportService.Requests.Should().ContainSingle().Subject;
+        using var json = JsonDocument.Parse(call.Body);
+        json.RootElement.GetProperty("report").GetString().Should().Be("stock-count-result");
+        json.RootElement.GetProperty("params").GetProperty("stockCountId").GetString().Should().Be(roundId.ToString());
+    }
+
+    [Fact]
     public async Task The_catalogue_lists_every_report_for_staff()
     {
         var client = await StaffAsync();
@@ -142,7 +158,7 @@ public class ReportsTests(ApiFactory factory) : IAsyncLifetime
         var items = await (await client.GetAsync("/api/v1/reports")).ReadJsonAsync<List<ItAsset.Api.Modules.Reports.ReportCatalogItem>>();
 
         items.Select(i => i.Key).Should().BeEquivalentTo(
-            "asset-register", "asset-ledger", "depreciation-summary", "expiring", "repair-history", "disposals", "qr-labels");
+            "asset-register", "asset-ledger", "depreciation-summary", "expiring", "repair-history", "disposals", "stock-count-result", "qr-labels");
         items.Single(i => i.Key == "qr-labels").PdfOnly.Should().BeTrue();
     }
 }

@@ -495,3 +495,63 @@ VALUES ('20261118145126_SystemSettings', '10.0.15');
 
 COMMIT;
 
+START TRANSACTION;
+CREATE TABLE stock_counts (
+    id uuid NOT NULL,
+    name character varying(200) NOT NULL,
+    fiscal_year integer NOT NULL,
+    status character varying(40) NOT NULL,
+    opened_by uuid NOT NULL,
+    opened_at timestamp with time zone NOT NULL,
+    closed_at timestamp with time zone,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    created_by uuid,
+    updated_by uuid,
+    CONSTRAINT pk_stock_counts PRIMARY KEY (id),
+    CONSTRAINT fk_stock_counts_users_opened_by FOREIGN KEY (opened_by) REFERENCES users (id) ON DELETE RESTRICT
+);
+
+CREATE TABLE stock_count_items (
+    id uuid NOT NULL,
+    stock_count_id uuid NOT NULL,
+    asset_id uuid NOT NULL,
+    expected_location_id uuid NOT NULL,
+    result character varying(40) NOT NULL,
+    found_location_id uuid,
+    scanned_by uuid,
+    scanned_at timestamp with time zone,
+    raw_scan character varying(4000),
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    created_by uuid,
+    updated_by uuid,
+    CONSTRAINT pk_stock_count_items PRIMARY KEY (id),
+    CONSTRAINT fk_stock_count_items_assets_asset_id FOREIGN KEY (asset_id) REFERENCES assets (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_stock_count_items_locations_expected_location_id FOREIGN KEY (expected_location_id) REFERENCES locations (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_stock_count_items_locations_found_location_id FOREIGN KEY (found_location_id) REFERENCES locations (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_stock_count_items_stock_counts_stock_count_id FOREIGN KEY (stock_count_id) REFERENCES stock_counts (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_stock_count_items_users_scanned_by FOREIGN KEY (scanned_by) REFERENCES users (id) ON DELETE RESTRICT
+);
+
+CREATE INDEX ix_stock_count_items_asset_id ON stock_count_items (asset_id);
+
+CREATE INDEX ix_stock_count_items_expected_location_id ON stock_count_items (expected_location_id);
+
+CREATE INDEX ix_stock_count_items_found_location_id ON stock_count_items (found_location_id);
+
+CREATE INDEX ix_stock_count_items_scanned_by ON stock_count_items (scanned_by);
+
+CREATE UNIQUE INDEX ix_stock_count_items_stock_count_id_asset_id ON stock_count_items (stock_count_id, asset_id);
+
+CREATE INDEX ix_stock_count_items_stock_count_id_result ON stock_count_items (stock_count_id, result);
+
+CREATE INDEX ix_stock_counts_opened_by ON stock_counts (opened_by);
+
+CREATE UNIQUE INDEX ux_stock_counts_one_open ON stock_counts (status) WHERE status = 'OPEN';
+
+INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+VALUES ('20261118160616_StockCounts', '10.0.15');
+
+COMMIT;
+

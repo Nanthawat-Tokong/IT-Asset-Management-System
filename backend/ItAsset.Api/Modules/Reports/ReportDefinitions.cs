@@ -34,6 +34,7 @@ public static class ReportDefinitions
         new("repair-history", "ประวัติซ่อมและค่าใช้จ่าย", false,
             [new("fromDate", ReportParamKind.Date), new("toDate", ReportParamKind.Date), new("categoryId", ReportParamKind.Guid)]),
         new("disposals", "ทรัพย์สินที่จำหน่าย", false, [new("fromDate", ReportParamKind.Date), new("toDate", ReportParamKind.Date)]),
+        new("stock-count-result", "ผลการตรวจนับทรัพย์สิน", false, [new("stockCountId", ReportParamKind.Guid, Required: true)]),
         new("qr-labels", "ฉลาก QR", true, [new("assetIds", ReportParamKind.GuidList, Required: true, Max: MaxLabelAssets)]),
     ];
 
