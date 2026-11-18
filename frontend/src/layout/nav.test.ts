@@ -20,8 +20,8 @@ describe('visibleNav', () => {
     expect(paths).toContain('/stock-counts')
   })
 
-  it('shows all fourteen pages to an admin (the eleven of Phase 2 plus dashboard, reports and stock counts)', () => {
-    expect(visibleNav('ADMIN')).toHaveLength(14)
+  it('shows all fifteen pages to an admin (adds the settings page)', () => {
+    expect(visibleNav('ADMIN')).toHaveLength(15)
   })
 })
 

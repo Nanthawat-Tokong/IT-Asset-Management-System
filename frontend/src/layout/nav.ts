@@ -28,6 +28,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'สัญญา', to: '/master/contracts', roles: STAFF_ROLES, group: MASTER_DATA },
   { label: 'ผู้ใช้งาน', to: '/admin/users', roles: ADMIN_ONLY, group: ADMINISTRATION },
   { label: 'ประวัติการใช้งานระบบ', to: '/admin/audit', roles: ADMIN_ONLY, group: ADMINISTRATION },
+  { label: 'ตั้งค่าระบบ', to: '/admin/settings', roles: ADMIN_ONLY, group: ADMINISTRATION },
 ]
 
 export function visibleNav(role: Role): NavItem[] {

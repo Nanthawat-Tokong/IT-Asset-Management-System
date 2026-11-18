@@ -9,6 +9,7 @@ import { AssetDetailPage } from './features/assets/AssetDetailPage'
 import { AssetFormPage } from './features/assets/AssetFormPage'
 import { AssetsListPage } from './features/assets/AssetsListPage'
 import { AuditLogPage } from './features/audit/AuditLogPage'
+import { SettingsPage } from './features/settings/SettingsPage'
 import { ChangePasswordPage } from './features/auth/ChangePasswordPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { CategoriesPage } from './features/masterdata/CategoriesPage'
@@ -79,6 +80,7 @@ export const routes: RouteObject[] = [
                     children: [
                       { path: '/admin/users', element: <UsersPage /> },
                       { path: '/admin/audit', element: <AuditLogPage /> },
+                      { path: '/admin/settings', element: <SettingsPage /> },
                     ],
                   },
                   { path: '*', element: <NotFoundPage /> },
