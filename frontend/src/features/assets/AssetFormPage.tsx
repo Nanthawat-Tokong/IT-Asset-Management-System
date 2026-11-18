@@ -208,7 +208,7 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
   const submit = handleSubmit(async (values) => {
     try {
       const saved = asset
-        ? await updateAsset.mutateAsync({ id: asset.id, body: toUpdateRequest(values, asset.rowVersion) })
+        ? await updateAsset.mutateAsync({ id: asset.id, body: toUpdateRequest(values) })
         : await createAsset.mutateAsync(toCreateRequest(values))
       toast.success('บันทึกแล้ว')
       navigate(`/assets/${saved.id}`)

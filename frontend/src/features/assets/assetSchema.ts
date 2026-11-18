@@ -130,6 +130,8 @@ export function toCreateRequest(values: AssetFormValues): CreateAssetRequest {
   }
 }
 
-export function toUpdateRequest(values: AssetFormValues, rowVersion: number): UpdateAssetRequest {
-  return { ...toEditableFields(values), rowVersion }
+/** Sends the version these values were loaded from, so a newer change by someone else causes a conflict. */
+export function toUpdateRequest(values: AssetFormValues): UpdateAssetRequest {
+  if (values.rowVersion === undefined) throw new Error('An edit form always holds the version it loaded.')
+  return { ...toEditableFields(values), rowVersion: values.rowVersion }
 }

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { jsonResponse, mockFetch, problem, renderRoutes, type FetchHandler } from '../../test/helpers'
@@ -279,6 +279,21 @@ describe('AssetFormPage', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'เสนอเลขอัตโนมัติ' }))
 
     expect(await screen.findByDisplayValue('7440-001-0004/68')).toBeInTheDocument()
+  })
+
+  it('saves the version it was loaded from when a newer one arrives in the background', async () => {
+    let current = asset
+    const fetchMock = stubApi((path) => (path === '/api/v1/assets/a1' ? jsonResponse(current) : undefined))
+    const { router, queryClient } = renderRoutes(routes, '/assets/a1/edit')
+    await screen.findByDisplayValue('ProDesk')
+
+    current = { ...asset, model: 'รุ่นของคนอื่น', rowVersion: 8 }
+    await act(() => queryClient.invalidateQueries())
+    await userEvent.setup().click(screen.getByRole('button', { name: 'บันทึก' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/assets/a1'))
+    const body = JSON.parse(String(fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')![1]!.body))
+    expect(body).toMatchObject({ model: 'ProDesk', rowVersion: 7 })
   })
 
   it('sends rowVersion and offers reload on a conflict', async () => {

@@ -51,15 +51,16 @@ export function newQueryClient(): QueryClient {
 /** Renders routes in memory with the app's providers. Returns the router so tests can read the location. */
 export function renderRoutes(routes: RouteObject[], initialPath: string, auth: AuthContextValue = fakeAuth()) {
   const router = createMemoryRouter(routes, { initialEntries: [initialPath] })
+  const queryClient = newQueryClient()
   const view = render(
-    <QueryClientProvider client={newQueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <AuthContext.Provider value={auth}>
         <RouterProvider router={router} />
         <Toaster />
       </AuthContext.Provider>
     </QueryClientProvider>,
   )
-  return { router, ...view }
+  return { router, queryClient, ...view }
 }
 
 export function renderPage(element: ReactElement, path = '/', auth?: AuthContextValue) {
