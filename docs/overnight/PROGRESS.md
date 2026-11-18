@@ -1,11 +1,20 @@
 # ความคืบหน้างานข้ามคืน (Phase 2–5)
 
 STATUS: IN_PROGRESS
-ขั้นตอนปัจจุบัน: Stage F เสร็จ (Phase 3 complete) → กำลังเข้า Stage G (Phase 4: report-service + แดชบอร์ด)
-ขั้นถัดไป: เริ่ม Task 1 ของ `docs/superpowers/plans/2026-11-19-phase-4-reports.md` (โครง report-service Java/Spring Boot + ฟอนต์ไทย). มี Java และ Maven ในเครื่องแล้ว (`java`, `/opt/maven/bin/mvn`), Maven Central เข้าถึงได้, ฟอนต์ Sarabun ดึงจาก npm `@expo-google-fonts/sarabun`
+ขั้นตอนปัจจุบัน: Stage G เสร็จ (Phase 4 complete) → ถัดไป Stage H (Phase 5: ตรวจนับ)
+ขั้นถัดไป: เริ่ม Task 1 ของ `docs/superpowers/plans/2026-11-19-phase-5-stock-count.md` (แผนเขียนแล้ว) — ตาราง stock_counts/stock_count_items + เปิดรอบ; จากนั้นสแกน, ปิดรอบ, รายงาน #6 (เพิ่มใน report-service + `ReportDefinitions`), frontend, ตรวจปิดเฟส; แล้ว Stage I (docker compose ทั้งชุด + smoke test + รีวิวทั้งโปรเจกต์ + OWNER-CHECKLIST ภาษาไทย)
 หมายเหตุ: ผู้ใช้สั่ง "ทำต่อไปเลย" หลังรอบก่อนเขียน DONE (DONE เดิมหมายถึงเฉพาะ Phase 2) จึงเปลี่ยนเป็น IN_PROGRESS
 
-**Phase 3 complete** (รีวิว: `docs/overnight/phase-3-review.md` ไม่พบ Critical/High; Medium/Low รอเจ้าของตัดสินใจ)
+**Phase 3 complete** — รีวิว `docs/overnight/phase-3-review.md` (ไม่พบ Critical/High)
+**Phase 4 complete** — รีวิว `docs/overnight/phase-4-review.md` (ไม่พบ Critical/High; Medium M1–M3 ควรแก้ก่อน production โดยเฉพาะ M1 เขตเวลา และ M3 สิทธิ์อ่านความลับของ role รายงาน)
+
+## สภาพแวดล้อมเพิ่มเติม (Java / report-service)
+- มี `java` 21 และ `/opt/maven/bin/mvn` ในเครื่องอยู่แล้ว; Maven Central เข้าถึงได้
+- Testcontainers (Java) ต้องสร้าง `~/.docker-java.properties` ที่มี `api.version=1.44` (ไม่งั้นได้ "client version 1.32 is too old") และ pom ตั้ง `testcontainers.version=1.21.3`
+- รัน JUnit: `cd report-service && mvn -q -B test` (ต้องมี dockerd รันอยู่; ใช้ postgres:16-alpine)
+- ฟอนต์ไทย: ใช้ **Sarabun** (SIL OFL) จาก npm `@expo-google-fonts/sarabun` ฝังใน `report-service/src/main/resources/fonts` — เจ้าของเปลี่ยนเป็น TH Sarabun New ได้โดยวาง TTF ทับ
+- `schema.sql` ของ JUnit สร้างจาก `dotnet ef migrations script --project backend/ItAsset.Api -o report-service/src/test/resources/schema.sql` (ต้องตัด BOM ที่บรรทัดแรก) — ต้องสร้างใหม่ทุกครั้งที่มี migration เพิ่ม (Phase 5 จะเพิ่มตาราง)
+- Dockerfile ของ report-service **ยังไม่ได้ build จริง** (จะ build ใน Stage I)
 
 ## รอบ Phase 3 (14:39–15:08 UTC)
 | งาน | commit |
@@ -91,3 +100,26 @@ STATUS: IN_PROGRESS
 11. คำขอยืมที่อนุมัติแล้วไม่มี endpoint "ปิดคำขอ" — ถ้า asset ถูก unassign/transfer นอกขั้นตอน จะรับคืนไม่ได้ (P2-02) ควรตัดสินใจว่าจะบล็อกหรือปิดคำขออัตโนมัติ
 12. `POST /maintenance` ตอบ DTO ฝั่งเจ้าหน้าที่ให้ USER (P2-03) — แนะนำเปลี่ยนเป็น DTO ปลอดภัย
 13. สภาพแวดล้อม: ไม่มี branch/PR ถูกเปิด (ตามกฎ); branch `claude/phase-2` ยังไม่ merge
+
+## รอบ Phase 4 (15:00–15:22 UTC)
+| งาน | commit |
+|---|---|
+| แผน Phase 4 | (docs(plan)) |
+| โครง report-service + ฟอนต์ไทย | feat(reports): add the report service skeleton |
+| รายงาน #1 #7 | feat(reports): asset register and disposal reports |
+| รายงาน #2 #3 | feat(reports): per-asset ledger and yearly depreciation summary |
+| รายงาน #4 #5 #8 | feat(reports): expiry, repair cost and QR label reports |
+| Dockerfile + compose + role read-only | feat(reports): containerise ... |
+| API `/reports` | feat(reports): export reports through the API |
+| `/dashboard/summary` | feat(dashboard) |
+| frontend แดชบอร์ด + รายงาน | feat(web): dashboard and reports pages |
+| แผน Phase 5 | docs(plan): phase 5 |
+
+**ผลทดสอบที่รันจริง:** backend `dotnet test` = **673 ผ่าน / 0 ไม่ผ่าน**; frontend vitest = **192 ผ่าน (30 ไฟล์)**, `npm run build` สำเร็จ, `npm run lint` 0 error; report-service JUnit = 17 ผ่าน / 0 ไม่ผ่าน
+
+### Decisions to confirm (Phase 4)
+19. รายงาน #6 (ผลตรวจนับ) เลื่อนไป Phase 5 เพราะขึ้นกับตารางของเฟสนั้น
+20. ใช้ฟอนต์ Sarabun แทน TH Sarabun New (ไม่มี TTF จาก registry ที่อนุญาต)
+21. แดชบอร์ดเป็นหน้าแรกของ ADMIN/STAFF (เดิมคือรายการทรัพย์สิน) — แก้เทสต์ `nav.test.ts` และ `LoginPage.test.tsx` ตามนั้น
+22. API ที่รันบนเครื่อง (ไม่ใช่ใน compose) เข้า report-service ไม่ได้เพราะไม่เปิดพอร์ตตามสเปก; ใช้ compose รันทั้งชุดใน Stage I
+23. Medium M1–M3 ใน phase-4-review.md ยังไม่แก้

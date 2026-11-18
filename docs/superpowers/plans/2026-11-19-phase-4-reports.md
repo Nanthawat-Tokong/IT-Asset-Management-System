@@ -54,4 +54,4 @@
 - [x] commit `feat(web): dashboard and reports pages`
 
 ## Task 9: ตรวจปิดเฟส
-- [ ] suites ทั้งหมด (dotnet, vitest, JUnit) + build + lint, รีวิวอิสระ opus → `docs/overnight/phase-4-review.md`, แก้ Critical/High, บันทึก "Phase 4 complete"
+- [x] suites ทั้งหมด (dotnet, vitest, JUnit) + build + lint, รีวิวอิสระ opus → `docs/overnight/phase-4-review.md`, แก้ Critical/High, บันทึก "Phase 4 complete"
