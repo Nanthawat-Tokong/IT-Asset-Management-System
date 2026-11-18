@@ -44,6 +44,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddAuthModule();
 builder.Services.AddUsersModule();
 builder.Services.AddAssetsModule();
+builder.Services.AddScoped<DevSeeder>();
 
 var app = builder.Build();
 
@@ -51,6 +52,13 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
+
+// Before the bootstrap: the sample data is only added to a system with no users.
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Seed:DevData"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<DevSeeder>().SeedAsync(CancellationToken.None);
 }
 
 await AdminBootstrapper.RunAsync(app.Services);
