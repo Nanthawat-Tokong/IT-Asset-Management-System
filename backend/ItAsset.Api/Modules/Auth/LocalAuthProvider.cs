@@ -28,7 +28,7 @@ public sealed class LocalAuthProvider(AppDbContext db, IPasswordHasher hasher, T
 
         if (!hasher.Verify(password, user.PasswordHash))
         {
-            RecordFailure(user, now);
+            await RecordFailureAsync(user.Id, now, ct);
             return new AuthResult(AuthStatus.InvalidCredentials, user);
         }
 
@@ -37,13 +37,17 @@ public sealed class LocalAuthProvider(AppDbContext db, IPasswordHasher hasher, T
         return new AuthResult(AuthStatus.Success, user);
     }
 
-    private static void RecordFailure(User user, DateTimeOffset now)
+    /// <summary>Counts in the database, so parallel guesses cannot overwrite each other's count.</summary>
+    private Task RecordFailureAsync(Guid userId, DateTimeOffset now, CancellationToken ct)
     {
-        user.FailedLoginCount++;
-        if (user.FailedLoginCount >= MaxFailedAttempts)
-        {
-            user.LockedUntil = now + LockDuration;
-            user.FailedLoginCount = 0;
-        }
+        DateTimeOffset? lockedUntil = now + LockDuration;
+        return db.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(u => u.LockedUntil, u => u.FailedLoginCount + 1 >= MaxFailedAttempts ? lockedUntil : u.LockedUntil)
+                    .SetProperty(u => u.FailedLoginCount, u => u.FailedLoginCount + 1 >= MaxFailedAttempts ? 0 : u.FailedLoginCount + 1)
+                    .SetProperty(u => u.UpdatedAt, now),
+                ct);
     }
 }

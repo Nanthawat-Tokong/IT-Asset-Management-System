@@ -120,6 +120,17 @@ public class LoginTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Parallel_wrong_passwords_all_count_towards_the_lock()
+    {
+        var user = await factory.CreateUserAsync(UserRole.User);
+
+        await Task.WhenAll(Enumerable.Range(0, 5)
+            .Select(_ => factory.LoginAsync(factory.CreateApiClient(), user.Username, WrongPassword)));
+
+        (await factory.FindUserAsync(user.Id)).LockedUntil.Should().NotBeNull();
+    }
+
+    [Fact]
     public async Task Successful_login_resets_failed_count()
     {
         var user = await factory.CreateUserAsync(UserRole.User);
