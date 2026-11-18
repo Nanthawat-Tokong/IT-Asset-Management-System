@@ -49,4 +49,17 @@ class StockCountReportTest extends ReportDbTestBase {
 
         assertThat(sheet).contains("IT-000002", "IT-000003").doesNotContain("IT-000001");
     }
+
+    @Test
+    void foundItemsTakeNoSpaceInTheList() throws Exception {
+        for (int i = 0; i < 80; i++) {
+            String id = String.format("bbbbbbbb-0000-0000-0000-%012d", i);
+            asset(id, String.format("IT-9%05d", i), CAT, "SPARE", "2025-10-01", 30001);
+            item(id, "FOUND", LOC);
+        }
+        byte[] pdf = render("stock-count-result", "pdf", Map.of("stockCountId", COUNT));
+        try (org.apache.pdfbox.pdmodel.PDDocument doc = org.apache.pdfbox.pdmodel.PDDocument.load(pdf)) {
+            assertThat(doc.getNumberOfPages()).isEqualTo(1);
+        }
+    }
 }
