@@ -211,4 +211,19 @@ public class ScanStockCountTests(ApiFactory factory) : IAsyncLifetime
         (await staleClient.GetAsync($"/api/v1/stock-counts/{countId}/items")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
         (await factory.QueryAsync(db => db.StockCountItems.Count(i => i.Result != StockCountResult.Pending))).Should().Be(0);
     }
+
+    [Fact]
+    public async Task The_matched_assets_own_license_key_is_masked_even_without_a_label()
+    {
+        const string key = "ZZTOP-98765-ABCDE";
+        var asset = await factory.Data.CreateAssetAsync(a => { a.SerialNumber = "SN-KEY-1"; a.LicenseKey = key; });
+        var (client, countId) = await OpenRoundAsync();
+
+        var response = await ScanAsync(client, countId, $"Serial Number: SN-KEY-1\nSomething {key}", asset.LocationId);
+
+        var result = await response.ReadJsonAsync<ScanResultDto>();
+        result.Outcome.Should().Be(ScanOutcome.Found);
+        result.RawText.Should().NotContain(key);
+        (await ItemAsync(countId, asset.Id)).RawScan.Should().NotBeNull().And.NotContain(key);
+    }
 }

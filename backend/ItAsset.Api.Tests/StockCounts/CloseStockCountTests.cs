@@ -120,4 +120,23 @@ public class CloseStockCountTests(ApiFactory factory) : IAsyncLifetime
 
         (await factory.QueryAsync(db => db.StockCountItems.AsNoTracking().Single())).Result.Should().Be(StockCountResult.Missing);
     }
+
+    [Fact]
+    public async Task Scans_closing_and_disposal_leave_audit_rows()
+    {
+        var scanned = await factory.Data.CreateAssetAsync();
+        var unseen = await factory.Data.CreateAssetAsync();
+        var disposed = await factory.Data.CreateAssetAsync();
+        var (client, countId) = await OpenRoundAsync();
+        await client.PostAsJsonAsync($"/api/v1/stock-counts/{countId}/scans", new { text = scanned.AssetCode, locationId = scanned.LocationId }, ApiJson.Options);
+        (await DisposeAssetAsync(client, disposed.Id)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await CloseAsync(client, countId)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var rows = await factory.QueryAsync(db => db.AuditLogs.AsNoTracking()
+            .Where(a => a.EntityType == "StockCountItem" || a.EntityType == "StockCount").ToList());
+        rows.Count(a => a.EntityType == "StockCountItem" && a.Action == ItAsset.Api.Infrastructure.Audit.AuditAction.Update).Should().Be(2); // scanned + unseen->missing
+        rows.Count(a => a.EntityType == "StockCountItem" && a.Action == ItAsset.Api.Infrastructure.Audit.AuditAction.Delete).Should().Be(1);
+        rows.Count(a => a.EntityType == "StockCount" && a.Action == ItAsset.Api.Infrastructure.Audit.AuditAction.Update).Should().Be(1);
+        rows.Should().OnlyContain(a => a.UserId != null || a.Action == ItAsset.Api.Infrastructure.Audit.AuditAction.Create);
+    }
 }

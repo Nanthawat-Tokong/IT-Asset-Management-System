@@ -41,4 +41,4 @@
 - [x] commit `feat(web): stock count pages and mobile scan`
 
 ## Task 6: ตรวจปิดเฟส
-- [ ] suites ทั้งหมด + build + lint, รีวิวอิสระ opus → `docs/overnight/phase-5-review.md`, แก้ Critical/High, บันทึก "Phase 5 complete"
+- [x] suites ทั้งหมด + build + lint, รีวิวอิสระ opus → `docs/overnight/phase-5-review.md`, แก้ Critical/High, บันทึก "Phase 5 complete"

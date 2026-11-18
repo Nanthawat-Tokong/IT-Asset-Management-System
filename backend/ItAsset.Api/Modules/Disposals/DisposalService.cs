@@ -1,3 +1,4 @@
+using ItAsset.Api.Infrastructure.Audit;
 using ItAsset.Api.Infrastructure.Auth;
 using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Persistence;
@@ -28,7 +29,7 @@ public sealed record DisposalDto(
     decimal? Proceeds);
 
 /// <summary>Ends an asset's life in one transaction: closes open work, clears the holder and locks the asset.</summary>
-public sealed class DisposalService(AppDbContext db, StaffGuard guard, TimeProvider timeProvider, AssetsService assets)
+public sealed class DisposalService(AppDbContext db, StaffGuard guard, TimeProvider timeProvider, AssetsService assets, IAuditWriter auditWriter)
 {
     private static readonly MaintenanceStatus[] OpenStatuses =
         [MaintenanceStatus.Open, MaintenanceStatus.InProgress, MaintenanceStatus.SentToVendor];
@@ -74,10 +75,23 @@ public sealed class DisposalService(AppDbContext db, StaffGuard guard, TimeProvi
 
         // A disposed asset cannot be counted: drop it from an open round unless it was already scanned.
         // One conditional DELETE, so a scan landing at the same moment is either kept or removed whole.
-        await db.StockCountItems
+        var droppedIds = await db.StockCountItems.AsNoTracking()
             .Where(i => i.AssetId == assetId && i.Result == StockCountResult.Pending
                 && db.StockCounts.Any(s => s.Id == i.StockCountId && s.Status == StockCountStatus.Open))
+            .Select(i => i.Id)
+            .ToListAsync(ct);
+        var dropped = await db.StockCountItems
+            .Where(i => droppedIds.Contains(i.Id) && i.Result == StockCountResult.Pending)
             .ExecuteDeleteAsync(ct);
+        if (dropped > 0)
+        {
+            // Bulk deletes skip the audit interceptor, so the removal is recorded by hand.
+            foreach (var itemId in droppedIds)
+            {
+                auditWriter.Add(AuditAction.Delete, nameof(StockCountItem), itemId.ToString(),
+                    new { assetId, result = "PENDING" }, null);
+            }
+        }
 
         db.Disposals.Add(new Disposal
         {

@@ -1,4 +1,6 @@
+using ItAsset.Api.Infrastructure.Audit;
 using ItAsset.Api.Infrastructure.Auth;
+using ItAsset.Api.Infrastructure.Security;
 using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Persistence;
@@ -10,7 +12,12 @@ using Microsoft.EntityFrameworkCore;
 namespace ItAsset.Api.Modules.StockCounts;
 
 /// <summary>Stock-take rounds: open, scan, close. Every action re-checks the caller's rights in the database.</summary>
-public sealed class StockCountsService(AppDbContext db, StaffGuard guard, TimeProvider timeProvider)
+public sealed class StockCountsService(
+    AppDbContext db,
+    StaffGuard guard,
+    TimeProvider timeProvider,
+    IAuditWriter audit,
+    ILicenseKeyProtector licenseKeys)
 {
     public async Task<StockCountDto> OpenAsync(OpenStockCountRequest request, CancellationToken ct)
     {
@@ -68,12 +75,26 @@ public sealed class StockCountsService(AppDbContext db, StaffGuard guard, TimePr
                 : new NotFoundException();
         }
 
+        // Bulk updates skip the audit interceptor, so every change is audited by hand in the same transaction.
+        var pendingIds = await db.StockCountItems.AsNoTracking()
+            .Where(i => i.StockCountId == id && i.Result == StockCountResult.Pending)
+            .Select(i => i.Id)
+            .ToListAsync(ct);
         await db.StockCountItems
             .Where(i => i.StockCountId == id && i.Result == StockCountResult.Pending)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(i => i.Result, StockCountResult.Missing)
                 .SetProperty(i => i.UpdatedAt, now)
                 .SetProperty(i => i.UpdatedBy, actor.Id), ct);
+        audit.Add(AuditAction.Update, nameof(StockCount), id.ToString(),
+            new { status = "OPEN" }, new { status = "CLOSED", closedAt = now, missing = pendingIds.Count });
+        foreach (var itemId in pendingIds)
+        {
+            audit.Add(AuditAction.Update, nameof(StockCountItem), itemId.ToString(),
+                new { result = "PENDING" }, new { result = "MISSING" });
+        }
+
+        await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return await GetCoreAsync(id, ct);
     }
@@ -117,6 +138,9 @@ public sealed class StockCountsService(AppDbContext db, StaffGuard guard, TimePr
             return new ScanResultDto(ScanOutcome.NotFound, null, null, null, raw);
         }
 
+        // The asset's own key is masked wherever it appears, labelled or not.
+        var knownKey = asset.LicenseKeyEncrypted is { } encrypted ? licenseKeys.Unprotect(asset.Id, encrypted) : asset.LicenseKey;
+        raw = LicenseKeyText.Redact(text, knownKey)!;
         var name = $"{asset.Brand} {asset.Model}".Trim();
         var item = await db.StockCountItems.AsNoTracking()
             .Where(i => i.StockCountId == countId && i.AssetId == asset.Id)
@@ -141,6 +165,13 @@ public sealed class StockCountsService(AppDbContext db, StaffGuard guard, TimePr
                 .SetProperty(i => i.RawScan, raw)
                 .SetProperty(i => i.UpdatedAt, now)
                 .SetProperty(i => i.UpdatedBy, actor.Id), ct);
+        if (updated > 0)
+        {
+            audit.Add(AuditAction.Update, nameof(StockCountItem), item.Id.ToString(),
+                new { result = "PENDING" }, new { result = UpperSnake.Name(result), foundLocationId = locationId });
+            await db.SaveChangesAsync(ct);
+        }
+
         var outcome = updated == 0
             ? ScanOutcome.AlreadyScanned
             : result == StockCountResult.Found ? ScanOutcome.Found : ScanOutcome.Misplaced;
