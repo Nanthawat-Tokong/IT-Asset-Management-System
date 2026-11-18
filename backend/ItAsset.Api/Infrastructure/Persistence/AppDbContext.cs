@@ -13,6 +13,7 @@ using ItAsset.Api.Modules.MasterData.Vendors;
 using ItAsset.Api.Modules.Maintenance;
 using ItAsset.Api.Modules.Movements;
 using ItAsset.Api.Modules.Notifications;
+using ItAsset.Api.Modules.StockCounts;
 using ItAsset.Api.Modules.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,6 +36,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<Disposal> Disposals => Set<Disposal>();
+    public DbSet<StockCount> StockCounts => Set<StockCount>();
+    public DbSet<StockCountItem> StockCountItems => Set<StockCountItem>();
     public DbSet<DepreciationRow> DepreciationRows => Set<DepreciationRow>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -51,6 +54,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         StoreAsUpperSnake<MaintenanceStatus>(configurationBuilder);
         StoreAsUpperSnake<DisposalMethod>(configurationBuilder);
         StoreAsUpperSnake<NotificationType>(configurationBuilder);
+        StoreAsUpperSnake<StockCountStatus>(configurationBuilder);
+        StoreAsUpperSnake<StockCountResult>(configurationBuilder);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -32,4 +32,8 @@ public static class Messages
     public const string ReportParamInvalid = "ค่าไม่ถูกต้อง";
     public const string ReportDateRange = "วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น";
     public const string ReportFormatInvalid = "รูปแบบไฟล์ไม่ถูกต้องหรือรายงานนี้ไม่รองรับ";
+    public const string StockCountAlreadyOpen = "มีรอบตรวจนับที่เปิดอยู่แล้ว กรุณาปิดรอบนั้นก่อนเปิดรอบใหม่";
+    public const string StockCountClosed = "รอบตรวจนับนี้ปิดแล้ว ไม่สามารถแก้ไขได้";
+    public const string StockCountNameRequired = "กรุณาระบุชื่อรอบตรวจนับ";
+    public const string ScanLocationRequired = "กรุณาเลือกสถานที่ที่กำลังตรวจ";
 }

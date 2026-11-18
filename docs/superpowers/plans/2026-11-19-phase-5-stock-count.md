@@ -17,14 +17,14 @@
 - เก็บ `raw_scan` ไม่ผ่านการ log; ถ้าข้อความสแกนมี license key (รูปแบบเดียวกับ `LicenseKeyText`) ให้ mask ก่อนเก็บ
 
 ## Task 1: ตาราง + เปิดรอบ
-- [ ] เทสต์ล้ม: เปิดรอบ → items ของ asset ที่ไม่ใช่ DISPOSED (PENDING, snapshot location); เปิดซ้ำขณะมีรอบเปิด → 409; USER/สิทธิ์ถูกถอน 403; เปิดพร้อมกัน 2 คำขอ → สำเร็จ 1
-- [ ] entities `StockCount`, `StockCountItem` + migration (additive) + `POST /stock-counts`, `GET /stock-counts`, `GET /stock-counts/{id}`
-- [ ] commit `feat(stock-count): open stock count rounds`
+- [x] เทสต์ล้ม: เปิดรอบ → items ของ asset ที่ไม่ใช่ DISPOSED (PENDING, snapshot location); เปิดซ้ำขณะมีรอบเปิด → 409; USER/สิทธิ์ถูกถอน 403; เปิดพร้อมกัน 2 คำขอ → สำเร็จ 1
+- [x] entities `StockCount`, `StockCountItem` + migration (additive) + `POST /stock-counts`, `GET /stock-counts`, `GET /stock-counts/{id}`
+- [x] commit `feat(stock-count): open stock count rounds`
 
 ## Task 2: สแกน
-- [ ] เทสต์ล้ม: match ด้วยรหัสระบบ/URL, Serial, qr_raw; FOUND vs MISPLACED; สแกนซ้ำ; ไม่พบคืนข้อความดิบ; รอบปิดแล้ว 409; asset นอกรอบ (สร้างหลังเปิดรอบ) ตอบ `NOT_IN_COUNT`; license key ใน raw ถูก mask
-- [ ] `POST /stock-counts/{id}/scans {text, locationId}`, `GET /stock-counts/{id}/items?result=&page=`
-- [ ] commit `feat(stock-count): scan assets into a round`
+- [x] เทสต์ล้ม: match ด้วยรหัสระบบ/URL, Serial, qr_raw; FOUND vs MISPLACED; สแกนซ้ำ; ไม่พบคืนข้อความดิบ; รอบปิดแล้ว 409; asset นอกรอบ (สร้างหลังเปิดรอบ) ตอบ `NOT_IN_COUNT`; license key ใน raw ถูก mask
+- [x] `POST /stock-counts/{id}/scans {text, locationId}`, `GET /stock-counts/{id}/items?result=&page=`
+- [x] commit `feat(stock-count): scan assets into a round`
 
 ## Task 3: ปิดรอบ + จำหน่ายระหว่างรอบ
 - [ ] เทสต์ล้ม: close → PENDING เป็น MISSING, ปิดซ้ำ/สแกนหลังปิด 409; จำหน่าย asset PENDING ในรอบเปิด → item ถูกลบ; asset ที่สแกนแล้วไม่ถูกลบ

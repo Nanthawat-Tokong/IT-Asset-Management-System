@@ -1141,6 +1141,152 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("notifications", (string)null);
                 });
 
+            modelBuilder.Entity("ItAsset.Api.Modules.StockCounts.StockCount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<int>("FiscalYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("fiscal_year");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<Guid>("OpenedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("opened_by");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stock_counts");
+
+                    b.HasIndex("OpenedBy")
+                        .HasDatabaseName("ix_stock_counts_opened_by");
+
+                    b.HasIndex("Status")
+                        .IsUnique()
+                        .HasDatabaseName("ux_stock_counts_one_open")
+                        .HasFilter("status = 'OPEN'");
+
+                    b.ToTable("stock_counts", (string)null);
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.StockCounts.StockCountItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("ExpectedLocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("expected_location_id");
+
+                    b.Property<Guid?>("FoundLocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("found_location_id");
+
+                    b.Property<string>("RawScan")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("raw_scan");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("result");
+
+                    b.Property<DateTimeOffset?>("ScannedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scanned_at");
+
+                    b.Property<Guid?>("ScannedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("scanned_by");
+
+                    b.Property<Guid>("StockCountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stock_count_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stock_count_items");
+
+                    b.HasIndex("AssetId")
+                        .HasDatabaseName("ix_stock_count_items_asset_id");
+
+                    b.HasIndex("ExpectedLocationId")
+                        .HasDatabaseName("ix_stock_count_items_expected_location_id");
+
+                    b.HasIndex("FoundLocationId")
+                        .HasDatabaseName("ix_stock_count_items_found_location_id");
+
+                    b.HasIndex("ScannedBy")
+                        .HasDatabaseName("ix_stock_count_items_scanned_by");
+
+                    b.HasIndex("StockCountId", "AssetId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_stock_count_items_stock_count_id_asset_id");
+
+                    b.HasIndex("StockCountId", "Result")
+                        .HasDatabaseName("ix_stock_count_items_stock_count_id_result");
+
+                    b.ToTable("stock_count_items", (string)null);
+                });
+
             modelBuilder.Entity("ItAsset.Api.Modules.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1465,6 +1611,56 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_notifications_users_user_id");
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.StockCounts.StockCount", b =>
+                {
+                    b.HasOne("ItAsset.Api.Modules.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("OpenedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stock_counts_users_opened_by");
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.StockCounts.StockCountItem", b =>
+                {
+                    b.HasOne("ItAsset.Api.Modules.Assets.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stock_count_items_assets_asset_id");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("ExpectedLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stock_count_items_locations_expected_location_id");
+
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("FoundLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_stock_count_items_locations_found_location_id");
+
+                    b.HasOne("ItAsset.Api.Modules.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("ScannedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_stock_count_items_users_scanned_by");
+
+                    b.HasOne("ItAsset.Api.Modules.StockCounts.StockCount", "StockCount")
+                        .WithMany()
+                        .HasForeignKey("StockCountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stock_count_items_stock_counts_stock_count_id");
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("StockCount");
                 });
 
             modelBuilder.Entity("ItAsset.Api.Modules.Users.User", b =>
