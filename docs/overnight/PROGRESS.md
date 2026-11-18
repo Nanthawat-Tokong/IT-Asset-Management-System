@@ -1,10 +1,31 @@
-# ความคืบหน้างานข้ามคืน (Phase 2: ความเคลื่อนไหวของทรัพย์สิน)
+# ความคืบหน้างานข้ามคืน (Phase 2–5)
 
 STATUS: IN_PROGRESS
-ขั้นตอนปัจจุบัน: เสร็จสิ้น Stage A–E (ไม่เริ่ม Phase 3)
-ขั้นถัดไป: เจ้าของโปรเจกต์ตรวจ `Decisions to confirm`, รายการ Medium/Low ใน `docs/overnight/phase-2-review.md` และ `phase-0-1-review.md` แล้วตัดสินใจเรื่อง PR/merge เอง; (ข้อความเดิมของขั้นถัดไปด้านล่างล้าสมัยแล้ว): **Task 12** (frontend คิวคำขอยืมและคิวงานซ่อมของเจ้าหน้าที่) → Task 13 (หน้า "ของฉัน") → Task 14 (ตรวจปิดเฟส) แล้วทำ Stage E (รีวิวอิสระรอบสุดท้ายด้วย opus ของ `origin/feature/phase-0-1..HEAD`, แก้ Critical/High, เขียน STATUS: DONE)
+ขั้นตอนปัจจุบัน: Stage F เสร็จ (Phase 3 complete) → กำลังเข้า Stage G (Phase 4: report-service + แดชบอร์ด)
+ขั้นถัดไป: เริ่ม Task 1 ของ `docs/superpowers/plans/2026-11-19-phase-4-reports.md` (โครง report-service Java/Spring Boot + ฟอนต์ไทย). มี Java และ Maven ในเครื่องแล้ว (`java`, `/opt/maven/bin/mvn`), Maven Central เข้าถึงได้, ฟอนต์ Sarabun ดึงจาก npm `@expo-google-fonts/sarabun`
+หมายเหตุ: ผู้ใช้สั่ง "ทำต่อไปเลย" หลังรอบก่อนเขียน DONE (DONE เดิมหมายถึงเฉพาะ Phase 2) จึงเปลี่ยนเป็น IN_PROGRESS
 
-Backend ของ Phase 2 ครบแล้ว (Task 1–10) และ frontend ทำแล้ว Task 11 — ทุก endpoint ที่ frontend ที่เหลือต้องใช้มีอยู่แล้วและทดสอบแล้ว
+**Phase 3 complete** (รีวิว: `docs/overnight/phase-3-review.md` ไม่พบ Critical/High; Medium/Low รอเจ้าของตัดสินใจ)
+
+## รอบ Phase 3 (14:39–15:08 UTC)
+| งาน | commit |
+|---|---|
+| แผน Phase 3 | 0b3b3e4 |
+| ค่าเสื่อม view `v_asset_depreciation` + ตาราง disposals + endpoint | c23f74e |
+| จำหน่ายทรัพย์สิน | (feat(disposal)) |
+| แจ้งเตือนในระบบ + hooks | (feat(notifications)) |
+| สแกนรายวัน + อีเมลสรุป + MailHog ใน compose | (feat(alerts)) |
+| frontend: จำหน่าย/ค่าเสื่อม/กระดิ่ง | (feat(web)) |
+| แผน Phase 4 | (docs(plan)) |
+
+**ผลทดสอบที่รันจริง:** backend `dotnet test` = **652 ผ่าน / 0 ไม่ผ่าน**; frontend vitest = **187 ผ่าน (28 ไฟล์)**, `npm run build` สำเร็จ, `npm run lint` 0 error (4 warning เดิม)
+
+### Decisions to confirm (Phase 3)
+14. ค่าเสื่อมคิดรายวันตามปีงบ (วันซื้อนับรวม, วันจำหน่ายนับรวม) และให้ view คืนแถวต่อปีงบ — ควรยืนยันกับเจ้าหน้าที่การเงิน (อยู่ใน OWNER-CHECKLIST)
+15. จำหน่ายเปลี่ยนคำขอยืมที่อนุมัติแล้วของ asset เป็น CANCELLED และงานซ่อมที่ค้างเป็น CANCELLED; ไม่เขียน movement
+16. อีเมลสรุปใช้ SMTP ธรรมดา (ไม่มี TLS/login) ส่งไป MailHog ในเครื่องพัฒนา; ถ้าไม่ตั้ง `Smtp:Host` จะแค่ log (ไม่ส่งจริง)
+17. ผู้รีวิวเสนอ Medium 1–5 (ดู phase-3-review.md) ยังไม่แก้ — ข้อ 3 (สแกนชนกัน) และ 4 (รอบที่พลาด) ควรแก้ก่อน production
+18. ยังไม่มีหน้าตั้งค่าเกณฑ์แจ้งเตือน (`system_settings` แก้ผ่าน DB; หน้า Admin ตั้งค่าอยู่นอก Phase 3 ที่แผนกำหนด)
 
 ## สภาพแวดล้อม (ใช้ซ้ำทุกรอบ)
 - ดาวน์โหลด .NET SDK จาก dot.net ถูกบล็อก (403) → `docker create mcr.microsoft.com/dotnet/sdk:10.0` แล้ว `docker cp <id>:/usr/share/dotnet $HOME/.dotnet` (ได้ 10.0.404) แล้ว `export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH`
