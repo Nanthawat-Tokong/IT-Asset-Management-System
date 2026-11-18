@@ -25,6 +25,7 @@ export const auditActionLabel = {
   ROLE_CHANGE: 'เปลี่ยนบทบาท',
   EXPORT: 'ส่งออก',
   LICENSE_KEY_REVEAL: 'ดู License Key',
+  LICENSE_KEY_MIGRATION: 'ย้าย License Key',
 } as const
 
 export const entityTypeLabel: Record<string, string> = {

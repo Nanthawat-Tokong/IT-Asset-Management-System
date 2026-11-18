@@ -54,6 +54,12 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
 
+if (LicenseKeyCommand.IsRequested(args))
+{
+    Environment.ExitCode = await LicenseKeyCommand.RunAsync(app.Services, app.Configuration, args, Console.Out, CancellationToken.None);
+    return;
+}
+
 // Before the bootstrap: the sample data is only added to a system with no users.
 if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Seed:DevData"))
 {

@@ -17,6 +17,7 @@ public static class AssetsEndpoints
 
         services.AddScoped<AssetCodeGenerator>();
         services.AddScoped<AssetsService>();
+        services.AddScoped<LicenseKeyMaintenance>();
         services.AddScoped<QrMatchingService>();
         return services;
     }

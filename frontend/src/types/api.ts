@@ -128,6 +128,7 @@ export type AuditAction =
   | 'ROLE_CHANGE'
   | 'EXPORT'
   | 'LICENSE_KEY_REVEAL'
+  | 'LICENSE_KEY_MIGRATION'
 
 export interface AuditLogDto {
   id: number

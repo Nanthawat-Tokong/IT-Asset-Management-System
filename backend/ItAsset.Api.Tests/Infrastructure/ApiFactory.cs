@@ -159,6 +159,29 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return query(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     }
 
+    /// <summary>Backs up the test database with pg_dump and restores it under another name, as a recovery would.</summary>
+    public async Task<string> RestoreCopyAsync(string databaseName)
+    {
+        // Connections to an earlier copy would otherwise stay in the pool after it is dropped.
+        NpgsqlConnection.ClearAllPools();
+
+        var builder = new NpgsqlConnectionStringBuilder(ConnectionString);
+        var script = $"""
+            set -e
+            psql -q -U {builder.Username} -d postgres -c 'DROP DATABASE IF EXISTS {databaseName} WITH (FORCE)'
+            createdb -U {builder.Username} {databaseName}
+            pg_dump -U {builder.Username} -Fc {builder.Database} | pg_restore -U {builder.Username} -d {databaseName} --no-owner
+            """;
+        var result = await _database.ExecAsync(["sh", "-c", script]);
+        if (result.ExitCode != 0)
+        {
+            throw new InvalidOperationException($"Backup and restore failed: {result.Stderr}");
+        }
+
+        builder.Database = databaseName;
+        return builder.ConnectionString;
+    }
+
     public async Task<User> FindUserAsync(Guid id)
     {
         await using var scope = Services.CreateAsyncScope();

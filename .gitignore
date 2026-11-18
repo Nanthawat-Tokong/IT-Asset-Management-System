@@ -16,3 +16,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Database backups
+backups/

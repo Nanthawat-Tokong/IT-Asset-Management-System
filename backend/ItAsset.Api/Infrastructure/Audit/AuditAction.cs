@@ -10,4 +10,5 @@ public enum AuditAction
     RoleChange,
     Export,
     LicenseKeyReveal,
+    LicenseKeyMigration,
 }

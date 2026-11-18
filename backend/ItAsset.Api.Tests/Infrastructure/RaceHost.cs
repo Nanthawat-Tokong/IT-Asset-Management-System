@@ -141,6 +141,10 @@ public sealed class RaceHost : IAsyncDisposable
 
     public GatedPasswordHasher Hasher { get; } = new();
 
+    public IServiceProvider Services => _host.Services;
+
+    public static bool UpdatesAsset(string sql) => sql.Contains("UPDATE assets", StringComparison.Ordinal);
+
     public static bool LocksUser(string sql) => sql.Contains("FROM users", StringComparison.Ordinal) && sql.Contains("FOR NO KEY UPDATE", StringComparison.Ordinal);
 
     public static bool UpdatesUser(string sql) => sql.Contains("UPDATE users", StringComparison.Ordinal);
