@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Controller, useForm, type Control } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -129,6 +129,8 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
 
   const [scanning, setScanning] = useState(false)
   const [qr, setQr] = useState<{ parsed: QrParseResult; notices: QrNotice[] } | null>(null)
+  // Held outside the form state: it may contain a license key, which is only sent when creating.
+  const scannedTextWithKey = useRef<string | null>(null)
 
   const categoryId = watch('categoryId')
   const vendorId = watch('vendorId')
@@ -145,7 +147,8 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
     setScanning(false)
     try {
       const response = await parseQr.mutateAsync(text)
-      const { values, notices } = applyQrResult(response, getValues(), text)
+      const { values, notices } = applyQrResult(response, getValues(), mode)
+      scannedTextWithKey.current = mode === 'create' && response.parsed.hasLicenseKey ? text : null
       reset(values, { keepDefaultValues: true })
       setQr({ parsed: response.parsed, notices })
     } catch (error) {
@@ -209,7 +212,7 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
     try {
       const saved = asset
         ? await updateAsset.mutateAsync({ id: asset.id, body: toUpdateRequest(values) })
-        : await createAsset.mutateAsync(toCreateRequest(values))
+        : await createAsset.mutateAsync(toCreateRequest(values, scannedTextWithKey.current))
       toast.success('บันทึกแล้ว')
       navigate(`/assets/${saved.id}`)
     } catch (error) {
@@ -342,9 +345,12 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
           </Field>
           {isSoftware && (
             <>
-              <Field label="License Key" error={errors.licenseKey?.message}>
-                <input className={inputClass} autoComplete="off" {...register('licenseKey')} />
-              </Field>
+              {/* An existing key is changed on its own from the asset's detail page. */}
+              {!asset && (
+                <Field label="License Key" error={errors.licenseKey?.message}>
+                  <input className={inputClass} type="password" autoComplete="new-password" {...register('licenseKey')} />
+                </Field>
+              )}
               <Field label="วันหมดอายุไลเซนส์" error={errors.licenseExpiry?.message}>
                 <input className={inputClass} type="date" {...register('licenseExpiry')} />
               </Field>

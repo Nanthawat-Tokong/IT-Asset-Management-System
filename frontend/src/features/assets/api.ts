@@ -8,10 +8,26 @@ import type {
   GovAssetNoProposal,
   Paged,
   ParseQrResponse,
+  RevealedLicenseKey,
   UpdateAssetRequest,
 } from '../../types/api'
 
 const ASSETS_KEY = 'assets'
+
+export function useInvalidateAssets() {
+  const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: [ASSETS_KEY] })
+}
+
+/** Not a query, so the key is never kept in the query cache. */
+export function revealLicenseKey(id: string) {
+  return apiFetch<RevealedLicenseKey>(`/assets/${id}/license-key/reveal`, { method: 'POST' })
+}
+
+/** Sets a new key, or removes the key when it is null. */
+export function saveLicenseKey(id: string, licenseKey: string | null, rowVersion: number) {
+  return apiFetch<AssetDetailDto>(`/assets/${id}/license-key`, { method: 'PUT', json: { licenseKey, rowVersion } })
+}
 
 export function useAssetList(params: QueryParams) {
   return useQuery({
@@ -64,6 +80,8 @@ export function useUpdateAsset() {
 
 export function useParseQr() {
   return useMutation({
+    // The scanned text may hold a license key, so it is not kept after the request.
+    gcTime: 0,
     mutationFn: (text: string) => apiFetch<ParseQrResponse>('/assets/parse-qr', { method: 'POST', json: { text } }),
   })
 }

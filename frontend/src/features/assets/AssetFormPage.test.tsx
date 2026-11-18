@@ -34,7 +34,7 @@ const asset: AssetDetailDto = {
   contractNo: null,
   warrantyStart: null,
   warrantyEnd: null,
-  licenseKey: null,
+  hasLicenseKey: false,
   licenseExpiry: null,
   locationId: 'l1',
   locationName: 'ห้องไอที',
@@ -66,12 +66,14 @@ const qrResponse: ParseQrResponse = {
     departmentName: null,
     specExtras: null,
     unreadWarranty: null,
+    hasLicenseKey: false,
     isRecognized: true,
   },
   vendorId: null,
   contractId: null,
   departmentId: null,
   existingAsset: null,
+  redactedText: 'ข้อความ QR',
 }
 
 function list(items: unknown[]) {
@@ -125,6 +127,115 @@ describe('AssetFormPage', () => {
 
     await chooseOption('ประเภท', 'c1')
     expect(screen.queryByLabelText('License Key')).not.toBeInTheDocument()
+  })
+
+  describe('license key', () => {
+    const STICKER = 'ยี่ห้อ/รุ่น: Microsoft Office\nLicense Key: SECRET-FROM-QR'
+    const MASKED_STICKER = 'ยี่ห้อ/รุ่น: Microsoft Office\nLicense Key: ***'
+
+    const qrWithKey: ParseQrResponse = {
+      ...qrResponse,
+      parsed: { ...qrResponse.parsed, hasLicenseKey: true, vendorName: null, vendorCode: null },
+      redactedText: MASKED_STICKER,
+    }
+
+    function postedBody(fetchMock: ReturnType<typeof stubApi>) {
+      return JSON.parse(String(fetchMock.mock.calls.find(([url, init]) => url === '/api/v1/assets' && init?.method === 'POST')![1]!.body))
+    }
+
+    async function fillRequiredFields() {
+      await chooseOption('ประเภท', 'c2')
+      await chooseOption('สถานที่', 'l1')
+      await waitFor(() => expect(screen.getByLabelText('ยี่ห้อ')).toHaveValue('HP'))
+    }
+
+    it('is typed into a hidden field when creating', async () => {
+      stubApi()
+      renderRoutes(routes, '/assets/new')
+      await chooseOption('ประเภท', 'c2')
+
+      const input = screen.getByLabelText('License Key')
+
+      expect(input).toHaveAttribute('type', 'password')
+      expect(input).toHaveAttribute('autocomplete', 'new-password')
+    })
+
+    it('is not part of the edit form, and saving does not send it', async () => {
+      const fetchMock = stubApi((path, init) => {
+        if (path !== '/api/v1/assets/a1') return undefined
+        return jsonResponse({ ...asset, categoryId: 'c2', categoryKind: 'SOFTWARE', hasLicenseKey: init.method === 'PUT' ? true : true })
+      })
+      const { router } = renderRoutes(routes, '/assets/a1/edit')
+      await screen.findByDisplayValue('ProDesk')
+      await waitFor(() => expect(screen.getByLabelText('ประเภท')).toHaveValue('c2'))
+
+      expect(screen.queryByLabelText('License Key')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('วันหมดอายุไลเซนส์')).toBeInTheDocument()
+
+      await userEvent.setup().click(screen.getByRole('button', { name: 'บันทึก' }))
+      await waitFor(() => expect(router.state.location.pathname).toBe('/assets/a1'))
+      const body = JSON.parse(String(fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')![1]!.body))
+      expect(body).not.toHaveProperty('licenseKey')
+    })
+
+    it('never appears on screen after scanning a sticker that holds one', async () => {
+      stubApi((path) => (path === '/api/v1/assets/parse-qr' ? jsonResponse(qrWithKey) : undefined))
+      renderRoutes(routes, '/assets/new')
+
+      await pasteQr(STICKER)
+
+      expect(await screen.findByText(/ระบบจะเข้ารหัส/)).toBeInTheDocument()
+      expect(document.body.textContent).not.toContain('SECRET-FROM-QR')
+      expect(screen.getByText(/License Key: \*\*\*/)).toBeInTheDocument()
+    })
+
+    it('reaches the server once with the asset, so it can be encrypted there', async () => {
+      const fetchMock = stubApi((path, init) => {
+        if (path === '/api/v1/assets/parse-qr') return jsonResponse(qrWithKey)
+        return path === '/api/v1/assets' && init.method === 'POST' ? jsonResponse(asset, 201) : undefined
+      })
+      const { router } = renderRoutes(routes, '/assets/new')
+      await pasteQr(STICKER)
+      await fillRequiredFields()
+
+      await userEvent.setup().click(screen.getByRole('button', { name: 'บันทึก' }))
+
+      await waitFor(() => expect(router.state.location.pathname).toBe('/assets/a1'))
+      expect(postedBody(fetchMock)).toMatchObject({ qrRaw: STICKER, licenseKey: null })
+    })
+
+    it('sends the masked text when the sticker holds no key', async () => {
+      const fetchMock = stubApi((path, init) => {
+        if (path === '/api/v1/assets/parse-qr') return jsonResponse({ ...qrResponse, redactedText: 'ข้อความ QR' })
+        return path === '/api/v1/assets' && init.method === 'POST' ? jsonResponse(asset, 201) : undefined
+      })
+      const { router } = renderRoutes(routes, '/assets/new')
+      await pasteQr('ข้อความ QR')
+      await fillRequiredFields()
+
+      await userEvent.setup().click(screen.getByRole('button', { name: 'บันทึก' }))
+
+      await waitFor(() => expect(router.state.location.pathname).toBe('/assets/a1'))
+      expect(postedBody(fetchMock).qrRaw).toBe('ข้อความ QR')
+    })
+
+    it('is not sent when scanning while editing', async () => {
+      const fetchMock = stubApi((path, init) => {
+        if (path === '/api/v1/assets/parse-qr') return jsonResponse(qrWithKey)
+        return path === '/api/v1/assets/a1' && init.method === 'PUT' ? jsonResponse(asset) : undefined
+      })
+      const { router } = renderRoutes(routes, '/assets/a1/edit')
+      await screen.findByDisplayValue('ProDesk')
+      await pasteQr(STICKER)
+      expect(await screen.findByText(/หน้ารายละเอียด/)).toBeInTheDocument()
+
+      await userEvent.setup().click(screen.getByRole('button', { name: 'บันทึก' }))
+
+      await waitFor(() => expect(router.state.location.pathname).toBe('/assets/a1'))
+      const body = String(fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')![1]!.body)
+      expect(body).not.toContain('SECRET-FROM-QR')
+      expect(JSON.parse(body).qrRaw).toBe(MASKED_STICKER)
+    })
   })
 
   it('offers a labelled holder search only for assets in use', async () => {
@@ -276,6 +387,7 @@ describe('AssetFormPage', () => {
             contractId: null,
             departmentId: null,
             existingAsset: null,
+            redactedText: 'ABC-UNKNOWN-FORMAT',
           })
         : undefined,
     )

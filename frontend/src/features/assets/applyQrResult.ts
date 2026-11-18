@@ -2,11 +2,25 @@ import type { ParseQrResponse } from '../../types/api'
 import type { AssetFormValues } from './assetSchema'
 
 export interface QrNotice {
-  kind: 'vendor-missing' | 'contract-missing' | 'department-missing' | 'existing-asset' | 'unrecognized' | 'warranty-unread'
+  kind:
+    | 'vendor-missing'
+    | 'contract-missing'
+    | 'department-missing'
+    | 'existing-asset'
+    | 'unrecognized'
+    | 'warranty-unread'
+    | 'license-found'
   text: string
   assetId?: string
-  /** The scanned text, shown so staff can check it and fill the form by hand. */
+  /** The scanned text with any license key masked, shown so staff can check it and fill the form by hand. */
   rawText?: string
+}
+
+export type QrFormMode = 'create' | 'edit'
+
+const LICENSE_FOUND_TEXT: Record<QrFormMode, string> = {
+  create: 'พบ License Key ใน QR ระบบจะเข้ารหัสเมื่อบันทึก และไม่แสดงค่าบนหน้าจอ',
+  edit: 'พบ License Key ใน QR แต่ระบบไม่ได้เปลี่ยนค่าเดิม หากต้องการเปลี่ยนให้ทำที่หน้ารายละเอียด',
 }
 
 function appendSpec(spec: string, extras: string | null): string {
@@ -14,8 +28,8 @@ function appendSpec(spec: string, extras: string | null): string {
   return spec ? `${spec}\n${extras}` : extras
 }
 
-function buildNotices(response: ParseQrResponse, rawText: string): QrNotice[] {
-  const { parsed, existingAsset, vendorId, contractId, departmentId } = response
+function buildNotices(response: ParseQrResponse, mode: QrFormMode): QrNotice[] {
+  const { parsed, existingAsset, vendorId, contractId, departmentId, redactedText: rawText } = response
   const notices: QrNotice[] = []
 
   if (existingAsset) {
@@ -44,6 +58,9 @@ function buildNotices(response: ParseQrResponse, rawText: string): QrNotice[] {
       text: `อ่านวันที่รับประกันจาก QR ไม่ได้ ("${parsed.unreadWarranty}") กรุณาตรวจสอบและกรอกเอง`,
     })
   }
+  if (parsed.hasLicenseKey) {
+    notices.push({ kind: 'license-found', text: LICENSE_FOUND_TEXT[mode] })
+  }
   if (!parsed.isRecognized) {
     notices.push({ kind: 'unrecognized', text: 'อ่านข้อมูลจาก QR ไม่ได้ กรุณาตรวจสอบข้อความและกรอกข้อมูลเอง', rawText })
   }
@@ -55,7 +72,7 @@ function buildNotices(response: ParseQrResponse, rawText: string): QrNotice[] {
 export function applyQrResult(
   response: ParseQrResponse,
   current: AssetFormValues,
-  rawText: string,
+  mode: QrFormMode,
 ): { values: AssetFormValues; notices: QrNotice[] } {
   const { parsed } = response
 
@@ -71,8 +88,8 @@ export function applyQrResult(
       contractId: response.contractId ?? current.contractId,
       departmentId: response.departmentId ?? current.departmentId,
       spec: appendSpec(current.spec, parsed.specExtras),
-      qrRaw: rawText,
+      qrRaw: response.redactedText,
     },
-    notices: buildNotices(response, rawText),
+    notices: buildNotices(response, mode),
   }
 }

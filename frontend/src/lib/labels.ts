@@ -24,6 +24,7 @@ export const auditActionLabel = {
   LOGIN_FAILED: 'เข้าสู่ระบบไม่สำเร็จ',
   ROLE_CHANGE: 'เปลี่ยนบทบาท',
   EXPORT: 'ส่งออก',
+  LICENSE_KEY_REVEAL: 'ดู License Key',
 } as const
 
 export const entityTypeLabel: Record<string, string> = {

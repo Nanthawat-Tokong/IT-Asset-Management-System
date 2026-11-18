@@ -88,7 +88,6 @@ export function toFormValues(asset: AssetDetailDto): AssetFormValues {
     contractId: asset.contractId ?? '',
     warrantyStart: asset.warrantyStart ?? '',
     warrantyEnd: asset.warrantyEnd ?? '',
-    licenseKey: asset.licenseKey ?? '',
     licenseExpiry: asset.licenseExpiry ?? '',
     locationId: asset.locationId,
     nextMaintenanceDate: asset.nextMaintenanceDate ?? '',
@@ -112,7 +111,6 @@ function toEditableFields(values: AssetFormValues): AssetEditableFields {
     contractId: emptyToNull(values.contractId),
     warrantyStart: emptyToNull(values.warrantyStart),
     warrantyEnd: emptyToNull(values.warrantyEnd),
-    licenseKey: emptyToNull(values.licenseKey),
     licenseExpiry: emptyToNull(values.licenseExpiry),
     nextMaintenanceDate: emptyToNull(values.nextMaintenanceDate),
     qrRaw: emptyToNull(values.qrRaw),
@@ -120,9 +118,15 @@ function toEditableFields(values: AssetFormValues): AssetEditableFields {
   }
 }
 
-export function toCreateRequest(values: AssetFormValues): CreateAssetRequest {
+/**
+ * @param scannedTextWithKey The original QR text when it holds a license key. The form itself only has
+ * the masked text, so this is how the key reaches the server to be encrypted.
+ */
+export function toCreateRequest(values: AssetFormValues, scannedTextWithKey?: string | null): CreateAssetRequest {
   return {
     ...toEditableFields(values),
+    qrRaw: scannedTextWithKey ?? emptyToNull(values.qrRaw),
+    licenseKey: emptyToNull(values.licenseKey),
     locationId: values.locationId,
     departmentId: emptyToNull(values.departmentId),
     holderUserId: emptyToNull(values.holderUserId),

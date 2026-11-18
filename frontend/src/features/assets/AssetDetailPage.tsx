@@ -14,6 +14,7 @@ import type { AssetDetailDto } from '../../types/api'
 import { useAuditLogs } from '../audit/api'
 import { AuditLogTable } from '../audit/AuditLogTable'
 import { useAsset } from './api'
+import { LicenseKeyPanel } from './LicenseKeyPanel'
 import { todayInBangkok, warrantyTone, warrantyToneClass } from './warranty'
 
 const HISTORY_PAGE_SIZE = 50
@@ -73,9 +74,10 @@ function AssetInfo({ asset }: { asset: AssetDetailDto }) {
         <Info label="วันสิ้นสุดประกัน">
           <span className={warrantyToneClass[tone]}>{formatThaiDate(asset.warrantyEnd)}</span>
         </Info>
-        {asset.categoryKind === 'SOFTWARE' && (
+        {(asset.categoryKind === 'SOFTWARE' || asset.hasLicenseKey) && (
           <>
-            <Info label="License Key">{asset.licenseKey}</Info>
+            {/* A new version starts again from the masked state. */}
+            <LicenseKeyPanel key={asset.rowVersion} asset={asset} />
             <Info label="วันหมดอายุไลเซนส์">{formatThaiDate(asset.licenseExpiry)}</Info>
           </>
         )}

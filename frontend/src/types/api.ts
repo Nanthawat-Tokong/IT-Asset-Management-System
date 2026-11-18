@@ -119,7 +119,15 @@ export interface UserLookupDto {
   departmentName: string | null
 }
 
-export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN_SUCCESS' | 'LOGIN_FAILED' | 'ROLE_CHANGE' | 'EXPORT'
+export type AuditAction =
+  | 'CREATE'
+  | 'UPDATE'
+  | 'DELETE'
+  | 'LOGIN_SUCCESS'
+  | 'LOGIN_FAILED'
+  | 'ROLE_CHANGE'
+  | 'EXPORT'
+  | 'LICENSE_KEY_REVEAL'
 
 export interface AuditLogDto {
   id: number
@@ -169,7 +177,7 @@ export interface AssetDetailDto {
   contractNo: string | null
   warrantyStart: string | null
   warrantyEnd: string | null
-  licenseKey: string | null
+  hasLicenseKey: boolean
   licenseExpiry: string | null
   locationId: string
   locationName: string
@@ -200,7 +208,6 @@ export interface AssetEditableFields {
   contractId: string | null
   warrantyStart: string | null
   warrantyEnd: string | null
-  licenseKey: string | null
   licenseExpiry: string | null
   nextMaintenanceDate: string | null
   qrRaw: string | null
@@ -208,6 +215,7 @@ export interface AssetEditableFields {
 }
 
 export interface CreateAssetRequest extends AssetEditableFields {
+  licenseKey: string | null
   locationId: string
   departmentId: string | null
   holderUserId: string | null
@@ -216,6 +224,10 @@ export interface CreateAssetRequest extends AssetEditableFields {
 
 export interface UpdateAssetRequest extends AssetEditableFields {
   rowVersion: number
+}
+
+export interface RevealedLicenseKey {
+  licenseKey: string
 }
 
 export interface GovAssetNoProposal {
@@ -236,6 +248,7 @@ export interface QrParseResult {
   departmentName: string | null
   specExtras: string | null
   unreadWarranty: string | null
+  hasLicenseKey: boolean
   isRecognized: boolean
 }
 
@@ -250,6 +263,7 @@ export interface ParseQrResponse {
   contractId: string | null
   departmentId: string | null
   existingAsset: ExistingAssetRef | null
+  redactedText: string
 }
 
 export interface ProblemDetails {

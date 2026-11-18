@@ -19,6 +19,7 @@ const parsed: QrParseResult = {
   departmentName: 'ฝ่ายพัฒนาระบบธุรกิจหลัก',
   specExtras: 'ขนาดหน้าจอ: 23.8 นิ้ว (PC Type2)',
   unreadWarranty: null,
+  hasLicenseKey: false,
   isRecognized: true,
 }
 
@@ -28,6 +29,7 @@ const matched: ParseQrResponse = {
   contractId: 'c1',
   departmentId: 'd1',
   existingAsset: null,
+  redactedText: RAW,
 }
 
 const nothingParsed: QrParseResult = {
@@ -48,7 +50,7 @@ const nothingParsed: QrParseResult = {
 
 describe('applyQrResult', () => {
   it('fills the form from a fully matched QR', () => {
-    const { values, notices } = applyQrResult(matched, { ...emptyAssetValues, spec: 'เดิม' }, RAW)
+    const { values, notices } = applyQrResult(matched, { ...emptyAssetValues, spec: 'เดิม' }, 'create')
 
     expect(values).toMatchObject({
       serialNumber: '4CE509C1PX',
@@ -66,13 +68,13 @@ describe('applyQrResult', () => {
   })
 
   it('does not repeat the extra details when the same QR is read twice', () => {
-    const first = applyQrResult(matched, emptyAssetValues, RAW).values
+    const first = applyQrResult(matched, emptyAssetValues, 'create').values
 
-    expect(applyQrResult(matched, first, RAW).values.spec).toBe('ขนาดหน้าจอ: 23.8 นิ้ว (PC Type2)')
+    expect(applyQrResult(matched, first, 'create').values.spec).toBe('ขนาดหน้าจอ: 23.8 นิ้ว (PC Type2)')
   })
 
   it('adds vendor-missing notice when vendor not matched', () => {
-    const { notices } = applyQrResult({ ...matched, vendorId: null }, emptyAssetValues, RAW)
+    const { notices } = applyQrResult({ ...matched, vendorId: null }, emptyAssetValues, 'create')
 
     expect(notices).toHaveLength(1)
     expect(notices[0].kind).toBe('vendor-missing')
@@ -80,7 +82,7 @@ describe('applyQrResult', () => {
   })
 
   it('adds contract-missing and department-missing notices', () => {
-    const { notices } = applyQrResult({ ...matched, contractId: null, departmentId: null }, emptyAssetValues, RAW)
+    const { notices } = applyQrResult({ ...matched, contractId: null, departmentId: null }, emptyAssetValues, 'create')
 
     expect(notices.map((notice) => notice.kind)).toEqual(['contract-missing', 'department-missing'])
   })
@@ -89,7 +91,7 @@ describe('applyQrResult', () => {
     const { notices } = applyQrResult(
       { ...matched, existingAsset: { id: 'a1', assetCode: 'IT-000001' } },
       emptyAssetValues,
-      RAW,
+      'create',
     )
 
     expect(notices).toEqual([expect.objectContaining({ kind: 'existing-asset', assetId: 'a1' })])
@@ -100,7 +102,7 @@ describe('applyQrResult', () => {
     const { values } = applyQrResult(
       { ...matched, parsed: { ...parsed, brand: null } },
       { ...emptyAssetValues, brand: 'Dell' },
-      RAW,
+      'create',
     )
 
     expect(values.brand).toBe('Dell')
@@ -110,7 +112,7 @@ describe('applyQrResult', () => {
     const { values, notices } = applyQrResult(
       { ...matched, parsed: { ...parsed, warrantyStart: null, warrantyEnd: null, unreadWarranty: '3 ปี' } },
       emptyAssetValues,
-      RAW,
+      'create',
     )
 
     expect(values.warrantyEnd).toBe('')
@@ -122,13 +124,40 @@ describe('applyQrResult', () => {
     const current = { ...emptyAssetValues, brand: 'Dell' }
 
     const { values, notices } = applyQrResult(
-      { parsed: nothingParsed, vendorId: null, contractId: null, departmentId: null, existingAsset: null },
+      { parsed: nothingParsed, vendorId: null, contractId: null, departmentId: null, existingAsset: null, redactedText: RAW },
       current,
-      RAW,
+      'create',
     )
 
     expect(values).toEqual({ ...current, qrRaw: RAW })
     expect(notices).toEqual([expect.objectContaining({ kind: 'unrecognized', rawText: RAW })])
+  })
+
+  it('keeps and shows only the masked text', () => {
+    const masked = 'License Key: ***'
+
+    const { values, notices } = applyQrResult(
+      { ...matched, parsed: { ...nothingParsed, hasLicenseKey: true, isRecognized: false }, redactedText: masked },
+      emptyAssetValues,
+      'create',
+    )
+
+    expect(values.qrRaw).toBe(masked)
+    expect(notices.find((notice) => notice.kind === 'unrecognized')?.rawText).toBe(masked)
+  })
+
+  it('says a key from the QR will be encrypted when creating', () => {
+    const { notices } = applyQrResult({ ...matched, parsed: { ...parsed, hasLicenseKey: true } }, emptyAssetValues, 'create')
+
+    expect(notices).toEqual([expect.objectContaining({ kind: 'license-found' })])
+    expect(notices[0].text).toContain('เข้ารหัส')
+  })
+
+  it('says where to change the key when editing', () => {
+    const { notices } = applyQrResult({ ...matched, parsed: { ...parsed, hasLicenseKey: true } }, emptyAssetValues, 'edit')
+
+    expect(notices).toEqual([expect.objectContaining({ kind: 'license-found' })])
+    expect(notices[0].text).toContain('หน้ารายละเอียด')
   })
 
   it('reports a system code that does not exist', () => {
@@ -139,9 +168,10 @@ describe('applyQrResult', () => {
         contractId: null,
         departmentId: null,
         existingAsset: null,
+        redactedText: 'IT-999999',
       },
       emptyAssetValues,
-      'IT-999999',
+      'create',
     )
 
     expect(notices).toEqual([expect.objectContaining({ kind: 'unrecognized' })])
