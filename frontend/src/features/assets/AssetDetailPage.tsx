@@ -16,13 +16,15 @@ import { AuditLogTable } from '../audit/AuditLogTable'
 import { AssetActionDialog, type AssetActionKind } from '../movements/AssetActionDialogs'
 import { MaintenanceTab } from '../maintenance/MaintenanceTab'
 import { MovementsTab } from '../movements/MovementsTab'
+import { DepreciationTab } from '../lifecycle/DepreciationTab'
+import { DisposeDialog } from '../lifecycle/DisposeDialog'
 import { useAsset } from './api'
 import { LicenseKeyPanel } from './LicenseKeyPanel'
 import { todayInBangkok, warrantyTone, warrantyToneClass } from './warranty'
 
 const HISTORY_PAGE_SIZE = 50
 
-type Tab = 'info' | 'movements' | 'maintenance' | 'history'
+type Tab = 'info' | 'movements' | 'maintenance' | 'depreciation' | 'history'
 
 function formatPrice(price: number | null): string {
   return price === null
@@ -106,6 +108,7 @@ export function AssetDetailPage() {
   const asset = useAsset(id)
   const [tab, setTab] = useState<Tab>('info')
   const [dialog, setDialog] = useState<AssetActionKind | null>(null)
+  const [disposing, setDisposing] = useState(false)
 
   if (asset.isLoading) return <Spinner />
   if (asset.error instanceof ApiError && asset.error.status === 404) {
@@ -126,6 +129,7 @@ export function AssetDetailPage() {
     ['info', 'ข้อมูล'],
     ['movements', 'ความเคลื่อนไหว'],
     ['maintenance', 'ซ่อม/บำรุงรักษา'],
+    ['depreciation', 'ค่าเสื่อมราคา'],
     ...(canSeeHistory ? ([['history', 'ประวัติการแก้ไข']] as [Tab, string][]) : []),
   ]
 
@@ -156,6 +160,9 @@ export function AssetDetailPage() {
                   โอนย้าย
                 </button>
               )}
+              <button type="button" className={secondaryButton} onClick={() => setDisposing(true)}>
+                จำหน่าย
+              </button>
               <Link to={`/assets/${item.id}/edit`} className={primaryButton}>
                 แก้ไข
               </Link>
@@ -179,12 +186,15 @@ export function AssetDetailPage() {
         ))}
       </div>
 
+      {disposing && <DisposeDialog asset={item} onClose={() => setDisposing(false)} />}
       {dialog && <AssetActionDialog asset={item} kind={dialog} onClose={() => setDialog(null)} />}
 
       {tab === 'movements' ? (
         <MovementsTab assetId={item.id} />
       ) : tab === 'maintenance' ? (
         <MaintenanceTab asset={item} />
+      ) : tab === 'depreciation' ? (
+        <DepreciationTab assetId={item.id} />
       ) : tab === 'history' && canSeeHistory ? (
         <AssetHistory assetId={item.id} />
       ) : (

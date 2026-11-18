@@ -346,3 +346,43 @@ export interface MaintenanceDto {
   serviceDeskPhone: string | null
   contractNo: string | null
 }
+
+export type DisposalMethod = 'SALE' | 'AUCTION' | 'EXCHANGE' | 'TRANSFER_OUT' | 'DESTROY'
+
+export interface DepreciationRowDto {
+  fiscalYear: number
+  fiscalYearBe: number
+  periodStart: string
+  periodEnd: string
+  amount: number
+  accumulatedEnd: number
+  bookValueEnd: number
+}
+
+export interface DepreciationDto {
+  assetId: string
+  purchasePrice: number | null
+  asOf: string
+  accumulatedDepreciation: number
+  bookValue: number | null
+  schedule: DepreciationRowDto[]
+}
+
+export type NotificationType =
+  | 'WARRANTY_EXPIRING'
+  | 'LICENSE_EXPIRING'
+  | 'MAINTENANCE_DUE'
+  | 'LOAN_OVERDUE'
+  | 'LOAN_REQUESTED'
+  | 'REPAIR_REPORTED'
+  | 'REQUEST_DECIDED'
+
+export interface NotificationDto {
+  id: string
+  type: NotificationType
+  assetId: string | null
+  message: string
+  link: string | null
+  isRead: boolean
+  createdAt: string
+}

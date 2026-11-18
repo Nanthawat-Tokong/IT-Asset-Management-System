@@ -41,8 +41,8 @@
 - [x] commit `feat(alerts): daily digest email`
 
 ## Task 6: Frontend
-- [ ] dialog จำหน่าย + แผงค่าเสื่อมในหน้า asset, กระดิ่งแจ้งเตือน + หน้ารายการ — เทสต์ Vitest
-- [ ] commit `feat(web): disposal, depreciation and notifications`
+- [x] dialog จำหน่าย + แผงค่าเสื่อมในหน้า asset, กระดิ่งแจ้งเตือน + หน้ารายการ — เทสต์ Vitest
+- [x] commit `feat(web): disposal, depreciation and notifications`
 
 ## Task 7: ตรวจปิดเฟส (phase gate)
 - [ ] รัน suites ทั้งหมด + build + lint, รีวิวอิสระ opus → `docs/overnight/phase-3-review.md`, แก้ Critical/High, บันทึก "Phase 3 complete"

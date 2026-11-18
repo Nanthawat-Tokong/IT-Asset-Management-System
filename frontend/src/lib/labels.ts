@@ -61,3 +61,11 @@ export const maintenanceStatusLabel = {
   RESOLVED: 'เสร็จสิ้น',
   CANCELLED: 'ยกเลิก',
 } as const
+
+export const disposalMethodLabel = {
+  SALE: 'ขาย',
+  AUCTION: 'ขายทอดตลาด',
+  EXCHANGE: 'แลกเปลี่ยน',
+  TRANSFER_OUT: 'โอนให้หน่วยงานอื่น',
+  DESTROY: 'ทำลาย',
+} as const
