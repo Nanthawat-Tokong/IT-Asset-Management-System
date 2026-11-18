@@ -11,6 +11,7 @@ using ItAsset.Api.Modules.MasterData.Locations;
 using ItAsset.Api.Modules.MasterData.Vendors;
 using ItAsset.Api.Modules.Maintenance;
 using ItAsset.Api.Modules.Movements;
+using ItAsset.Api.Modules.Notifications;
 using ItAsset.Api.Modules.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -30,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AssetMovement> AssetMovements => Set<AssetMovement>();
     public DbSet<LoanRequest> LoanRequests => Set<LoanRequest>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
+    public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<Disposal> Disposals => Set<Disposal>();
     public DbSet<DepreciationRow> DepreciationRows => Set<DepreciationRow>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -46,6 +48,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         StoreAsUpperSnake<MaintenanceKind>(configurationBuilder);
         StoreAsUpperSnake<MaintenanceStatus>(configurationBuilder);
         StoreAsUpperSnake<DisposalMethod>(configurationBuilder);
+        StoreAsUpperSnake<NotificationType>(configurationBuilder);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -8,11 +8,13 @@ using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.MasterData.Categories;
 using ItAsset.Api.Modules.Movements;
+using ItAsset.Api.Modules.Notifications;
 using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Modules.Loans;
 
-public sealed class LoansService(AppDbContext db, StaffGuard guard, ICurrentUser currentUser, TimeProvider timeProvider)
+public sealed class LoansService(
+    AppDbContext db, StaffGuard guard, ICurrentUser currentUser, TimeProvider timeProvider, NotificationService notifications)
 {
     public static readonly Expression<Func<LoanRequest, LoanRequestDto>> ToDto = l => new LoanRequestDto(
         l.Id,
@@ -52,6 +54,8 @@ public sealed class LoansService(AppDbContext db, StaffGuard guard, ICurrentUser
             Status = LoanStatus.Pending,
         };
         db.LoanRequests.Add(loan);
+        await notifications.StageForStaffAsync(
+            NotificationType.LoanRequested, null, $"{user.FullName} ขอยืมทรัพย์สิน", "/loans", user.Id, ct);
         await db.SaveChangesAsync(ct);
         return await GetAsync(loan.Id, ct);
     }
@@ -151,6 +155,8 @@ public sealed class LoansService(AppDbContext db, StaffGuard guard, ICurrentUser
         asset.Status = AssetStatus.InUse;
         loan.AssetId = asset.Id;
         Decide(loan, LoanStatus.Approved, actor.Id, request.Note, now);
+        notifications.StageForUser(
+            loan.RequesterId, NotificationType.RequestDecided, asset.Id, $"คำขอยืมของคุณได้รับอนุมัติ ({asset.AssetCode})", "/me");
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return await GetAsync(id, ct);
@@ -162,6 +168,7 @@ public sealed class LoansService(AppDbContext db, StaffGuard guard, ICurrentUser
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var loan = await LockPendingAsync(id, ct);
         Decide(loan, LoanStatus.Rejected, actor.Id, request.Note, timeProvider.GetUtcNow());
+        notifications.StageForUser(loan.RequesterId, NotificationType.RequestDecided, null, "คำขอยืมของคุณไม่ได้รับอนุมัติ", "/me");
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return await GetAsync(id, ct);

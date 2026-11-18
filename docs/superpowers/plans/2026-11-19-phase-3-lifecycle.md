@@ -24,10 +24,10 @@
 - [x] commit `feat(disposal): dispose assets and lock them`
 
 ## Task 3: การแจ้งเตือนในระบบ
-- [ ] เทสต์ล้ม: `GET /notifications` (ของตนเท่านั้น, แบ่งหน้า), `POST /notifications/{id}/read` (ของคนอื่น 404), `read-all`, unread count
-- [ ] ตาราง `notifications` (unique `user_id`+`dedup_key`) + endpoints
-- [ ] event: ยื่นคำขอยืม → LOAN_REQUESTED, แจ้งซ่อม → REPAIR_REPORTED (ถึง Staff/Admin), อนุมัติ/ปฏิเสธ → REQUEST_DECIDED (ถึงผู้ขอ)
-- [ ] commit `feat(notifications): in-app notifications and event hooks`
+- [x] เทสต์ล้ม: `GET /notifications` (ของตนเท่านั้น, แบ่งหน้า), `POST /notifications/{id}/read` (ของคนอื่น 404), `read-all`, unread count
+- [x] ตาราง `notifications` (unique `user_id`+`dedup_key`) + endpoints
+- [x] event: ยื่นคำขอยืม → LOAN_REQUESTED, แจ้งซ่อม → REPAIR_REPORTED (ถึง Staff/Admin), อนุมัติ/ปฏิเสธ → REQUEST_DECIDED (ถึงผู้ขอ)
+- [x] commit `feat(notifications): in-app notifications and event hooks`
 
 ## Task 4: งานแจ้งเตือนรายวัน + ตั้งค่า
 - [ ] ตาราง `system_settings`, ค่าเริ่ม `alert.thresholds_days=[90,30,7]`

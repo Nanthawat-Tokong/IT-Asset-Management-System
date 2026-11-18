@@ -6,12 +6,13 @@ using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Infrastructure.Text;
 using ItAsset.Api.Infrastructure.Time;
 using ItAsset.Api.Modules.Assets;
+using ItAsset.Api.Modules.Notifications;
 using ItAsset.Api.Modules.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Modules.Maintenance;
 
-public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimeProvider timeProvider)
+public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimeProvider timeProvider, NotificationService notifications)
 {
     private static readonly MaintenanceStatus[] Active =
         [MaintenanceStatus.Open, MaintenanceStatus.InProgress, MaintenanceStatus.SentToVendor];
@@ -74,6 +75,8 @@ public sealed class MaintenanceService(AppDbContext db, StaffGuard guard, TimePr
             ReportedAt = timeProvider.GetUtcNow(),
         };
         db.MaintenanceRecords.Add(record);
+        await notifications.StageForStaffAsync(
+            NotificationType.RepairReported, asset.Id, $"แจ้งซ่อม {asset.AssetCode}: {record.Symptom}", "/maintenance", caller.Id, ct);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return await GetAsync(record.Id, ct);
