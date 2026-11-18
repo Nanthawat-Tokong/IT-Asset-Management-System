@@ -38,6 +38,9 @@ public sealed class StockCountsService(
             OpenedAt = now,
         };
         db.StockCounts.Add(count);
+        // Wait for any disposal in flight (it holds NO KEY UPDATE) and keep new ones out until this round is
+        // committed, so a disposed asset is never snapshotted and a later disposal sees this round to clean up.
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM assets FOR SHARE", ct);
         var assets = await db.Assets.AsNoTracking()
             .Where(a => a.Status != AssetStatus.Disposed)
             .Select(a => new { a.Id, a.LocationId })

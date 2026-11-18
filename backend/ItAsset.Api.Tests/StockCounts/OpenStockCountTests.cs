@@ -39,6 +39,26 @@ public class OpenStockCountTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Opening_waits_for_a_disposal_in_flight_and_leaves_the_disposed_asset_out()
+    {
+        var asset = await factory.Data.CreateAssetAsync();
+        var client = await factory.CreateClientAsAsync(UserRole.Staff);
+        await using var connection = new Npgsql.NpgsqlConnection(factory.ConnectionString);
+        await connection.OpenAsync();
+        await using var disposal = await connection.BeginTransactionAsync();
+        await new Npgsql.NpgsqlCommand($"SELECT 1 FROM assets WHERE id = '{asset.Id}' FOR NO KEY UPDATE", connection, disposal).ExecuteNonQueryAsync();
+        await new Npgsql.NpgsqlCommand($"UPDATE assets SET status = 'DISPOSED' WHERE id = '{asset.Id}'", connection, disposal).ExecuteNonQueryAsync();
+
+        var opening = OpenAsync(client);
+        await Task.Delay(1500);
+        opening.IsCompleted.Should().BeFalse("opening must wait for the disposal that is still in flight");
+        await disposal.CommitAsync();
+
+        (await opening).StatusCode.Should().Be(HttpStatusCode.Created);
+        (await factory.QueryAsync(db => db.StockCountItems.Count())).Should().Be(0);
+    }
+
+    [Fact]
     public async Task Opening_a_second_round_while_one_is_open_is_a_conflict()
     {
         await factory.Data.CreateAssetAsync();
