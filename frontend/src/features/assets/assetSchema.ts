@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { AssetDetailDto, AssetEditableFields, CreateAssetRequest, UpdateAssetRequest } from '../../types/api'
-import { emptyToNull } from '../masterdata/schemas'
+import { emptyToNull, optionalDate } from '../masterdata/schemas'
 
 const text = (max: number) => z.string().trim().max(max, `ต้องไม่เกิน ${max} ตัวอักษร`)
 
@@ -11,22 +11,22 @@ const fields = z.object({
   spec: text(2000),
   serialNumber: text(100),
   govAssetNo: text(50),
-  purchaseDate: z.string(),
+  purchaseDate: optionalDate,
   purchasePrice: z
     .string()
     .trim()
     .regex(/^$|^[0-9]{1,12}(\.[0-9]{1,2})?$/, 'ราคาต้องเป็นตัวเลข ทศนิยมไม่เกิน 2 ตำแหน่ง'),
   vendorId: z.string(),
   contractId: z.string(),
-  warrantyStart: z.string(),
-  warrantyEnd: z.string(),
+  warrantyStart: optionalDate,
+  warrantyEnd: optionalDate,
   licenseKey: text(500),
-  licenseExpiry: z.string(),
+  licenseExpiry: optionalDate,
   locationId: z.string(),
   departmentId: z.string(),
   holderUserId: z.string(),
   status: z.enum(['IN_USE', 'SPARE']),
-  nextMaintenanceDate: z.string(),
+  nextMaintenanceDate: optionalDate,
   qrRaw: z.string().max(4000, 'ข้อความจาก QR ยาวเกินไป'),
   notes: text(2000),
   rowVersion: z.number().optional(),

@@ -201,7 +201,7 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
       if (proposal) setValue('govAssetNo', proposal, { shouldDirty: true })
       else toast.error('ประเภทนี้ไม่มีรหัสนำหน้าเลขครุภัณฑ์')
     } catch (error) {
-      toast.error(errorMessage(error))
+      if (!applyServerErrors(setError, error)) toast.error(errorMessage(error))
     }
   }
 

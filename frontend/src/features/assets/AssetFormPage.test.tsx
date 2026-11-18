@@ -1,8 +1,9 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { jsonResponse, mockFetch, problem, renderRoutes, type FetchHandler } from '../../test/helpers'
 import type { AssetDetailDto, ParseQrResponse } from '../../types/api'
+import { CHRISTIAN_YEAR_MESSAGE } from '../masterdata/schemas'
 import { AssetFormPage } from './AssetFormPage'
 
 const CONFLICT = 'ข้อมูลถูกแก้ไขโดยผู้อื่น กรุณาโหลดใหม่'
@@ -192,6 +193,36 @@ describe('AssetFormPage', () => {
     expect(screen.getByText('กรุณาเลือกสถานที่')).toBeInTheDocument()
     expect(screen.getByText('กรุณากรอกยี่ห้อ')).toBeInTheDocument()
     expect(screen.getByText('กรุณากรอกรุ่น')).toBeInTheDocument()
+  })
+
+  it('refuses a Buddhist year in a date field before sending', async () => {
+    const fetchMock = stubApi()
+    const user = userEvent.setup()
+    renderRoutes(routes, '/assets/new')
+    await chooseOption('ประเภท', 'c1')
+    await chooseOption('สถานที่', 'l1')
+    await user.type(screen.getByLabelText('ยี่ห้อ'), 'HP')
+    await user.type(screen.getByLabelText('รุ่น'), 'ProDesk')
+    fireEvent.change(screen.getByLabelText('วันที่จัดซื้อ'), { target: { value: '2568-04-01' } })
+
+    await user.click(screen.getByRole('button', { name: 'บันทึก' }))
+
+    expect(await screen.findByText(CHRISTIAN_YEAR_MESSAGE)).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false)
+  })
+
+  it('shows under the purchase date why a number cannot be proposed', async () => {
+    stubApi((path) =>
+      path.startsWith('/api/v1/assets/gov-asset-no/next')
+        ? problem(400, 'ข้อมูลไม่ถูกต้อง', { purchaseDate: [CHRISTIAN_YEAR_MESSAGE] })
+        : undefined,
+    )
+    renderRoutes(routes, '/assets/new')
+    await chooseOption('ประเภท', 'c1')
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'เสนอเลขอัตโนมัติ' }))
+
+    expect(await screen.findByText(CHRISTIAN_YEAR_MESSAGE)).toBeInTheDocument()
   })
 
   it('fills the form from pasted QR text and offers to create the vendor', async () => {

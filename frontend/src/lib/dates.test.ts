@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { formatThaiDate, formatThaiDateTime, startOfBangkokDay, startOfNextBangkokDay, toBuddhistYear } from './dates'
+import { formatThaiDate, formatThaiDateTime, hasChristianYear, startOfBangkokDay, startOfNextBangkokDay, toBuddhistYear } from './dates'
+
+describe('hasChristianYear', () => {
+  it.each(['2025-04-01', '1950-01-01', '2200-12-31'])('accepts %s', (date) => {
+    expect(hasChristianYear(date)).toBe(true)
+  })
+
+  it.each(['2568-04-01', '2201-01-01', '1949-12-31', '0025-04-01', '12568-04-01', 'not-a-date'])('refuses %s', (date) => {
+    expect(hasChristianYear(date)).toBe(false)
+  })
+})
 
 describe('formatThaiDate', () => {
   it('shows ISO dates as short Thai dates in the Buddhist era', () => {

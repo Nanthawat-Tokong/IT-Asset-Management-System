@@ -1,4 +1,12 @@
 import { z } from 'zod'
+import { hasChristianYear } from '../../lib/dates'
+
+export const CHRISTIAN_YEAR_MESSAGE = 'กรุณาระบุปีเป็น ค.ศ. เช่น 2025'
+
+const isBlankOrChristianYear = (date: string) => date === '' || hasChristianYear(date)
+
+/** A date input that may stay empty. */
+export const optionalDate = z.string().refine(isBlankOrChristianYear, CHRISTIAN_YEAR_MESSAGE)
 
 // These mirror the API's validators so most mistakes are caught before sending.
 const code = z
@@ -61,8 +69,8 @@ export const contractSchema = z
   .object({
     contractNo: z.string().trim().min(1, 'กรุณากรอกเลขที่สัญญา').max(100, 'ต้องไม่เกิน 100 ตัวอักษร'),
     vendorId: z.string().min(1, 'กรุณาเลือกผู้ขาย'),
-    startDate: z.string().min(1, 'กรุณาระบุวันเริ่ม'),
-    endDate: z.string().min(1, 'กรุณาระบุวันสิ้นสุด'),
+    startDate: z.string().min(1, 'กรุณาระบุวันเริ่ม').refine(isBlankOrChristianYear, CHRISTIAN_YEAR_MESSAGE),
+    endDate: z.string().min(1, 'กรุณาระบุวันสิ้นสุด').refine(isBlankOrChristianYear, CHRISTIAN_YEAR_MESSAGE),
     description: z.string().trim().max(1000, 'ต้องไม่เกิน 1000 ตัวอักษร'),
   })
   .refine((values) => !values.startDate || !values.endDate || values.endDate >= values.startDate, {
