@@ -7,6 +7,15 @@ public static class NotificationEndpoints
     public static IServiceCollection AddNotificationsModule(this IServiceCollection services)
     {
         services.AddScoped<NotificationService>();
+        services.AddScoped<ItAsset.Api.Modules.Alerts.AlertScanService>();
+        services.AddScoped<ItAsset.Api.Modules.Alerts.DigestService>();
+        services.AddOptions<ItAsset.Api.Modules.Alerts.SmtpOptions>().BindConfiguration(ItAsset.Api.Modules.Alerts.SmtpOptions.Section);
+        services.AddOptions<ItAsset.Api.Modules.Alerts.AlertWorkerOptions>().BindConfiguration(ItAsset.Api.Modules.Alerts.AlertWorkerOptions.Section);
+        services.AddSingleton<ItAsset.Api.Modules.Alerts.IEmailSender>(sp =>
+            string.IsNullOrWhiteSpace(sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<ItAsset.Api.Modules.Alerts.SmtpOptions>>().Value.Host)
+                ? ActivatorUtilities.CreateInstance<ItAsset.Api.Modules.Alerts.LogOnlyEmailSender>(sp)
+                : ActivatorUtilities.CreateInstance<ItAsset.Api.Modules.Alerts.SmtpEmailSender>(sp));
+        services.AddHostedService<ItAsset.Api.Modules.Alerts.DailyAlertWorker>();
         return services;
     }
 

@@ -16,6 +16,13 @@ services:
       timeout: 5s
       retries: 10
 
+  # Catches every email the system sends in development; nothing is delivered to a real address.
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
   loki:
     image: grafana/loki:3.4.2
     command: -config.file=/etc/loki/local-config.yaml

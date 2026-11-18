@@ -1,4 +1,5 @@
 using ItAsset.Api.Infrastructure.Audit;
+using ItAsset.Api.Modules.Alerts;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.Depreciation;
@@ -31,6 +32,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AssetMovement> AssetMovements => Set<AssetMovement>();
     public DbSet<LoanRequest> LoanRequests => Set<LoanRequest>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
+    public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<Disposal> Disposals => Set<Disposal>();
     public DbSet<DepreciationRow> DepreciationRows => Set<DepreciationRow>();

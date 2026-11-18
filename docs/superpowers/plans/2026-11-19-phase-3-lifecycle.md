@@ -30,15 +30,15 @@
 - [x] commit `feat(notifications): in-app notifications and event hooks`
 
 ## Task 4: งานแจ้งเตือนรายวัน + ตั้งค่า
-- [ ] ตาราง `system_settings`, ค่าเริ่ม `alert.thresholds_days=[90,30,7]`
-- [ ] เทสต์ล้ม: warranty/license/maintenance ที่เหลือ ≤ เกณฑ์ → สร้างแจ้งเตือน, รันซ้ำไม่ซ้ำ (dedup), LOAN_OVERDUE วันละครั้งถึงผู้ยืมและ staff, DISPOSED ไม่แจ้ง
-- [ ] `AlertScanService` (เรียกได้จากเทสต์ด้วย `TimeProvider`) + `DailyAlertWorker` (07:00 เวลาไทย)
-- [ ] commit `feat(alerts): daily expiry, maintenance and overdue scan`
+- [x] ตาราง `system_settings`, ค่าเริ่ม `alert.thresholds_days=[90,30,7]`
+- [x] เทสต์ล้ม: warranty/license/maintenance ที่เหลือ ≤ เกณฑ์ → สร้างแจ้งเตือน, รันซ้ำไม่ซ้ำ (dedup), LOAN_OVERDUE วันละครั้งถึงผู้ยืมและ staff, DISPOSED ไม่แจ้ง
+- [x] `AlertScanService` (เรียกได้จากเทสต์ด้วย `TimeProvider`) + `DailyAlertWorker` (07:00 เวลาไทย)
+- [x] commit `feat(alerts): daily expiry, maintenance and overdue scan`
 
 ## Task 5: อีเมลสรุป
-- [ ] เทสต์ล้ม: 1 ฉบับต่อผู้รับต่อวันเมื่อมีรายการใหม่, ไม่มี → ไม่ส่ง, ส่งล้มเหลว → ไม่ทำเครื่องหมายว่าส่งและลองรอบหน้า
-- [ ] `IEmailSender` + SMTP implementation + MailHog ใน docker-compose
-- [ ] commit `feat(alerts): daily digest email`
+- [x] เทสต์ล้ม: 1 ฉบับต่อผู้รับต่อวันเมื่อมีรายการใหม่, ไม่มี → ไม่ส่ง, ส่งล้มเหลว → ไม่ทำเครื่องหมายว่าส่งและลองรอบหน้า
+- [x] `IEmailSender` + SMTP implementation + MailHog ใน docker-compose
+- [x] commit `feat(alerts): daily digest email`
 
 ## Task 6: Frontend
 - [ ] dialog จำหน่าย + แผงค่าเสื่อมในหน้า asset, กระดิ่งแจ้งเตือน + หน้ารายการ — เทสต์ Vitest

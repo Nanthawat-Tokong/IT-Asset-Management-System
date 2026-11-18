@@ -1,0 +1,120 @@
+using System.Text.Json;
+using ItAsset.Api.Infrastructure.Persistence;
+using ItAsset.Api.Infrastructure.Time;
+using ItAsset.Api.Modules.Assets;
+using ItAsset.Api.Modules.Loans;
+using ItAsset.Api.Modules.Notifications;
+using ItAsset.Api.Modules.Users;
+using Microsoft.EntityFrameworkCore;
+
+namespace ItAsset.Api.Modules.Alerts;
+
+/// <summary>
+/// The daily scan: warranty, licence and maintenance dates that are close, and loans that are overdue.
+/// Safe to run twice a day: <c>dedup_key</c> makes a repeated alert a no-op.
+/// </summary>
+public sealed class AlertScanService(AppDbContext db, NotificationService notifications, TimeProvider timeProvider)
+{
+    public const string ThresholdsKey = "alert.thresholds_days";
+    private static readonly int[] DefaultThresholds = [90, 30, 7];
+
+    public async Task<int> RunAsync(CancellationToken ct)
+    {
+        var today = BangkokTime.Today(timeProvider);
+        var thresholds = await LoadThresholdsAsync(ct);
+        var staffIds = await db.Users.AsNoTracking()
+            .Where(u => u.IsActive && (u.Role == UserRole.Admin || u.Role == UserRole.Staff))
+            .Select(u => u.Id).ToListAsync(ct);
+
+        var candidates = new List<(Guid UserId, NotificationType Type, Guid? AssetId, string Message, string Link, string Key)>();
+        var limit = today.AddDays(thresholds.Max());
+
+        var dated = await db.Assets.AsNoTracking()
+            .Where(a => a.Status != AssetStatus.Disposed
+                && ((a.WarrantyEnd != null && a.WarrantyEnd >= today && a.WarrantyEnd <= limit)
+                    || (a.LicenseExpiry != null && a.LicenseExpiry >= today && a.LicenseExpiry <= limit)
+                    || (a.NextMaintenanceDate != null && a.NextMaintenanceDate >= today && a.NextMaintenanceDate <= limit)))
+            .Select(a => new { a.Id, a.AssetCode, a.WarrantyEnd, a.LicenseExpiry, a.NextMaintenanceDate })
+            .ToListAsync(ct);
+        foreach (var asset in dated)
+        {
+            Add(NotificationType.WarrantyExpiring, "ประกันของ", asset.Id, asset.AssetCode, asset.WarrantyEnd);
+            Add(NotificationType.LicenseExpiring, "ไลเซนส์ของ", asset.Id, asset.AssetCode, asset.LicenseExpiry);
+            Add(NotificationType.MaintenanceDue, "ถึงกำหนดบำรุงรักษา", asset.Id, asset.AssetCode, asset.NextMaintenanceDate);
+        }
+
+        var overdue = await db.LoanRequests.AsNoTracking()
+            .Where(l => l.Status == LoanStatus.Approved && l.DueDate < today && l.AssetId != null)
+            .Select(l => new { l.Id, l.RequesterId, l.AssetId, l.DueDate, AssetCode = l.Asset!.AssetCode })
+            .ToListAsync(ct);
+        foreach (var loan in overdue)
+        {
+            var message = $"เลยกำหนดคืน {loan.AssetCode} (กำหนด {loan.DueDate:yyyy-MM-dd})";
+            var key = $"LOAN_OVERDUE:{loan.Id}:{today:yyyy-MM-dd}";
+            foreach (var userId in staffIds.Append(loan.RequesterId).Distinct())
+            {
+                candidates.Add((userId, NotificationType.LoanOverdue, loan.AssetId, message, $"/assets/{loan.AssetId}", key));
+            }
+        }
+
+        var keys = candidates.Select(c => c.Key).Distinct().ToList();
+        var existing = (await db.Notifications.AsNoTracking()
+                .Where(n => n.DedupKey != null && keys.Contains(n.DedupKey))
+                .Select(n => new { n.UserId, n.DedupKey }).ToListAsync(ct))
+            .Select(n => (n.UserId, n.DedupKey!)).ToHashSet();
+
+        var created = 0;
+        foreach (var c in candidates)
+        {
+            if (!existing.Add((c.UserId, c.Key)))
+            {
+                continue;
+            }
+
+            notifications.StageForUser(c.UserId, c.Type, c.AssetId, c.Message, c.Link, c.Key, emailPending: true);
+            created++;
+        }
+
+        await db.SaveChangesAsync(ct);
+        return created;
+
+        void Add(NotificationType type, string label, Guid assetId, string code, DateOnly? target)
+        {
+            if (target is not { } date || date < today)
+            {
+                return;
+            }
+
+            var days = date.DayNumber - today.DayNumber;
+            // The tightest threshold that still covers the days left: crossing 90 -> 30 -> 7 raises a new alert.
+            var threshold = thresholds.Where(t => days <= t).DefaultIfEmpty(-1).Min();
+            if (threshold < 0)
+            {
+                return;
+            }
+
+            var message = type == NotificationType.MaintenanceDue
+                ? $"{label} {code} ใน {days} วัน ({date:yyyy-MM-dd})"
+                : $"{label} {code} จะหมดอายุใน {days} วัน ({date:yyyy-MM-dd})";
+            var key = $"{type}:{assetId}:{threshold}:{date:yyyy-MM-dd}";
+            foreach (var userId in staffIds)
+            {
+                candidates.Add((userId, type, assetId, message, $"/assets/{assetId}", key));
+            }
+        }
+    }
+
+    private async Task<int[]> LoadThresholdsAsync(CancellationToken ct)
+    {
+        var raw = await db.SystemSettings.AsNoTracking().Where(s => s.Key == ThresholdsKey).Select(s => s.Value).SingleOrDefaultAsync(ct);
+        try
+        {
+            var parsed = raw is null ? null : JsonSerializer.Deserialize<int[]>(raw);
+            return parsed is { Length: > 0 } && parsed.All(t => t is > 0 and <= 3650) ? parsed : DefaultThresholds;
+        }
+        catch (JsonException)
+        {
+            return DefaultThresholds;
+        }
+    }
+}

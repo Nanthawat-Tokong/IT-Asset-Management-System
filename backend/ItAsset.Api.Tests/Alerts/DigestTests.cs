@@ -1,0 +1,110 @@
+using ItAsset.Api.Modules.Alerts;
+using ItAsset.Api.Modules.Notifications;
+using ItAsset.Api.Modules.Users;
+using ItAsset.Api.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ItAsset.Api.Tests.Alerts;
+
+[Collection(ApiCollection.Name)]
+public class DigestTests(ApiFactory factory) : IAsyncLifetime
+{
+    public async Task InitializeAsync()
+    {
+        await factory.ResetDatabaseAsync();
+        factory.Clock.Now = new DateTimeOffset(2026, 11, 18, 0, 30, 0, TimeSpan.Zero);
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    private async Task<int> SendAsync()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<DigestService>().SendPendingAsync(CancellationToken.None);
+    }
+
+    private async Task AddPendingAsync(Guid userId, string message)
+    {
+        await factory.ExecuteAsync(async db =>
+        {
+            db.Notifications.Add(new Notification { UserId = userId, Type = NotificationType.WarrantyExpiring, Message = message, EmailPending = true });
+            await db.SaveChangesAsync();
+        });
+    }
+
+    private async Task<User> UserWithEmailAsync(UserRole role, string? email, bool active = true)
+    {
+        var user = await factory.CreateUserAsync(role, isActive: active);
+        await factory.ExecuteAsync(async db =>
+            await db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.Email, email)));
+        return user;
+    }
+
+    [Fact]
+    public async Task One_email_per_recipient_lists_every_new_alert_and_is_not_sent_twice()
+    {
+        var a = await UserWithEmailAsync(UserRole.Staff, "a@example.test");
+        var b = await UserWithEmailAsync(UserRole.Admin, "b@example.test");
+        await AddPendingAsync(a.Id, "ประกัน IT-000001");
+        await AddPendingAsync(a.Id, "ไลเซนส์ IT-000002");
+        await AddPendingAsync(b.Id, "ประกัน IT-000001");
+
+        (await SendAsync()).Should().Be(2);
+
+        factory.Mail.Sent.Should().HaveCount(2);
+        var mailA = factory.Mail.Sent.Single(m => m.To == "a@example.test");
+        mailA.Body.Should().Contain("ประกัน IT-000001").And.Contain("ไลเซนส์ IT-000002");
+        (await SendAsync()).Should().Be(0);
+        factory.Mail.Sent.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Nothing_is_sent_when_nothing_is_new()
+    {
+        await UserWithEmailAsync(UserRole.Staff, "a@example.test");
+
+        (await SendAsync()).Should().Be(0);
+        factory.Mail.Sent.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_failed_send_keeps_the_alerts_pending_for_the_next_run()
+    {
+        var a = await UserWithEmailAsync(UserRole.Staff, "a@example.test");
+        await AddPendingAsync(a.Id, "ประกัน");
+        factory.Mail.Fail = true;
+
+        (await SendAsync()).Should().Be(0);
+        (await factory.QueryAsync(db => db.Notifications.Count(n => n.EmailPending))).Should().Be(1);
+
+        factory.Mail.Fail = false;
+        (await SendAsync()).Should().Be(1);
+        (await factory.QueryAsync(db => db.Notifications.Count(n => n.EmailPending))).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Recipients_without_an_address_or_deactivated_are_skipped_without_blocking_others()
+    {
+        var noEmail = await UserWithEmailAsync(UserRole.Staff, null);
+        var inactive = await UserWithEmailAsync(UserRole.Staff, "x@example.test", active: false);
+        var ok = await UserWithEmailAsync(UserRole.Staff, "ok@example.test");
+        await AddPendingAsync(noEmail.Id, "1");
+        await AddPendingAsync(inactive.Id, "2");
+        await AddPendingAsync(ok.Id, "3");
+
+        (await SendAsync()).Should().Be(1);
+
+        factory.Mail.Sent.Should().ContainSingle().Which.To.Should().Be("ok@example.test");
+        (await factory.QueryAsync(db => db.Notifications.Count(n => n.EmailPending))).Should().Be(0);
+    }
+
+    [Fact]
+    public void The_worker_waits_until_the_next_seven_oclock_in_Thai_time()
+    {
+        var now = DateTimeOffset.Parse("2026-11-17T23:00:00Z"); // 06:00 in Bangkok
+        DailyAlertWorker.DelayUntilNextRun(now, 7).Should().Be(TimeSpan.FromHours(1));
+        DailyAlertWorker.DelayUntilNextRun(now.AddHours(1), 7).Should().Be(TimeSpan.FromHours(24));
+        DailyAlertWorker.DelayUntilNextRun(now.AddHours(2), 7).Should().Be(TimeSpan.FromHours(23));
+    }
+}

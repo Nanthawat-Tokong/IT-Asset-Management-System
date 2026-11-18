@@ -33,6 +33,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public TestClock Clock { get; } = new();
 
+    public RecordingEmailSender Mail => Services.GetRequiredService<RecordingEmailSender>();
+
     public TestData Data => new(this);
 
     public string ConnectionString => _database.GetConnectionString();
@@ -65,6 +67,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await command.ExecuteNonQueryAsync();
 
         Clock.Reset();
+        Mail.Reset();
     }
 
     /// <summary>Client on https://localhost so Secure cookies (refresh token) round-trip like in a browser.</summary>
@@ -196,11 +199,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Logging:LokiUrl", "");
         builder.UseSetting("Jwt:SigningKey", "test-signing-key-that-is-long-enough-0123456789");
         builder.UseSetting("RateLimit:LoginPermitPerMinute", "1000");
+        builder.UseSetting("Alerts:WorkerEnabled", "false");
         builder.UseSetting("LicenseKeys:ActiveKeyId", "1");
         builder.UseSetting("LicenseKeys:Keys:1", LicenseEncryptionKey);
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<ItAsset.Api.Modules.Alerts.IEmailSender>();
+            services.AddSingleton<RecordingEmailSender>();
+            services.AddSingleton<ItAsset.Api.Modules.Alerts.IEmailSender>(sp => sp.GetRequiredService<RecordingEmailSender>());
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
 
