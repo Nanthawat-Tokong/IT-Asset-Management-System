@@ -15,7 +15,7 @@ public static class VendorsEndpoints
 
     public static void MapVendors(this RouteGroupBuilder api)
     {
-        var group = api.MapGroup("/vendors").WithTags("Vendors");
+        var group = api.MapGroup("/vendors").WithTags("MasterData");
 
         group.MapGet("/", ListAsync);
         group.MapGet("/{id:guid}", GetAsync);

@@ -15,7 +15,7 @@ public static class LocationsEndpoints
 
     public static void MapLocations(this RouteGroupBuilder api)
     {
-        var group = api.MapGroup("/locations").WithTags("Locations");
+        var group = api.MapGroup("/locations").WithTags("MasterData");
 
         group.MapGet("/", ListAsync);
         group.MapGet("/{id:guid}", GetAsync);

@@ -21,7 +21,7 @@ public static class ContractsEndpoints
 
     public static void MapContracts(this RouteGroupBuilder api)
     {
-        var group = api.MapGroup("/contracts").WithTags("Contracts");
+        var group = api.MapGroup("/contracts").WithTags("MasterData");
 
         group.MapGet("/", ListAsync);
         group.MapGet("/{id:guid}", GetAsync);

@@ -22,7 +22,7 @@ public static class CategoriesEndpoints
 
     public static void MapCategories(this RouteGroupBuilder api)
     {
-        var group = api.MapGroup("/categories").WithTags("Categories");
+        var group = api.MapGroup("/categories").WithTags("MasterData");
 
         group.MapGet("/", ListAsync);
         group.MapGet("/{id:guid}", GetAsync);

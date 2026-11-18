@@ -14,7 +14,7 @@ public static class DepartmentsEndpoints
 
     public static void MapDepartments(this RouteGroupBuilder api)
     {
-        var group = api.MapGroup("/departments").WithTags("Departments");
+        var group = api.MapGroup("/departments").WithTags("MasterData");
 
         group.MapGet("/", ListAsync);
         group.MapGet("/{id:guid}", GetAsync);
