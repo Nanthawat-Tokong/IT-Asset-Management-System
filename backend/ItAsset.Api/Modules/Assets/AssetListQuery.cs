@@ -23,9 +23,10 @@ public sealed class AssetListQuery
 
     private IQueryable<Asset> ApplyFilters(IQueryable<Asset> assets)
     {
-        if (!string.IsNullOrWhiteSpace(Q))
+        // Every word must match some field: the list shows "HP ProDesk" although brand and model are separate.
+        foreach (var word in (Q ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
         {
-            var pattern = LikePattern.Contains(Q);
+            var pattern = LikePattern.Contains(word);
             assets = assets.Where(a =>
                 EF.Functions.ILike(a.AssetCode, pattern)
                 || (a.GovAssetNo != null && EF.Functions.ILike(a.GovAssetNo, pattern))

@@ -49,6 +49,32 @@ public class AssetListTests(ApiFactory factory) : IAsyncLifetime
         (await ListAsync("?pageSize=10000")).PageSize.Should().Be(500);
     }
 
+    [Theory]
+    [InlineData("HP ProDesk")]
+    [InlineData("prodesk hp")]
+    [InlineData("  HP   G9 ")]
+    public async Task Search_finds_words_spread_across_fields(string q)
+    {
+        await factory.Data.CreateAssetAsync();
+        await factory.Data.CreateAssetAsync(a =>
+        {
+            a.Brand = "Lenovo";
+            a.Model = "ThinkPad E14";
+        });
+
+        var page = await ListAsync("?q=" + Uri.EscapeDataString(q));
+
+        page.Items.Should().ContainSingle().Which.Model.Should().Be("ProDesk 400 G9");
+    }
+
+    [Fact]
+    public async Task Search_requires_every_word_to_match()
+    {
+        await factory.Data.CreateAssetAsync();
+
+        (await ListAsync("?q=" + Uri.EscapeDataString("HP ThinkPad"))).Items.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Search_trims_and_ignores_case()
     {
