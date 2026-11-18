@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="expiring" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="AllSectionsNoDetail">
+  <parameter name="days" class="java.lang.String"/>
+  <queryString><![CDATA[SELECT x.asset_code, x.model, x.kind, CASE WHEN x.expires_on IS NULL THEN NULL ELSE to_char(x.expires_on,'DD/MM/') || (EXTRACT(YEAR FROM x.expires_on)::int + 543) END AS expires_on, (x.expires_on - current_date) AS days_left
+FROM (
+ SELECT a.asset_code, a.brand || ' ' || a.model AS model, 'ประกัน' AS kind, a.warranty_end AS expires_on, a.status FROM assets a WHERE a.warranty_end IS NOT NULL
+ UNION ALL
+ SELECT a.asset_code, a.brand || ' ' || a.model, 'ไลเซนส์', a.license_expiry, a.status FROM assets a WHERE a.license_expiry IS NOT NULL
+) x
+WHERE x.status <> 'DISPOSED' AND x.expires_on >= current_date AND x.expires_on <= current_date + CAST($P{days} AS integer)
+ORDER BY x.expires_on, x.asset_code]]></queryString>
+  <field name="asset_code" class="java.lang.String"/>
+  <field name="model" class="java.lang.String"/>
+  <field name="kind" class="java.lang.String"/>
+  <field name="expires_on" class="java.lang.String"/>
+  <field name="days_left" class="java.lang.Integer"/>
+  <title><band height="30"><staticText><reportElement x="0" y="0" width="555" height="28"/><textElement><font fontName="Sarabun" size="18" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[ทรัพย์สินใกล้หมดประกัน/ไลเซนส์]]></text></staticText></band></title>
+  <columnHeader><band height="22">
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="0" y="0" width="75" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[รหัส]]></text></staticText>
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="75" y="0" width="189" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[ยี่ห้อ/รุ่น]]></text></staticText>
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="264" y="0" width="100" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[ประเภทวันหมดอายุ]]></text></staticText>
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="364" y="0" width="100" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[วันหมดอายุ]]></text></staticText>
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="464" y="0" width="88" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[เหลืออีก (วัน)]]></text></staticText>
+  </band></columnHeader>
+  <detail><band height="20">
+    <textField isBlankWhenNull="true"><reportElement x="0" y="0" width="75" height="20"/><box padding="2"><pen lineWidth="0.25"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{asset_code}]]></textFieldExpression></textField>
+    <textField isBlankWhenNull="true"><reportElement x="75" y="0" width="189" height="20"/><box padding="2"><pen lineWidth="0.25"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{model}]]></textFieldExpression></textField>
+    <textField isBlankWhenNull="true"><reportElement x="264" y="0" width="100" height="20"/><box padding="2"><pen lineWidth="0.25"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{kind}]]></textFieldExpression></textField>
+    <textField isBlankWhenNull="true"><reportElement x="364" y="0" width="100" height="20"/><box padding="2"><pen lineWidth="0.25"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{expires_on}]]></textFieldExpression></textField>
+    <textField isBlankWhenNull="true"><reportElement x="464" y="0" width="88" height="20"/><box padding="2"><pen lineWidth="0.25"/></box><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{days_left}]]></textFieldExpression></textField>
+  </band></detail>
+  <pageFooter><band height="18"><textField><reportElement x="435" y="0" width="120" height="16"/><textElement textAlignment="Right"><font fontName="Sarabun" size="8" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA["หน้า " + $V{PAGE_NUMBER}]]></textFieldExpression></textField></band></pageFooter>
+</jasperReport>

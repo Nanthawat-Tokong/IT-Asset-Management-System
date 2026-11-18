@@ -32,8 +32,8 @@
 - [x] commit `feat(reports): per-asset ledger and yearly depreciation summary`
 
 ## Task 4: รายงาน #4 ใกล้หมดประกัน/ไลเซนส์, #5 ประวัติซ่อมและค่าใช้จ่าย, #8 ฉลาก QR (PDF เท่านั้น)
-- [ ] เทสต์ล้ม: #8 ปฏิเสธ xlsx; รายการ asset ที่เลือกเท่านั้น; ไม่มีคอลัมน์ license key
-- [ ] commit `feat(reports): expiry, repair cost and QR label reports`
+- [x] เทสต์ล้ม: #8 ปฏิเสธ xlsx; รายการ asset ที่เลือกเท่านั้น; ไม่มีคอลัมน์ license key
+- [x] commit `feat(reports): expiry, repair cost and QR label reports`
 
 ## Task 5: Dockerfile + compose + DB role read-only
 - [ ] `report-service/Dockerfile` (multi-stage), service ใน `docker-compose.yml` **ไม่มี ports**, `docker/postgres/init/01-report-role.sql` (role `report_ro`, `ALTER DEFAULT PRIVILEGES ... GRANT SELECT`)
