@@ -14,9 +14,16 @@ public sealed class StaffGuard(AppDbContext db, ICurrentUser currentUser)
 {
     public async Task<User> RequireAsync(CancellationToken ct)
     {
+        var caller = await RequireActiveUserAsync(ct);
+        return caller.Role is UserRole.Admin or UserRole.Staff ? caller : throw new ForbiddenException();
+    }
+
+    /// <summary>Any role, but the account must still be active and past the forced password change.</summary>
+    public async Task<User> RequireActiveUserAsync(CancellationToken ct)
+    {
         var callerId = currentUser.UserId ?? throw new ForbiddenException();
         var caller = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == callerId, ct);
-        if (caller is not { IsActive: true, MustChangePassword: false, Role: UserRole.Admin or UserRole.Staff })
+        if (caller is not { IsActive: true, MustChangePassword: false })
         {
             throw new ForbiddenException();
         }

@@ -10,6 +10,7 @@ using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Audit;
 using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.Health;
+using ItAsset.Api.Modules.Loans;
 using ItAsset.Api.Modules.MasterData;
 using ItAsset.Api.Modules.Me;
 using ItAsset.Api.Modules.Movements;
@@ -46,6 +47,7 @@ builder.Services.AddAuthModule();
 builder.Services.AddUsersModule();
 builder.Services.AddAssetsModule();
 builder.Services.AddMovementsModule();
+builder.Services.AddLoansModule();
 builder.Services.AddScoped<DevSeeder>();
 
 var app = builder.Build();
@@ -94,6 +96,7 @@ api.MapUsersEndpoints();
 api.MapMasterDataEndpoints();
 api.MapAssetsEndpoints();
 api.MapMovementsEndpoints();
+api.MapLoansEndpoints();
 api.MapMeEndpoints();
 api.MapAuditEndpoints();
 

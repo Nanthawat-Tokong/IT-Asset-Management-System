@@ -96,9 +96,9 @@ frontend/src/features/me/         MyAssetsPage.tsx (ขยาย), MyRequestsPan
 
 **Interfaces:** `POST /loan-requests {categoryId, purpose, startDate, dueDate}` (ทุกบทบาทที่ล็อกอิน), `POST /loan-requests/{id}/cancel` (เจ้าของคำขอ, ขณะ PENDING), `GET /me/requests` (ของฉัน, แบ่งหน้า), DTO ปลอดภัยสำหรับ USER
 
-- [ ] เทสต์ล้ม: ยื่นสำเร็จ → PENDING; `dueDate` < `startDate` → 400; `startDate` ก่อนวันนี้ (เวลาไทย, ใช้ `TestClock`) → 400; ประเภทที่ปิดใช้งาน/ไม่ใช่ HARDWARE → 400; purpose ว่าง/ยาวเกิน → 400; ผู้ยื่นที่ถูกปิดใช้งานด้วย token เก่า → 403 (ตรวจสิทธิ์ปัจจุบัน); cancel ของคนอื่น → 404; cancel ที่ไม่ใช่ PENDING → 409; `/me/requests` เห็นเฉพาะของตน
-- [ ] เขียน `LoansService` (ส่วนผู้ขอ) + endpoint + validators → เทสต์ผ่าน
-- [ ] commit `feat(loans): let users request, cancel and track loans`
+- [x] เทสต์ล้ม: ยื่นสำเร็จ → PENDING; `dueDate` < `startDate` → 400; `startDate` ก่อนวันนี้ (เวลาไทย, ใช้ `TestClock`) → 400; ประเภทที่ปิดใช้งาน/ไม่ใช่ HARDWARE → 400; purpose ว่าง/ยาวเกิน → 400; ผู้ยื่นที่ถูกปิดใช้งานด้วย token เก่า → 403 (ตรวจสิทธิ์ปัจจุบัน); cancel ของคนอื่น → 404; cancel ที่ไม่ใช่ PENDING → 409; `/me/requests` เห็นเฉพาะของตน
+- [x] เขียน `LoansService` (ส่วนผู้ขอ) + endpoint + validators → เทสต์ผ่าน
+- [x] commit `feat(loans): let users request, cancel and track loans`
 
 ## Task 5: คำขอยืม — คิวของเจ้าหน้าที่, อนุมัติ, ปฏิเสธ
 
