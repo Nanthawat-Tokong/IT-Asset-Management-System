@@ -156,6 +156,22 @@ public class ScanStockCountTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_key_set_after_the_scan_is_masked_in_the_stored_raw_scan()
+    {
+        var asset = await factory.Data.CreateAssetAsync(a => a.SerialNumber = "SNP1");
+        var (client, countId) = await OpenRoundAsync();
+        const string key = "ZZZZZ-12345-FGHIJ-67890-KLMNO";
+        await ScanAsync(client, countId, $"Serial Number: SNP1\nOffice {key}", asset.LocationId);
+        (await ItemAsync(countId, asset.Id)).RawScan.Should().Contain(key);
+
+        var put = await client.PutAsJsonAsync($"/api/v1/assets/{asset.Id}/license-key",
+            new { licenseKey = key, rowVersion = asset.RowVersion }, ApiJson.Options);
+
+        put.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await ItemAsync(countId, asset.Id)).RawScan.Should().NotContain(key);
+    }
+
+    [Fact]
     public async Task Scanning_into_a_closed_round_is_a_conflict()
     {
         var asset = await factory.Data.CreateAssetAsync();

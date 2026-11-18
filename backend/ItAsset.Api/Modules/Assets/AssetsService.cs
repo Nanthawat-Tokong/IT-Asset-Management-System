@@ -195,6 +195,13 @@ public sealed class AssetsService(
         StoreLicenseKey(asset, licenseKey);
         asset.Spec = Masked(asset.Spec, licenseKey, AssetRules.MaxSpecLength, "spec");
         asset.QrRaw = Masked(asset.QrRaw, licenseKey, AssetRules.MaxQrRawLength, "qrRaw");
+        // Text kept from earlier stock-count scans may hold the key now that it is known.
+        var scans = await db.StockCountItems.Where(i => i.AssetId == id && i.RawScan != null).ToListAsync(ct);
+        foreach (var scan in scans)
+        {
+            scan.RawScan = LicenseKeyText.Redact(scan.RawScan, licenseKey);
+        }
+
         await db.SaveChangesAsync(ct);
         return await GetAsync(id, ct);
     }
