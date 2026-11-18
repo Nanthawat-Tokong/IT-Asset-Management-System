@@ -33,6 +33,8 @@ export interface ApiFetchOptions {
 let accessToken: string | null = null
 let onAuthFailure: () => void = () => {}
 let refreshInFlight: Promise<AuthResponse | null> | null = null
+// Resolves to true when the logout in progress succeeded.
+let logoutInFlight: Promise<boolean> | null = null
 
 export function setAccessToken(token: string | null): void {
   accessToken = token
@@ -48,10 +50,27 @@ export function setAuthFailureHandler(handler: () => void): void {
  * Refresh tokens are single use, so tabs take turns: a tab reusing a spent token would end the session.
  */
 export function refreshSession(): Promise<AuthResponse | null> {
-  refreshInFlight ??= withRefreshLock(requestRefresh).finally(() => {
+  refreshInFlight ??= refreshUnlessLoggedOut().finally(() => {
     refreshInFlight = null
   })
   return refreshInFlight
+}
+
+/**
+ * Ends this browser's session on the server, one step at a time with refreshes in every tab:
+ * a refresh finishing later could otherwise bring the session back. Rejects if the server did not confirm.
+ */
+export async function logoutSession(): Promise<void> {
+  const logout = requestLogout()
+  logoutInFlight = logout.then(
+    () => true,
+    () => false,
+  )
+  try {
+    await logout
+  } finally {
+    logoutInFlight = null
+  }
 }
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
@@ -77,6 +96,16 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
 function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
   const locks = globalThis.navigator?.locks
   return locks ? (locks.request(REFRESH_LOCK, task) as Promise<T>) : task()
+}
+
+async function refreshUnlessLoggedOut(): Promise<AuthResponse | null> {
+  if (await logoutInFlight) return null
+  return withRefreshLock(requestRefresh)
+}
+
+async function requestLogout(): Promise<void> {
+  await refreshInFlight?.catch(() => null)
+  await withRefreshLock(() => apiFetch<void>('/auth/logout', { method: 'POST' }))
 }
 
 async function requestRefresh(): Promise<AuthResponse | null> {

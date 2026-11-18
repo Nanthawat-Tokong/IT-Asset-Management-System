@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { apiFetch, refreshSession, setAccessToken, setAuthFailureHandler } from '../lib/api'
+import { toast } from 'sonner'
+import { apiFetch, logoutSession, refreshSession, setAccessToken, setAuthFailureHandler } from '../lib/api'
 import type { AuthResponse, AuthUser } from '../types/api'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './useAuth'
 
@@ -51,9 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async logout() {
         try {
-          await apiFetch<void>('/auth/logout', { method: 'POST' })
-        } finally {
+          await logoutSession()
           endSession()
+        } catch {
+          // The refresh cookie still works, so showing "signed out" here would be false.
+          toast.error('ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง')
         }
       },
       async changePassword(currentPassword, newPassword) {

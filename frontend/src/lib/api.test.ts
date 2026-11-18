@@ -1,12 +1,40 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, mockFetch, problem } from '../test/helpers'
-import { ApiError, apiFetch, refreshSession, setAccessToken, setAuthFailureHandler } from './api'
+import { ApiError, apiFetch, logoutSession, refreshSession, setAccessToken, setAuthFailureHandler } from './api'
+
+const REFRESH = '/api/v1/auth/refresh'
+const LOGOUT = '/api/v1/auth/logout'
 
 const session = { accessToken: 'new', expiresAt: '2030-01-01T00:00:00Z', user: { id: 'u1' } }
 
 function authHeader(init: RequestInit): string | undefined {
   return (init.headers as Record<string, string>).Authorization
 }
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((done) => {
+    resolve = done
+  })
+  return { promise, resolve }
+}
+
+/** Replaces fetch with one that may hold chosen paths open, and records the order of the calls. */
+function recordFetch(answers: Record<string, Promise<Response> | (() => Response)>) {
+  const calls: string[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const path = String(input)
+      calls.push(path)
+      const answer = answers[path]
+      return typeof answer === 'function' ? answer() : answer
+    }),
+  )
+  return calls
+}
+
+const nextTurn = () => new Promise((resolve) => setTimeout(resolve))
 
 describe('apiFetch', () => {
   beforeEach(() => {
@@ -150,6 +178,60 @@ describe('apiFetch', () => {
     mockFetch(() => new Response('Bad gateway', { status: 502 }))
 
     await expect(apiFetch('/assets')).rejects.toMatchObject({ status: 502 })
+  })
+})
+
+describe('logoutSession', () => {
+  it('waits for a refresh in progress, so the newest token is the one ended', async () => {
+    const refresh = deferred<Response>()
+    const calls = recordFetch({ [REFRESH]: refresh.promise, [LOGOUT]: () => jsonResponse(undefined, 204) })
+
+    const refreshing = refreshSession()
+    const logout = logoutSession()
+    await nextTurn()
+    expect(calls).toEqual([REFRESH])
+
+    refresh.resolve(jsonResponse(session))
+    await refreshing
+    await logout
+    expect(calls).toEqual([REFRESH, LOGOUT])
+  })
+
+  it('does not start a refresh while logging out', async () => {
+    const logoutAnswer = deferred<Response>()
+    const calls = recordFetch({ [LOGOUT]: logoutAnswer.promise })
+
+    const logout = logoutSession()
+    await nextTurn()
+    const refreshing = refreshSession()
+    await nextTurn()
+    logoutAnswer.resolve(jsonResponse(undefined, 204))
+
+    await logout
+    await expect(refreshing).resolves.toBeNull()
+    expect(calls).toEqual([LOGOUT])
+  })
+
+  it('reports a failed logout and leaves the session able to refresh', async () => {
+    const calls = recordFetch({ [LOGOUT]: () => problem(500, 'เกิดข้อผิดพลาดภายในระบบ'), [REFRESH]: () => jsonResponse(session) })
+
+    await expect(logoutSession()).rejects.toMatchObject({ status: 500 })
+
+    await expect(refreshSession()).resolves.toMatchObject({ accessToken: 'new' })
+    expect(calls).toEqual([LOGOUT, REFRESH])
+  })
+
+  it('holds the lock shared with refreshes in other tabs', async () => {
+    const request = vi.fn((_name: string, task: () => Promise<unknown>) => task())
+    Object.defineProperty(navigator, 'locks', { configurable: true, value: { request } })
+    recordFetch({ [LOGOUT]: () => jsonResponse(undefined, 204) })
+
+    try {
+      await logoutSession()
+      expect(request).toHaveBeenCalledWith('itasset-refresh', expect.any(Function))
+    } finally {
+      Reflect.deleteProperty(navigator, 'locks')
+    }
   })
 })
 
