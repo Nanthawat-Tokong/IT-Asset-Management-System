@@ -1,5 +1,6 @@
 using System.Globalization;
 using FluentValidation;
+using ItAsset.Api.Infrastructure.Auth;
 using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Logging;
@@ -17,12 +18,11 @@ ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("th");
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configuration is read lazily from the container: WebApplicationFactory overrides only apply at Build().
 builder.Services.AddApiLogging();
 builder.Services.TryAddSingleton(TimeProvider.System);
-builder.Services.AddDbContext<AppDbContext>((services, options) => options
-    .UseNpgsql(services.GetRequiredService<IConfiguration>().GetConnectionString("Default"))
-    .UseSnakeCaseNamingConvention());
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddPersistence();
 builder.Services.ConfigureHttpJsonOptions(options => ApiJson.Configure(options.SerializerOptions));
 builder.Services.AddApiProblemDetails();
 builder.Services.AddCors();

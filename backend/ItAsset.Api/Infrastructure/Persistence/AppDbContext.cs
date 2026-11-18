@@ -1,5 +1,48 @@
+using ItAsset.Api.Infrastructure.Audit;
+using ItAsset.Api.Modules.Auth;
+using ItAsset.Api.Modules.MasterData.Departments;
+using ItAsset.Api.Modules.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Infrastructure.Persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options);
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    private const int EnumTextLength = 40;
+
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Department> Departments => Set<Department>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        StoreAsUpperSnake<UserRole>(configurationBuilder);
+        StoreAsUpperSnake<AuditAction>(configurationBuilder);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            if (typeof(Entity).IsAssignableFrom(entityType.ClrType))
+            {
+                // Ids are created in code (Guid v7), so a new entity reached through a navigation stays "Added".
+                modelBuilder.Entity(entityType.ClrType).Property(nameof(Entity.Id)).ValueGeneratedNever();
+            }
+
+            foreach (var foreignKey in entityType.GetForeignKeys())
+            {
+                foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+            }
+        }
+    }
+
+    private static void StoreAsUpperSnake<TEnum>(ModelConfigurationBuilder builder)
+        where TEnum : struct, Enum =>
+        builder.Properties<TEnum>()
+            .HaveConversion<UpperSnakeEnumConverter<TEnum>>()
+            .HaveMaxLength(EnumTextLength);
+}
