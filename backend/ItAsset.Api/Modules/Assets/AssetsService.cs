@@ -1,12 +1,14 @@
 using System.Linq.Expressions;
 using ItAsset.Api.Infrastructure.Errors;
+using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Infrastructure.Text;
+using ItAsset.Api.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Modules.Assets;
 
-public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes)
+public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes, TimeProvider timeProvider)
 {
     private const string ReferenceNotFound = "ไม่พบข้อมูลที่เลือกหรือถูกปิดใช้งาน";
 
@@ -63,6 +65,41 @@ public sealed class AssetsService(AppDbContext db, AssetCodeGenerator codes)
     /// <summary>The stored form of a serial number: trimmed, upper case, blank becomes null.</summary>
     public static string? NormalizeSerial(string? serial) =>
         TextNormalize.TrimToNull(serial)?.ToUpperInvariant();
+
+    public Task<PagedResult<AssetListItemDto>> ListAsync(AssetListQuery filter, PageQuery page, CancellationToken ct) =>
+        filter.Apply(db.Assets.AsNoTracking()).Select(ToListItem).ToPagedResultAsync(page, ct);
+
+    /// <summary>Suggests the next government asset number; staff may still change it.</summary>
+    public async Task<GovAssetNoProposal> ProposeGovAssetNoAsync(Guid categoryId, DateOnly? purchaseDate, CancellationToken ct)
+    {
+        var category = await db.AssetCategories.AsNoTracking()
+            .Where(c => c.Id == categoryId)
+            .Select(c => new { c.GovCodePrefix })
+            .SingleOrDefaultAsync(ct)
+            ?? throw new NotFoundException();
+        if (category.GovCodePrefix is not { } prefix)
+        {
+            return new GovAssetNoProposal(null);
+        }
+
+        var fiscalYear = GovAssetNumber.FiscalYearBe(purchaseDate ?? BangkokTime.Today(timeProvider));
+        var pattern = GovAssetNumber.LikePattern(prefix, fiscalYear);
+        var existing = await db.Assets.AsNoTracking()
+            .Where(a => a.GovAssetNo != null && EF.Functions.Like(a.GovAssetNo, pattern))
+            .Select(a => a.GovAssetNo!)
+            .ToListAsync(ct);
+
+        var highest = 0;
+        foreach (var number in existing)
+        {
+            if (GovAssetNumber.TryParseRunning(number, prefix, fiscalYear, out var running))
+            {
+                highest = Math.Max(highest, running);
+            }
+        }
+
+        return new GovAssetNoProposal(GovAssetNumber.Format(prefix, highest + 1, fiscalYear));
+    }
 
     public async Task<AssetDetailDto> GetAsync(Guid id, CancellationToken ct) =>
         await db.Assets.AsNoTracking().Where(a => a.Id == id).Select(ToDetail).SingleOrDefaultAsync(ct)

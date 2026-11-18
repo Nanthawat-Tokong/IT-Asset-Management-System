@@ -16,6 +16,16 @@ public static class AssetsEndpoints
     {
         var group = api.MapGroup("/assets").WithTags("Assets").RequireAuthorization(Policies.Staff);
 
+        group.MapGet("/", async (
+                [AsParameters] AssetListQuery filter,
+                [AsParameters] PageQuery page,
+                AssetsService assets,
+                CancellationToken ct) =>
+            Results.Ok(await assets.ListAsync(filter, page, ct)));
+
+        group.MapGet("/gov-asset-no/next", async (Guid categoryId, DateOnly? purchaseDate, AssetsService assets, CancellationToken ct) =>
+            Results.Ok(await assets.ProposeGovAssetNoAsync(categoryId, purchaseDate, ct)));
+
         group.MapPost("/", async (CreateAssetRequest request, AssetsService assets, CancellationToken ct) =>
             {
                 var created = await assets.CreateAsync(request, ct);
