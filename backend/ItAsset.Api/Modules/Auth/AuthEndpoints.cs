@@ -40,7 +40,7 @@ public static class AuthEndpoints
                 AuthService auth,
                 HttpResponse response,
                 CancellationToken ct) =>
-                Results.Ok(await auth.ChangePasswordAsync(RequireUserId(currentUser), request, response, ct)))
+                ToResult(await auth.ChangePasswordAsync(RequireUserId(currentUser), request, response, ct)))
             .WithValidation<ChangePasswordRequest>();
 
         group.MapGet("/me", async (ICurrentUser currentUser, AuthService auth, CancellationToken ct) =>

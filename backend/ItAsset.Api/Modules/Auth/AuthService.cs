@@ -81,9 +81,17 @@ public sealed class AuthService(
         ClearCookie(response);
     }
 
-    public async Task<AuthResponse> ChangePasswordAsync(Guid userId, ChangePasswordRequest request, HttpResponse response, CancellationToken ct)
+    public async Task<AuthOutcome> ChangePasswordAsync(Guid userId, ChangePasswordRequest request, HttpResponse response, CancellationToken ct)
     {
         var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId, ct) ?? throw new NotFoundException();
+        if (!user.IsActive)
+        {
+            // The access token of a deactivated user is still valid for a while; it must not start a new session.
+            await RevokeAllAsync(user.Id, ct);
+            ClearCookie(response);
+            return SessionRejected;
+        }
+
         if (!passwordHasher.Verify(request.CurrentPassword, user.PasswordHash))
         {
             throw new ValidationFailedException("currentPassword", "รหัสผ่านปัจจุบันไม่ถูกต้อง");
@@ -101,7 +109,7 @@ public sealed class AuthService(
         await RevokeAllAsync(user.Id, ct);
         var session = await IssueSessionAsync(user, response, ct);
         await transaction.CommitAsync(ct);
-        return session;
+        return new AuthOutcome(session, null);
     }
 
     /// <summary>Ends every session of the user; each ends at the latest when its access token expires.</summary>

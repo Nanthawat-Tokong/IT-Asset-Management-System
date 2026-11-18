@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Modules.Auth;
 using ItAsset.Api.Modules.Users;
 using ItAsset.Api.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Tests.Auth;
 
@@ -36,6 +38,28 @@ public class ChangePasswordTests(ApiFactory factory) : IAsyncLifetime
         (await factory.RefreshAsync(oldToken)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await factory.LoginAsync(factory.CreateApiClient(), user.Username, NewPassword)).StatusCode.Should().Be(HttpStatusCode.OK);
         (await factory.LoginAsync(factory.CreateApiClient(), user.Username)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Deactivated_user_cannot_change_password_or_get_a_new_session()
+    {
+        var user = await factory.CreateUserAsync(UserRole.Staff);
+        var client = await factory.CreateClientForAsync(user);
+        await factory.ExecuteAsync(async db =>
+        {
+            var row = await db.Users.SingleAsync(u => u.Id == user.Id);
+            row.IsActive = false;
+            await db.SaveChangesAsync();
+        });
+
+        var response = await ChangeAsync(client, ApiFactory.DefaultPassword, NewPassword);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await response.ReadProblemAsync()).Detail.Should().Be(Messages.Unauthenticated);
+        ApiFactory.RefreshCookieHeaderOf(response).ToLowerInvariant().Should().Contain("expires=thu, 01 jan 1970");
+        (await factory.FindUserAsync(user.Id)).PasswordHash.Should().Be(user.PasswordHash);
+        var activeTokens = await factory.QueryAsync(db => db.RefreshTokens.AsNoTracking().Count(t => t.UserId == user.Id && t.RevokedAt == null));
+        activeTokens.Should().Be(0);
     }
 
     [Fact]
