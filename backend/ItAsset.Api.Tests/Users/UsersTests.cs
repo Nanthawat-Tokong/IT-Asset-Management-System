@@ -33,6 +33,40 @@ public class UsersTests(ApiFactory factory) : IAsyncLifetime
         client.PutAsJsonAsync($"/api/v1/users/{id}", request, ApiJson.Options);
 
     [Fact]
+    public async Task Create_user_with_missing_required_role_returns_400_and_creates_nothing()
+    {
+        var admin = await factory.CreateClientAsAsync(UserRole.Admin);
+
+        var response = await admin.PostAsJsonAsync(
+            "/api/v1/users",
+            new { username = "norole", fullName = "ไม่ระบุบทบาท", initialPassword = InitialPassword },
+            ApiJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Detail.Should().Be(Messages.ValidationFailed);
+        (await factory.QueryAsync(db => db.Users.Any(u => u.Username == "norole"))).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("role")]
+    [InlineData("isActive")]
+    public async Task Update_user_with_missing_required_field_returns_400_and_changes_nothing(string missing)
+    {
+        var admin = await factory.CreateClientAsAsync(UserRole.Admin);
+        var user = await factory.CreateUserAsync(UserRole.User);
+        var body = new Dictionary<string, object?> { ["fullName"] = "ชื่อใหม่", ["role"] = "USER", ["isActive"] = true };
+        body.Remove(missing);
+
+        var response = await admin.PutAsJsonAsync($"/api/v1/users/{user.Id}", body, ApiJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var stored = await factory.FindUserAsync(user.Id);
+        stored.Role.Should().Be(UserRole.User);
+        stored.IsActive.Should().BeTrue();
+        stored.FullName.Should().Be(user.FullName);
+    }
+
+    [Fact]
     public async Task Admin_creates_user_who_must_change_password()
     {
         var admin = await factory.CreateClientAsAsync(UserRole.Admin);

@@ -17,6 +17,20 @@ public class LocationsTests(ApiFactory factory) : IAsyncLifetime
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
+    public async Task Update_location_with_missing_required_active_flag_returns_400_and_keeps_it_active()
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        var location = await factory.Data.CreateLocationAsync();
+
+        var response = await staff.PutAsJsonAsync($"{Url}/{location.Id}", new { code = "L1", name = "ชื่อใหม่" }, ApiJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var stored = await factory.QueryAsync(db => db.Locations.Single(l => l.Id == location.Id));
+        stored.IsActive.Should().BeTrue();
+        stored.Name.Should().Be(location.Name);
+    }
+
+    [Fact]
     public async Task Crud_roundtrip_keeps_building_floor_room()
     {
         var staff = await factory.CreateClientAsAsync(UserRole.Staff);

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace ItAsset.Api.Modules.MasterData.Categories;
 
 public sealed record CategoryDto(
@@ -13,8 +15,8 @@ public sealed record CategoryDto(
 public sealed record SaveCategoryRequest(
     string Code,
     string Name,
-    CategoryKind Kind,
+    [property: JsonRequired] CategoryKind Kind,
     string? GovCodePrefix,
     int UsefulLifeYears,
     int? MaintenanceIntervalMonths,
-    bool IsActive);
+    [property: JsonRequired] bool IsActive);

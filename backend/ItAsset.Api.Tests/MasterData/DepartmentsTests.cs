@@ -25,6 +25,20 @@ public class DepartmentsTests(ApiFactory factory) : IAsyncLifetime
         await (await client.GetAsync(Url + query)).ReadJsonAsync<PagedResult<DepartmentDto>>();
 
     [Fact]
+    public async Task Update_department_with_missing_required_active_flag_returns_400_and_keeps_it_active()
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        var department = await factory.Data.CreateDepartmentAsync();
+
+        var response = await staff.PutAsJsonAsync($"{Url}/{department.Id}", new { code = "D1", name = "ชื่อใหม่" }, ApiJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var stored = await factory.QueryAsync(db => db.Departments.AsNoTracking().Single(d => d.Id == department.Id));
+        stored.IsActive.Should().BeTrue();
+        stored.Name.Should().Be(department.Name);
+    }
+
+    [Fact]
     public async Task Staff_can_create_list_update_delete()
     {
         var staff = await factory.CreateClientAsAsync(UserRole.Staff);

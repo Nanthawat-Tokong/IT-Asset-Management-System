@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace ItAsset.Api.Modules.Users;
 
 public sealed record UserDto(
@@ -13,20 +15,21 @@ public sealed record UserDto(
     DateTimeOffset? LockedUntil,
     DateTimeOffset CreatedAt);
 
+// JsonRequired: without it an omitted role would silently become Admin, the enum's default value.
 public sealed record CreateUserRequest(
     string Username,
     string FullName,
     string? Email,
-    UserRole Role,
+    [property: JsonRequired] UserRole Role,
     Guid? DepartmentId,
     string InitialPassword);
 
 public sealed record UpdateUserRequest(
     string FullName,
     string? Email,
-    UserRole Role,
+    [property: JsonRequired] UserRole Role,
     Guid? DepartmentId,
-    bool IsActive);
+    [property: JsonRequired] bool IsActive);
 
 public sealed record ResetPasswordRequest(string NewPassword);
 

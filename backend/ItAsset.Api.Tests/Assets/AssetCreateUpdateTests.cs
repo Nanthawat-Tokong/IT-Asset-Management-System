@@ -79,6 +79,18 @@ public class AssetCreateUpdateTests(ApiFactory factory) : IAsyncLifetime
     private Task<HttpResponseMessage> PostAsync(CreateAssetRequest request) =>
         _staff.PostAsJsonAsync(Url, request, ApiJson.Options);
 
+    [Fact]
+    public async Task Create_asset_with_missing_required_status_returns_400_and_creates_nothing()
+    {
+        var body = JsonSerializer.SerializeToNode(NewAsset(), ApiJson.Options)!.AsObject();
+        body.Remove("status");
+
+        var response = await _staff.PostAsJsonAsync(Url, body, ApiJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await factory.QueryAsync(db => db.Assets.Count())).Should().Be(0);
+    }
+
     private async Task<AssetDetailDto> CreateAsync(CreateAssetRequest request)
     {
         var response = await PostAsync(request);

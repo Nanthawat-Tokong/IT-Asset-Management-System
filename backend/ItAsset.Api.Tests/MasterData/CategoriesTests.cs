@@ -30,6 +30,28 @@ public class CategoriesTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData("kind")]
+    [InlineData("isActive")]
+    public async Task Create_category_with_missing_required_field_returns_400_and_creates_nothing(string missing)
+    {
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        var body = new Dictionary<string, object?>
+        {
+            ["code"] = "PC",
+            ["name"] = "คอมพิวเตอร์",
+            ["kind"] = "HARDWARE",
+            ["usefulLifeYears"] = 3,
+            ["isActive"] = true,
+        };
+        body.Remove(missing);
+
+        var response = await staff.PostAsJsonAsync(Url, body, ApiJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await factory.QueryAsync(db => db.AssetCategories.Count())).Should().Be(0);
+    }
+
+    [Theory]
     [InlineData(0, 6, "usefulLifeYears")]
     [InlineData(51, 6, "usefulLifeYears")]
     [InlineData(3, 0, "maintenanceIntervalMonths")]

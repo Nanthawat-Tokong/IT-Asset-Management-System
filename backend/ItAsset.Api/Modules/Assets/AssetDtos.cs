@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ItAsset.Api.Modules.MasterData.Categories;
 
 namespace ItAsset.Api.Modules.Assets;
@@ -42,7 +43,7 @@ public sealed record CreateAssetRequest(
     Guid LocationId,
     Guid? DepartmentId,
     Guid? HolderUserId,
-    AssetStatus Status,
+    [property: JsonRequired] AssetStatus Status,
     DateOnly? NextMaintenanceDate,
     string? QrRaw,
     string? Notes) : IAssetFields;
@@ -96,7 +97,7 @@ public sealed record AssetDetailDto(
     string? DepartmentName,
     Guid? HolderUserId,
     string? HolderName,
-    AssetStatus Status,
+    [property: JsonRequired] AssetStatus Status,
     DateOnly? NextMaintenanceDate,
     string? QrRaw,
     string? Notes,
@@ -112,7 +113,7 @@ public sealed record AssetListItemDto(
     string Brand,
     string Model,
     string? SerialNumber,
-    AssetStatus Status,
+    [property: JsonRequired] AssetStatus Status,
     string LocationName,
     string? DepartmentName,
     string? HolderName,
