@@ -17,10 +17,11 @@ describe('visibleNav', () => {
     expect(paths).toContain('/maintenance')
     expect(paths).toContain('/dashboard')
     expect(paths).toContain('/reports')
+    expect(paths).toContain('/stock-counts')
   })
 
-  it('shows all thirteen pages to an admin (the eleven of Phase 2 plus dashboard and reports)', () => {
-    expect(visibleNav('ADMIN')).toHaveLength(13)
+  it('shows all fourteen pages to an admin (the eleven of Phase 2 plus dashboard, reports and stock counts)', () => {
+    expect(visibleNav('ADMIN')).toHaveLength(14)
   })
 })
 

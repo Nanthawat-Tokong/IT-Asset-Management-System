@@ -403,3 +403,44 @@ export interface ReportCatalogItem {
   title: string
   pdfOnly: boolean
 }
+
+export type StockCountStatus = 'OPEN' | 'CLOSED'
+export type StockCountResult = 'PENDING' | 'FOUND' | 'MISPLACED' | 'MISSING'
+export type ScanOutcome = 'FOUND' | 'MISPLACED' | 'ALREADY_SCANNED' | 'NOT_IN_COUNT' | 'NOT_FOUND'
+
+export interface StockCountDto {
+  id: string
+  name: string
+  fiscalYear: number
+  status: StockCountStatus
+  openedBy: string
+  openedAt: string
+  closedAt: string | null
+  total: number
+  pending: number
+  found: number
+  misplaced: number
+  missing: number
+}
+
+export interface StockCountItemDto {
+  assetId: string
+  assetCode: string
+  brand: string | null
+  model: string | null
+  serialNumber: string | null
+  expectedLocationId: string
+  expectedLocationName: string
+  result: StockCountResult
+  foundLocationId: string | null
+  foundLocationName: string | null
+  scannedAt: string | null
+}
+
+export interface ScanResultDto {
+  outcome: ScanOutcome
+  assetId: string | null
+  assetCode: string | null
+  assetName: string | null
+  rawText: string
+}

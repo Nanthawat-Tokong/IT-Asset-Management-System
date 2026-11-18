@@ -22,6 +22,9 @@ import { DashboardPage } from './features/dashboard/DashboardPage'
 import { ReportsPage } from './features/reports/ReportsPage'
 import { NotificationsPage } from './features/notifications/NotificationsPage'
 import { MyAssetsPage } from './features/me/MyAssetsPage'
+import { StockCountDetailPage } from './features/stockcount/StockCountDetailPage'
+import { StockCountListPage } from './features/stockcount/StockCountListPage'
+import { StockCountScanPage } from './features/stockcount/StockCountScanPage'
 import { UsersPage } from './features/users/UsersPage'
 import { AppLayout } from './layout/AppLayout'
 import { homePathFor } from './layout/nav'
@@ -61,6 +64,9 @@ export const routes: RouteObject[] = [
                       { path: '/assets/:id/edit', element: <AssetFormPage /> },
                       { path: '/loans', element: <LoanQueuePage /> },
                       { path: '/maintenance', element: <MaintenanceQueuePage /> },
+                      { path: '/stock-counts', element: <StockCountListPage /> },
+                      { path: '/stock-counts/:id', element: <StockCountDetailPage /> },
+                      { path: '/stock-counts/:id/scan', element: <StockCountScanPage /> },
                       { path: '/master/departments', element: <DepartmentsPage /> },
                       { path: '/master/locations', element: <LocationsPage /> },
                       { path: '/master/categories', element: <CategoriesPage /> },

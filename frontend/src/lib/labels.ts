@@ -69,3 +69,20 @@ export const disposalMethodLabel = {
   TRANSFER_OUT: 'โอนให้หน่วยงานอื่น',
   DESTROY: 'ทำลาย',
 } as const
+
+export const stockCountResultLabel = {
+  PENDING: 'ยังไม่ตรวจ',
+  FOUND: 'พบ',
+  MISPLACED: 'ผิดที่',
+  MISSING: 'ไม่พบ',
+} as const
+
+export const stockCountStatusLabel = { OPEN: 'กำลังตรวจนับ', CLOSED: 'ปิดรอบแล้ว' } as const
+
+export const scanOutcomeLabel = {
+  FOUND: 'พบ — ตรงสถานที่',
+  MISPLACED: 'พบ — แต่อยู่ผิดที่',
+  ALREADY_SCANNED: 'สแกนแล้ว',
+  NOT_IN_COUNT: 'ไม่อยู่ในรอบนี้',
+  NOT_FOUND: 'ไม่พบในระบบ',
+} as const
