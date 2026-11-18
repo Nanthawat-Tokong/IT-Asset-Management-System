@@ -1,0 +1,11 @@
+# OPT-IN for local development only. The spec keeps report-service off every host port; the base
+# docker-compose.yml honours that. When the API runs on the host (dotnet run) it cannot reach the
+# Docker network, so use this override to publish report-service on the loopback interface only:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d
+#
+# Never use it on a shared or production host: the token below is a development value.
+services:
+  report-service:
+    ports:
+      - "127.0.0.1:8081:8080"
