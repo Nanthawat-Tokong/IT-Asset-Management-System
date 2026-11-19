@@ -49,6 +49,8 @@ public sealed class LicenseKeyMaintenance(AppDbContext db, ILicenseKeyProtector 
 
     private sealed record AssetKeys(Guid Id, string? PlainText, string? Encrypted, string? Spec, string? QrRaw);
 
+    private sealed record RawScanRow(Guid Id, Guid AssetId, string RawScan);
+
     public async Task<LicenseKeyStatus> GetStatusAsync(CancellationToken ct)
     {
         int plainText = 0, encrypted = 0, notEncrypted = 0, textToMask = 0;
@@ -64,7 +66,12 @@ public sealed class LicenseKeyMaintenance(AppDbContext db, ILicenseKeyProtector 
             textToMask += NeedsMask(row, key) ? 1 : 0;
         }
 
-        return new LicenseKeyStatus(plainText, encrypted, notEncrypted, textToMask, await CountAuditRowsToMaskAsync(db, keys, ct));
+        return new LicenseKeyStatus(
+            plainText,
+            encrypted,
+            notEncrypted,
+            textToMask + await CountRawScansToMaskAsync(db, keys, ct),
+            await CountAuditRowsToMaskAsync(db, keys, ct));
     }
 
     /// <summary>Compares the live database with a restored copy and returns proof that they match.</summary>
@@ -122,9 +129,10 @@ public sealed class LicenseKeyMaintenance(AppDbContext db, ILicenseKeyProtector 
             textMasked += spec != row.Spec || qrRaw != row.QrRaw ? 1 : 0;
         }
 
+        var rawScansMasked = await MaskRawScansAsync(keys, ct);
         var auditRowsMasked = await MaskAuditRowsAsync(keys, ct);
-        var result = new LicenseKeyMigrationResult(encrypted, textMasked, auditRowsMasked, skipped);
-        if (encrypted + textMasked + auditRowsMasked > 0)
+        var result = new LicenseKeyMigrationResult(encrypted, textMasked + rawScansMasked, auditRowsMasked, skipped);
+        if (encrypted + textMasked + rawScansMasked + auditRowsMasked > 0)
         {
             db.AuditLogs.Add(new AuditLog
             {
@@ -183,7 +191,13 @@ public sealed class LicenseKeyMaintenance(AppDbContext db, ILicenseKeyProtector 
             textToMask += NeedsMask(row, key) ? 1 : 0;
         }
 
-        return new LicenseKeyVerification(count, notEncrypted, mismatched, unreadable, textToMask, await CountAuditRowsToMaskAsync(database, keys, ct));
+        return new LicenseKeyVerification(
+            count,
+            notEncrypted,
+            mismatched,
+            unreadable,
+            textToMask + await CountRawScansToMaskAsync(database, keys, ct),
+            await CountAuditRowsToMaskAsync(database, keys, ct));
     }
 
     private async Task EnsureBackupCoversCurrentDataAsync(LicenseKeyBackupManifest backup, CancellationToken ct)
@@ -323,6 +337,64 @@ public sealed class LicenseKeyMaintenance(AppDbContext db, ILicenseKeyProtector 
         }
 
         return count;
+    }
+
+    /// <summary>Stock count scans keep the text that was typed or scanned, so a key printed on a label can be there.</summary>
+    private async Task<int> MaskRawScansAsync(Dictionary<Guid, string> keys, CancellationToken ct)
+    {
+        var masked = 0;
+        await foreach (var row in ReadRawScansAsync(db, ct))
+        {
+            var raw = Mask(row.RawScan, keys.GetValueOrDefault(row.AssetId), AssetRules.MaxQrRawLength);
+            if (raw == row.RawScan)
+            {
+                continue;
+            }
+
+            // Only if the scan is still what was read: a concurrent change is never overwritten.
+            masked += await db.StockCountItems
+                .Where(i => i.Id == row.Id && i.RawScan == row.RawScan)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(i => i.RawScan, raw), ct);
+        }
+
+        return masked;
+    }
+
+    private static async Task<int> CountRawScansToMaskAsync(AppDbContext database, Dictionary<Guid, string> keys, CancellationToken ct)
+    {
+        var count = 0;
+        await foreach (var row in ReadRawScansAsync(database, ct))
+        {
+            count += Mask(row.RawScan, keys.GetValueOrDefault(row.AssetId), AssetRules.MaxQrRawLength) != row.RawScan ? 1 : 0;
+        }
+
+        return count;
+    }
+
+    private static async IAsyncEnumerable<RawScanRow> ReadRawScansAsync(AppDbContext database, [EnumeratorCancellation] CancellationToken ct)
+    {
+        var after = Guid.Empty;
+        while (true)
+        {
+            var batch = await database.StockCountItems.AsNoTracking()
+                .Where(i => i.RawScan != null && i.Id > after)
+                .OrderBy(i => i.Id)
+                .Take(BatchSize)
+                .Select(i => new RawScanRow(i.Id, i.AssetId, i.RawScan!))
+                .ToListAsync(ct);
+
+            foreach (var row in batch)
+            {
+                yield return row;
+            }
+
+            if (batch.Count < BatchSize)
+            {
+                yield break;
+            }
+
+            after = batch[^1].Id;
+        }
     }
 
     private static string? KeyOf(Dictionary<Guid, string> keys, string? entityId) =>

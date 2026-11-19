@@ -3,6 +3,8 @@ using ItAsset.Api.Infrastructure.Audit;
 using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Infrastructure.Security;
 using ItAsset.Api.Modules.Assets;
+using ItAsset.Api.Modules.StockCounts;
+using ItAsset.Api.Modules.Users;
 using ItAsset.Api.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -86,6 +88,36 @@ public class LicenseKeyMaintenanceTests(ApiFactory factory) : IAsyncLifetime
         var audit = await factory.QueryAsync(db => db.AuditLogs.AsNoTracking().Single(a => a.EntityId == entityId && a.Action == AuditAction.Create));
         audit.After.Should().NotContain(Secret);
         JsonNode.Parse(audit.After!)!["qrRaw"]!.GetValue<string>().Should().StartWith("License Key: ***");
+    }
+
+    [Fact]
+    public async Task Migration_masks_keys_left_in_stock_count_scans()
+    {
+        var asset = await OldAssetAsync();
+        var user = await factory.CreateUserAsync(UserRole.Staff);
+        await factory.ExecuteAsync(async db =>
+        {
+            var count = new StockCount { Name = "รอบทดสอบ", FiscalYear = 2026, OpenedBy = user.Id, OpenedAt = DateTimeOffset.UtcNow };
+            db.StockCounts.Add(count);
+            db.StockCountItems.Add(new StockCountItem
+            {
+                StockCountId = count.Id,
+                AssetId = asset.Id,
+                ExpectedLocationId = asset.LocationId,
+                Result = StockCountResult.Found,
+                RawScan = $"Serial Number: SN1\nLicense Key: {Secret}\nเครื่องนี้ {Secret}",
+            });
+            await db.SaveChangesAsync();
+        });
+
+        (await UseAsync(m => m.GetStatusAsync(CancellationToken.None))).TextToMask.Should().Be(1);
+
+        var result = await MigrateAsync();
+
+        result.TextMasked.Should().Be(1);
+        var scan = await factory.QueryAsync(db => db.StockCountItems.AsNoTracking().Single(i => i.AssetId == asset.Id).RawScan);
+        scan.Should().Be("Serial Number: SN1\nLicense Key: ***\nเครื่องนี้ ***");
+        (await UseAsync(m => m.VerifyAsync(CancellationToken.None))).IsComplete.Should().BeTrue();
     }
 
     [Fact]
