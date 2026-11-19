@@ -52,14 +52,33 @@ class StockCountReportTest extends ReportDbTestBase {
 
     @Test
     void foundItemsTakeNoSpaceInTheList() throws Exception {
-        for (int i = 0; i < 80; i++) {
-            String id = String.format("bbbbbbbb-0000-0000-0000-%012d", i);
-            asset(id, String.format("IT-9%05d", i), CAT, "SPARE", "2025-10-01", 30001);
-            item(id, "FOUND", LOC);
-        }
+        addFoundItems(80);
         byte[] pdf = render("stock-count-result", "pdf", Map.of("stockCountId", COUNT));
         try (org.apache.pdfbox.pdmodel.PDDocument doc = org.apache.pdfbox.pdmodel.PDDocument.load(pdf)) {
             assertThat(doc.getNumberOfPages()).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void foundItemsTakeNoRowsInTheSpreadsheet() throws Exception {
+        int before = lastRowOfSpreadsheet();
+        addFoundItems(80);
+
+        assertThat(lastRowOfSpreadsheet()).isEqualTo(before);
+    }
+
+    private int lastRowOfSpreadsheet() throws Exception {
+        byte[] xlsx = render("stock-count-result", "xlsx", Map.of("stockCountId", COUNT));
+        try (var wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(xlsx))) {
+            return wb.getSheetAt(0).getLastRowNum();
+        }
+    }
+
+    private static void addFoundItems(int count) throws Exception {
+        for (int i = 0; i < count; i++) {
+            String id = String.format("bbbbbbbb-0000-0000-0000-%012d", i);
+            asset(id, String.format("IT-9%05d", i), CAT, "SPARE", "2025-10-01", 30001);
+            item(id, "FOUND", LOC);
         }
     }
 }
