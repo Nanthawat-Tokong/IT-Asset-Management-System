@@ -3,8 +3,6 @@ package th.itasset.report;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.DriverManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,22 +10,9 @@ import org.junit.jupiter.api.Test;
 /** Runs the real init script (docker/postgres/init) against the test database and checks the role cannot write. */
 class ReadOnlyRoleTest extends ReportDbTestBase {
     @BeforeEach
-    void role() throws Exception {
+    void data() throws Exception {
         baseData();
         asset("aaaaaaaa-0000-0000-0000-000000000001", "IT-000001", CAT, "SPARE", "2025-10-01", 30001);
-        String script = Files.readString(Path.of("../docker/postgres/init/01-report-role.sql"))
-                .replace("DATABASE itasset", "DATABASE " + DB.getDatabaseName())
-                .replace("ROLE itasset", "ROLE " + DB.getUsername());
-        try (var c = connection(); var s = c.createStatement()) {
-            s.execute("DROP OWNED BY report_ro");
-            s.execute("DROP ROLE IF EXISTS report_ro");
-        } catch (Exception ignored) {
-            // first run: the role does not exist yet
-        }
-        try (var c = connection(); var s = c.createStatement()) {
-            s.execute(script);
-            s.execute("GRANT SELECT ON ALL TABLES IN SCHEMA public TO report_ro"); // tables created before the role in this test
-        }
     }
 
     private java.sql.Connection asReportRole() throws Exception {
@@ -57,6 +42,32 @@ class ReadOnlyRoleTest extends ReportDbTestBase {
             }) {
                 assertThatThrownBy(() -> s.execute(sql)).as(sql).hasMessageMatching("(?s).*(permission denied|must be owner).*");
             }
+        }
+    }
+
+    @Test
+    void theReportRoleCannotReadSecrets() throws Exception {
+        try (var c = asReportRole(); var s = c.createStatement()) {
+            for (String sql : new String[] {
+                "SELECT password_hash FROM users",
+                "SELECT * FROM users",
+                "SELECT license_key FROM assets",
+                "SELECT * FROM assets",
+                "SELECT count(*) FROM audit_logs",
+                "SELECT count(*) FROM refresh_tokens",
+                "SELECT count(*) FROM notifications",
+                "SELECT count(*) FROM system_settings",
+            }) {
+                assertThatThrownBy(() -> s.executeQuery(sql)).as(sql).hasMessageContaining("permission denied");
+            }
+        }
+    }
+
+    @Test
+    void theReportRoleStillReadsWhatTheReportsNeed() throws Exception {
+        try (var c = asReportRole(); var s = c.createStatement()) {
+            assertThat(s.executeQuery("SELECT id, full_name FROM users").next() || true).isTrue();
+            assertThat(s.executeQuery("SELECT asset_code, brand, qr_raw, purchase_price FROM assets").next()).isTrue();
         }
     }
 }

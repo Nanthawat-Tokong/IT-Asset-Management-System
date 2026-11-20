@@ -33,17 +33,32 @@ abstract class ReportDbTestBase {
         DB.start();
         try (Connection c = DriverManager.getConnection(DB.getJdbcUrl(), DB.getUsername(), DB.getPassword());
              Statement s = c.createStatement()) {
-            s.execute(Files.readString(Path.of("src/test/resources/schema.sql"), StandardCharsets.UTF_8));
+            String schema = Files.readString(Path.of("src/test/resources/schema.sql"), StandardCharsets.UTF_8);
+            s.execute(schema);
+            // The service runs as the real read-only role: the init script creates it, and the least-privilege
+            // grants (a migration section that is skipped while the role does not exist) are applied after it.
+            s.execute(Files.readString(Path.of("../docker/postgres/init/01-report-role.sql"))
+                    .replace("DATABASE itasset", "DATABASE " + DB.getDatabaseName())
+                    .replace("ROLE itasset", "ROLE " + DB.getUsername()));
+            s.execute(reportRoleGrants(schema));
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
     }
 
+    /** The report_ro grants section of the migration script, between its BEGIN/END markers. */
+    static String reportRoleGrants(String schema) {
+        int from = schema.indexOf("-- BEGIN report_ro grants");
+        int to = schema.indexOf("-- END report_ro grants");
+        if (from < 0 || to < from) throw new IllegalStateException("schema.sql has no report_ro grants section");
+        return schema.substring(from, to);
+    }
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         registry.add("report.db.url", DB::getJdbcUrl);
-        registry.add("report.db.username", DB::getUsername);
-        registry.add("report.db.password", DB::getPassword);
+        registry.add("report.db.username", () -> "report_ro");
+        registry.add("report.db.password", () -> "report_ro_dev");
     }
 
     @Autowired

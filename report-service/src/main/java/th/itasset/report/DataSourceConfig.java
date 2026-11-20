@@ -16,6 +16,9 @@ public class DataSourceConfig {
             @Value("${report.db.url}") String url,
             @Value("${report.db.username}") String user,
             @Value("${report.db.password}") String password) {
+        // The PostgreSQL driver opens every session in the JVM default time zone (it overrides any `options`),
+        // so the default must be Bangkok before the first connection: current_date and ::date then match the API.
+        ReportTimeZone.apply();
         DriverManagerDataSource ds = new DriverManagerDataSource(url, user, password);
         java.util.Properties props = new java.util.Properties();
         props.setProperty("options", "-c default_transaction_read_only=on");

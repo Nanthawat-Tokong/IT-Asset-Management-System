@@ -4,5 +4,6 @@
 CREATE ROLE report_ro LOGIN PASSWORD 'report_ro_dev' NOSUPERUSER NOCREATEDB NOCREATEROLE;
 GRANT CONNECT ON DATABASE itasset TO report_ro;
 GRANT USAGE ON SCHEMA public TO report_ro;
--- Tables and views are created later by the API's migrations (as the itasset user): they become readable automatically.
-ALTER DEFAULT PRIVILEGES FOR ROLE itasset IN SCHEMA public GRANT SELECT ON TABLES TO report_ro;
+-- No table privileges here on purpose. The API's migrations (ReportRoleLeastPrivilege and later ones)
+-- grant SELECT only on the tables and columns the reports need, so password hashes, tokens, the audit
+-- log and licence keys are unreadable. A new report that needs a new table needs a migration with its GRANT.
