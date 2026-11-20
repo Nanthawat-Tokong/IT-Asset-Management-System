@@ -9,20 +9,28 @@ public sealed class RecordingEmailSender : IEmailSender
 
     public bool Fail { get; set; }
 
-    public Task SendAsync(string to, string subject, string body, CancellationToken ct)
+    /// <summary>Runs while a send is in progress, so a test can look at what is stored at that moment.</summary>
+    public Func<Task>? OnSend { get; set; }
+
+    public async Task SendAsync(string to, string subject, string body, CancellationToken ct)
     {
+        if (OnSend is { } hook)
+        {
+            await hook();
+        }
+
         if (Fail)
         {
             throw new InvalidOperationException("smtp down");
         }
 
         Sent.Add((to, subject, body));
-        return Task.CompletedTask;
     }
 
     public void Reset()
     {
         Sent.Clear();
         Fail = false;
+        OnSend = null;
     }
 }

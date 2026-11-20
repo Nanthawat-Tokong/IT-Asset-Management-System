@@ -18,6 +18,8 @@ public sealed class AlertScanService(AppDbContext db, NotificationService notifi
     public const string ThresholdsKey = "alert.thresholds_days";
     public const string RunTimeKey = "alert.daily_run_time";
     public const string RecipientRoleKey = "alert.email_recipients_role";
+    /// <summary>Thai calendar date (yyyy-MM-dd) of the last finished daily run; lets a restart make up a missed run.</summary>
+    public const string LastRunKey = "alert.last_run_date";
     public static readonly TimeOnly DefaultRunTime = new(7, 0);
     private static readonly int[] DefaultThresholds = [90, 30, 7];
 
@@ -68,25 +70,37 @@ public sealed class AlertScanService(AppDbContext db, NotificationService notifi
         }
 
         var keys = candidates.Select(c => c.Key).Distinct().ToList();
-        var existing = (await db.Notifications.AsNoTracking()
-                .Where(n => n.DedupKey != null && keys.Contains(n.DedupKey))
-                .Select(n => new { n.UserId, n.DedupKey }).ToListAsync(ct))
-            .Select(n => (n.UserId, n.DedupKey!)).ToHashSet();
-
-        var created = 0;
-        foreach (var c in candidates)
+        // Two instances scanning at the same moment can both decide an alert is new; the unique index
+        // (user_id, dedup_key) lets only one win. The loser reloads what exists and saves only what is still missing.
+        for (var attempt = 0; ; attempt++)
         {
-            if (!existing.Add((c.UserId, c.Key)))
+            var existing = (await db.Notifications.AsNoTracking()
+                    .Where(n => n.DedupKey != null && keys.Contains(n.DedupKey))
+                    .Select(n => new { n.UserId, n.DedupKey }).ToListAsync(ct))
+                .Select(n => (n.UserId, n.DedupKey!)).ToHashSet();
+
+            var created = 0;
+            foreach (var c in candidates)
             {
-                continue;
+                if (!existing.Add((c.UserId, c.Key)))
+                {
+                    continue;
+                }
+
+                notifications.StageForUser(c.UserId, c.Type, c.AssetId, c.Message, c.Link, c.Key, emailPending: c.Mail);
+                created++;
             }
 
-            notifications.StageForUser(c.UserId, c.Type, c.AssetId, c.Message, c.Link, c.Key, emailPending: c.Mail);
-            created++;
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                return created;
+            }
+            catch (DbUpdateException ex) when (attempt < 2 && ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+            {
+                db.ChangeTracker.Clear();
+            }
         }
-
-        await db.SaveChangesAsync(ct);
-        return created;
 
         void Add(NotificationType type, string label, Guid assetId, string code, DateOnly? target)
         {
@@ -120,6 +134,30 @@ public sealed class AlertScanService(AppDbContext db, NotificationService notifi
         return raw is not null && TimeOnly.TryParseExact(raw, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var t)
             ? t
             : fallback ?? DefaultRunTime;
+    }
+
+    public static async Task<DateOnly?> ReadLastRunAsync(AppDbContext db, CancellationToken ct)
+    {
+        var raw = await db.SystemSettings.AsNoTracking().Where(s => s.Key == LastRunKey).Select(s => s.Value).SingleOrDefaultAsync(ct);
+        return raw is not null && DateOnly.TryParseExact(raw, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d)
+            ? d
+            : null;
+    }
+
+    public static async Task WriteLastRunAsync(AppDbContext db, DateOnly date, CancellationToken ct)
+    {
+        var value = date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var row = await db.SystemSettings.SingleOrDefaultAsync(s => s.Key == LastRunKey, ct);
+        if (row is null)
+        {
+            db.SystemSettings.Add(new SystemSetting { Key = LastRunKey, Value = value });
+        }
+        else
+        {
+            row.Value = value;
+        }
+
+        await db.SaveChangesAsync(ct);
     }
 
     /// <summary>"STAFF" = every admin and staff member is mailed (default); "ADMIN" = admins only.</summary>

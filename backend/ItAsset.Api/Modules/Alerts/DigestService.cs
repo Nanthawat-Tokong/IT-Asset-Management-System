@@ -10,7 +10,7 @@ public sealed class DigestService(AppDbContext db, IEmailSender email, TimeProvi
 {
     public async Task<int> SendPendingAsync(CancellationToken ct)
     {
-        var pending = await db.Notifications.Where(n => n.EmailPending).OrderBy(n => n.CreatedAt).ToListAsync(ct);
+        var pending = await db.Notifications.AsNoTracking().Where(n => n.EmailPending).OrderBy(n => n.CreatedAt).ToListAsync(ct);
         if (pending.Count == 0)
         {
             return 0;
@@ -28,11 +28,17 @@ public sealed class DigestService(AppDbContext db, IEmailSender email, TimeProvi
             if (!user.IsActive || string.IsNullOrWhiteSpace(user.Email))
             {
                 // Nobody to mail: the in-app notification stays, but it is not retried every day.
-                foreach (var n in group)
-                {
-                    n.EmailPending = false;
-                }
+                await SetPendingAsync(group.Select(n => n.Id).ToList(), false, ct);
+                continue;
+            }
 
+            var ids = group.Select(n => n.Id).ToList();
+            // Claim the rows before sending: if anything after the send fails, the email is never sent twice, and a
+            // second instance running at the same moment finds nothing left to claim. A failed send gives them back.
+            var claimed = await db.Notifications.Where(n => ids.Contains(n.Id) && n.EmailPending)
+                .ExecuteUpdateAsync(s => s.SetProperty(n => n.EmailPending, false), ct);
+            if (claimed == 0)
+            {
                 continue;
             }
 
@@ -49,18 +55,21 @@ public sealed class DigestService(AppDbContext db, IEmailSender email, TimeProvi
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogWarning(ex, "Digest email failed for one recipient; it will be retried on the next run");
+                await SetPendingAsync(ids, true, ct);
                 continue;
             }
-
-            foreach (var n in group)
+            catch (OperationCanceledException)
             {
-                n.EmailPending = false;
+                await SetPendingAsync(ids, true, CancellationToken.None);
+                throw;
             }
 
             sent++;
         }
 
-        await db.SaveChangesAsync(ct);
         return sent;
     }
+
+    private Task<int> SetPendingAsync(List<Guid> ids, bool pending, CancellationToken ct) =>
+        db.Notifications.Where(n => ids.Contains(n.Id)).ExecuteUpdateAsync(s => s.SetProperty(n => n.EmailPending, pending), ct);
 }
