@@ -33,5 +33,10 @@ commit.
       configuration; disabled by default; test double in tests; failures never block e-mail.
 
 ## 6.5 Offline stock-count scanning
-- [ ] The scan page queues scans in IndexedDB when offline and sends them in order when back online; each scan
-      carries a client id so a resend is accepted once.
+- [x] The scan page keeps scans made offline (or that cannot reach the server) on the phone and sends them in
+      order when back online, every 15 s while any wait, or on "ส่งตอนนี้"; a refused scan is dropped and shown.
+      Decided while building: localStorage instead of IndexedDB (a few small records; works in every browser and in
+      tests); no client id, because the server already answers a repeated scan with ALREADY_SCANNED and changes
+      nothing; licence keys are masked before a scan is stored on the phone.
+- [x] Scans carry the time they were made (`scannedAt`), clamped by the server to the round (opening time .. now).
+- [x] Review L5: one AudioContext for the page, so iOS keeps beeping.

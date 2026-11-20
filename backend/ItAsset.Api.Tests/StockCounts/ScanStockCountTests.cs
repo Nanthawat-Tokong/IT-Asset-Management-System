@@ -39,6 +39,31 @@ public class ScanStockCountTests(ApiFactory factory) : IAsyncLifetime
     private Task<StockCountItem> ItemAsync(Guid countId, Guid assetId) =>
         factory.QueryAsync(db => db.StockCountItems.AsNoTracking().Single(i => i.StockCountId == countId && i.AssetId == assetId));
 
+    /// <summary>A scan made offline and sent later keeps the time it was made, within the round's own time.</summary>
+    [Theory]
+    [InlineData(-30, -30)]
+    [InlineData(+30, 0)]
+    [InlineData(-24 * 60, null)]
+    public async Task A_scan_sent_later_keeps_the_time_it_was_made(int minutesFromNow, int? expectedMinutesFromNow)
+    {
+        var asset = await factory.Data.CreateAssetAsync(a => a.LocationId = _room1.Id);
+        factory.Clock.Now = factory.Clock.Now.AddHours(-1);
+        var (_, countId) = await OpenRoundAsync();
+        var opened = factory.Clock.Now;
+        factory.Clock.Now = factory.Clock.Now.AddHours(1);
+        var now = factory.Clock.Now;
+        // A fresh sign-in: the first one's access token has expired during the hour.
+        var client = await factory.CreateClientAsAsync(UserRole.Staff);
+
+        var response = await client.PostAsJsonAsync($"/api/v1/stock-counts/{countId}/scans",
+            new { text = asset.AssetCode, locationId = _room1.Id, scannedAt = now.AddMinutes(minutesFromNow) }, ApiJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        // In the future: now. Before the round opened: the opening time.
+        var expected = expectedMinutesFromNow is { } m ? now.AddMinutes(m) : opened;
+        (await ItemAsync(countId, asset.Id)).ScannedAt.Should().BeCloseTo(expected, TimeSpan.FromSeconds(1));
+    }
+
     [Theory]
     [InlineData("code")]
     [InlineData("url")]

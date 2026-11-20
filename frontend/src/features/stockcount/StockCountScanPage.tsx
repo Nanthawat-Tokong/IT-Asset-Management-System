@@ -6,20 +6,26 @@ import { PageHeader } from '../../components/PageHeader'
 import { QrScanDialog } from '../../components/QrScanDialog'
 import { Spinner } from '../../components/Spinner'
 import { inputClass, linkButton, primaryButton, secondaryButton } from '../../components/styles'
+import { ApiError } from '../../lib/api'
 import { errorMessage } from '../../lib/forms'
 import { scanOutcomeLabel } from '../../lib/labels'
 import type { ScanResultDto } from '../../types/api'
 import { useAssetList } from '../assets/api'
 import { ALL_OPTIONS, locationHooks } from '../masterdata/hooks'
-import { useScan, useStockCount } from './api'
+import { useOfflineScans, useScan, useStockCount } from './api'
+
+// One context for the page: iOS allows only a few and stops sounding when a new one is made for every beep.
+let audio: AudioContext | null = null
 
 /** Short beep and vibration so staff can keep their eyes on the shelf. Both are best effort. */
-function feedback(outcome: ScanResultDto['outcome']) {
+function feedback(outcome: ScanResultDto['outcome'] | 'QUEUED') {
   try {
     navigator.vibrate?.(outcome === 'FOUND' ? 80 : [80, 60, 80])
     const Audio = globalThis.AudioContext
     if (!Audio) return
-    const context = new Audio()
+    audio ??= new Audio()
+    const context = audio
+    void context.resume?.()
     const oscillator = context.createOscillator()
     oscillator.frequency.value = outcome === 'FOUND' ? 880 : 330
     oscillator.connect(context.destination)
@@ -65,6 +71,7 @@ export function StockCountScanPage() {
   const [locationId, setLocationId] = useState('')
   const [scanning, setScanning] = useState(false)
   const [last, setLast] = useState<ScanResultDto | null>(null)
+  const offline = useOfflineScans()
 
   if (count.isLoading) return <Spinner />
   if (count.error || !count.data) {
@@ -84,6 +91,18 @@ export function StockCountScanPage() {
 
   const submit = (text: string) => {
     setScanning(false)
+    const scannedAt = new Date().toISOString()
+    // No signal: keep the scan on the phone and send it later, instead of losing it.
+    const keep = () => {
+      offline.keep({ countId: id, text, locationId, scannedAt })
+      setLast(null)
+      feedback('QUEUED')
+      toast.info('ไม่มีสัญญาณ บันทึกไว้ในเครื่องแล้ว จะส่งให้เองเมื่อกลับมาออนไลน์')
+    }
+    if (!navigator.onLine) {
+      keep()
+      return
+    }
     scan.mutate(
       { text, locationId },
       {
@@ -91,7 +110,7 @@ export function StockCountScanPage() {
           setLast(result)
           feedback(result.outcome)
         },
-        onError: (error) => toast.error(errorMessage(error)),
+        onError: (error) => (error instanceof ApiError ? toast.error(errorMessage(error)) : keep()),
       },
     )
   }
@@ -126,6 +145,28 @@ export function StockCountScanPage() {
         <p className="text-sm text-slate-600">
           ตรวจแล้ว {count.data.total - count.data.pending} / {count.data.total} รายการ
         </p>
+
+        {offline.waiting > 0 && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-300 bg-blue-50 p-3 text-sm">
+            <span>{`รอส่ง ${offline.waiting} รายการ (บันทึกไว้ในเครื่อง จะส่งเองเมื่อมีสัญญาณ)`}</span>
+            <button type="button" className={linkButton} onClick={() => void offline.flush()}>
+              ส่งตอนนี้
+            </button>
+          </div>
+        )}
+        {offline.failures.length > 0 && (
+          <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm">
+            <p className="font-semibold">{`ส่งไม่สำเร็จ ${offline.failures.length} รายการ`}</p>
+            <ul className="list-disc pl-5">
+              {offline.failures.map((message, index) => (
+                <li key={index}>{message}</li>
+              ))}
+            </ul>
+            <button type="button" className={linkButton} onClick={offline.clearFailures}>
+              ปิด
+            </button>
+          </div>
+        )}
 
         {last && (
           <div role="status" className={`rounded-md border p-3 ${good ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50'}`}>

@@ -25,7 +25,8 @@ public enum ScanOutcome
     NotFound,
 }
 
-public sealed record ScanRequest(string? Text, Guid? LocationId);
+/// <summary><see cref="ScannedAt"/>: when the phone made the scan, for scans queued offline and sent later.</summary>
+public sealed record ScanRequest(string? Text, Guid? LocationId, DateTimeOffset? ScannedAt = null);
 
 /// <summary>What a scan did. <see cref="RawText"/> is the scanned text with any license key masked.</summary>
 public sealed record ScanResultDto(

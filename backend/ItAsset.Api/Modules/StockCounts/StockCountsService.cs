@@ -157,6 +157,8 @@ public sealed class StockCountsService(
 
         var result = item.ExpectedLocationId == locationId ? StockCountResult.Found : StockCountResult.Misplaced;
         var now = timeProvider.GetUtcNow();
+        // A phone's clock is not trusted beyond the round itself: never later than now, never before it opened.
+        var scannedAt = request.ScannedAt is { } at ? (at > now ? now : at < count.OpenedAt ? count.OpenedAt : at) : now;
         // The change and its audit entry are saved together or not at all.
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         // Only a still-pending item can be scanned; a second (or racing) scan changes nothing.
@@ -167,7 +169,7 @@ public sealed class StockCountsService(
                 .SetProperty(i => i.Result, result)
                 .SetProperty(i => i.FoundLocationId, locationId)
                 .SetProperty(i => i.ScannedBy, actor.Id)
-                .SetProperty(i => i.ScannedAt, now)
+                .SetProperty(i => i.ScannedAt, scannedAt)
                 .SetProperty(i => i.RawScan, raw)
                 .SetProperty(i => i.UpdatedAt, now)
                 .SetProperty(i => i.UpdatedBy, actor.Id), ct);
