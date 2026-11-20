@@ -64,7 +64,10 @@ services:
       Smtp__Password: ${SMTP_PASSWORD:-}
       # Requests reach the API only through Caddy on the edge network: trust its X-Forwarded-For.
       ForwardedHeaders__KnownNetworks__0: ${EDGE_SUBNET:-172.30.0.0/24}
+      Attachments__Root: /data/attachments
       TZ: Asia/Bangkok
+    volumes:
+      - attachments:/data/attachments
     depends_on:
       postgres:
         condition: service_healthy
@@ -104,6 +107,7 @@ services:
     volumes:
       - ./backups:/backups
       - ./backup.sh:/backup.sh:ro
+      - attachments:/attachments:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -121,5 +125,6 @@ networks:
 
 volumes:
   pgdata:
+  attachments:
   caddy_data:
   caddy_config:

@@ -308,6 +308,67 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("assets", (string)null);
                 });
 
+            modelBuilder.Entity("ItAsset.Api.Modules.Attachments.AssetAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("file_name");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("storage_key");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_attachments");
+
+                    b.HasIndex("AssetId")
+                        .HasDatabaseName("ix_asset_attachments_asset_id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asset_attachments_storage_key");
+
+                    b.ToTable("asset_attachments", (string)null);
+                });
+
             modelBuilder.Entity("ItAsset.Api.Modules.Auth.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1433,6 +1494,18 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                     b.Navigation("Location");
 
                     b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.Attachments.AssetAttachment", b =>
+                {
+                    b.HasOne("ItAsset.Api.Modules.Assets.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_attachments_assets_asset_id");
+
+                    b.Navigation("Asset");
                 });
 
             modelBuilder.Entity("ItAsset.Api.Modules.Auth.RefreshToken", b =>

@@ -586,3 +586,28 @@ VALUES ('20261120012802_ReportRoleLeastPrivilege', '10.0.15');
 
 COMMIT;
 
+START TRANSACTION;
+CREATE TABLE asset_attachments (
+    id uuid NOT NULL,
+    asset_id uuid NOT NULL,
+    file_name character varying(200) NOT NULL,
+    content_type character varying(100) NOT NULL,
+    size_bytes bigint NOT NULL,
+    storage_key character varying(200) NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    created_by uuid,
+    updated_by uuid,
+    CONSTRAINT pk_asset_attachments PRIMARY KEY (id),
+    CONSTRAINT fk_asset_attachments_assets_asset_id FOREIGN KEY (asset_id) REFERENCES assets (id) ON DELETE RESTRICT
+);
+
+CREATE INDEX ix_asset_attachments_asset_id ON asset_attachments (asset_id);
+
+CREATE UNIQUE INDEX ix_asset_attachments_storage_key ON asset_attachments (storage_key);
+
+INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+VALUES ('20261120033026_AssetAttachments', '10.0.15');
+
+COMMIT;
+

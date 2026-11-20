@@ -18,10 +18,10 @@ commit.
 - [x] Web page `/assets/import`: download the template, check a file, see row errors, then import.
 
 ## 6.2 Attachments (photos and documents)
-- [ ] Table `asset_attachments` (metadata) with files on a volume (`Attachments:Root`), never under the web root.
-- [ ] Upload (staff; jpg/png/webp/pdf by content sniffing, ≤ 10 MB), list, download (staff, and the holder of the
+- [x] Table `asset_attachments` (metadata) with files on a volume (`Attachments:Root`), never under the web root.
+- [x] Upload (staff; jpg/png/webp/pdf by content sniffing, ≤ 10 MB), list, download (staff, and the holder of the
       asset), delete (staff); audit every upload and delete.
-- [ ] Asset page: attachments panel with image thumbnails.
+- [x] Asset page: attachments panel with image thumbnails.
 
 ## 6.3 Sign-in with the organisation directory (LDAP / Active Directory)
 - [ ] `LdapAuthProvider` behind the existing `IAuthProvider`: bind as the user, optional group → role mapping,

@@ -42,7 +42,7 @@ describe('AssetByCodeRedirect', () => {
   })
 
   it('shows a general user their own asset, read only', async () => {
-    const fetchMock = mockFetch(() => jsonResponse(myAsset))
+    const fetchMock = mockFetch((path) => jsonResponse(path.endsWith('/attachments') ? [] : myAsset))
 
     const { router } = renderRoutes(routes, '/a/IT-000001', fakeAuth('USER'))
 
@@ -53,8 +53,14 @@ describe('AssetByCodeRedirect', () => {
     expect(screen.getByText('31 มี.ค. 2571')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'แก้ไข' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /บันทึก|แก้ไข|เปลี่ยน/ })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('แนบไฟล์')).not.toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/a/IT-000001')
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/v1/me/assets/by-code/IT-000001'])
+    // Only the holder's own endpoints: the asset and its attachments, never a staff address.
+    await screen.findByText('ยังไม่มีไฟล์แนบ')
+    expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([
+      '/api/v1/me/assets/by-code/IT-000001',
+      '/api/v1/me/assets/by-code/IT-000001/attachments',
+    ])
   })
 
   it('gives a general user one message for anything that is not theirs', async () => {

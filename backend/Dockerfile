@@ -11,6 +11,8 @@ RUN dotnet publish backend/ItAsset.Api/ItAsset.Api.csproj -c Release -o /app --n
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
+# Attachments volume: created here so a new named volume starts out writable by the non-root user.
+RUN mkdir -p /data/attachments && chown "$APP_UID" /data/attachments
 # The image's built-in non-root user.
 USER $APP_UID
 ENV ASPNETCORE_URLS=http://+:8080 \

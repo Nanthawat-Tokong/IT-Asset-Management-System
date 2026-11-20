@@ -15,6 +15,7 @@ import { useAuditLogs } from '../audit/api'
 import { AuditLogTable } from '../audit/AuditLogTable'
 import { AssetActionDialog, type AssetActionKind } from '../movements/AssetActionDialogs'
 import { MaintenanceTab } from '../maintenance/MaintenanceTab'
+import { AttachmentsPanel } from '../attachments/AttachmentsPanel'
 import { MovementsTab } from '../movements/MovementsTab'
 import { DepreciationTab } from '../lifecycle/DepreciationTab'
 import { DisposeDialog } from '../lifecycle/DisposeDialog'
@@ -24,7 +25,7 @@ import { todayInBangkok, warrantyTone, warrantyToneClass } from './warranty'
 
 const HISTORY_PAGE_SIZE = 50
 
-type Tab = 'info' | 'movements' | 'maintenance' | 'depreciation' | 'history'
+type Tab = 'info' | 'files' | 'movements' | 'maintenance' | 'depreciation' | 'history'
 
 function formatPrice(price: number | null): string {
   return price === null
@@ -127,6 +128,7 @@ export function AssetDetailPage() {
   const canSeeHistory = user?.role === 'ADMIN'
   const tabs: [Tab, string][] = [
     ['info', 'ข้อมูล'],
+    ['files', 'รูปภาพและเอกสาร'],
     ['movements', 'ความเคลื่อนไหว'],
     ['maintenance', 'ซ่อม/บำรุงรักษา'],
     ['depreciation', 'ค่าเสื่อมราคา'],
@@ -189,7 +191,9 @@ export function AssetDetailPage() {
       {disposing && <DisposeDialog asset={item} onClose={() => setDisposing(false)} />}
       {dialog && <AssetActionDialog asset={item} kind={dialog} onClose={() => setDialog(null)} />}
 
-      {tab === 'movements' ? (
+      {tab === 'files' ? (
+        <AttachmentsPanel assetId={item.id} />
+      ) : tab === 'movements' ? (
         <MovementsTab assetId={item.id} />
       ) : tab === 'maintenance' ? (
         <MaintenanceTab asset={item} />

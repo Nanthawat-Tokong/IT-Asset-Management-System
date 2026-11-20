@@ -6,6 +6,7 @@ import { ApiError } from '../../lib/api'
 import { formatThaiDate } from '../../lib/dates'
 import { errorMessage } from '../../lib/forms'
 import { useMyAssetByCode } from '../assets/api'
+import { AttachmentsPanel } from '../attachments/AttachmentsPanel'
 import { todayInBangkok, warrantyTone, warrantyToneClass } from '../assets/warranty'
 
 /** What a general user sees after scanning the QR label on an asset they hold. Read only. */
@@ -59,6 +60,9 @@ export function MyAssetDetail({ code }: { code: string | undefined }) {
           </dd>
         </div>
       </dl>
+      <div className="mt-4">
+        <AttachmentsPanel assetCode={item.assetCode} readOnly />
+      </div>
     </>
   )
 }

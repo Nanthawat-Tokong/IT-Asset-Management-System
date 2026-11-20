@@ -41,12 +41,19 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string ConnectionString => _database.GetConnectionString();
 
+    /// <summary>Where uploaded attachments are written during the run; removed afterwards.</summary>
+    public string AttachmentsRoot { get; } = Path.Combine(Path.GetTempPath(), $"itasset-attachments-{Guid.NewGuid():N}");
+
     public Task InitializeAsync() => _database.StartAsync();
 
     async Task IAsyncLifetime.DisposeAsync()
     {
         await base.DisposeAsync();
         await _database.DisposeAsync();
+        if (Directory.Exists(AttachmentsRoot))
+        {
+            Directory.Delete(AttachmentsRoot, recursive: true);
+        }
     }
 
     /// <summary>Empties every table and resets the clock. Each test class calls this before each test.</summary>
@@ -209,6 +216,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ReportService:QrBaseUrl", "https://assets.example.test");
         builder.UseSetting("LicenseKeys:ActiveKeyId", "1");
         builder.UseSetting("LicenseKeys:Keys:1", LicenseEncryptionKey);
+        builder.UseSetting("Attachments:Root", AttachmentsRoot);
 
         builder.ConfigureTestServices(services =>
         {

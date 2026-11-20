@@ -31,7 +31,7 @@ afterEach(() => vi.restoreAllMocks())
 
 function render(onImport: (dryRun: boolean, body: FormData) => Response) {
   const fetchMock = mockFetch((path, init) => {
-    if (path === '/api/v1/assets/import/template') return new Response(new Blob(['x']), { status: 200 })
+    if (path === '/api/v1/assets/import/template') return new Response('xlsx', { status: 200 })
     if (path.startsWith('/api/v1/assets/import?')) return onImport(path.includes('dryRun=true'), init.body as FormData)
     if (path.startsWith('/api/v1/notifications')) return jsonResponse({ count: 0 })
     return undefined
