@@ -5,6 +5,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 mkdir -p .dev
+# macOS has no setsid: fall back to perl, which makes the process its own group leader too.
+if command -v setsid >/dev/null 2>&1; then NEWSESSION=(setsid); else NEWSESSION=(perl -e 'use POSIX; POSIX::setsid(); exec @ARGV' --); fi
 COMPOSE=(docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml)
 
 wait_for() { # description, timeout seconds, command...
@@ -33,7 +35,7 @@ if [ -f .dev/api.pid ] && kill -0 "$(cat .dev/api.pid)" 2>/dev/null; then
 else
   # The inner shell records its own pid, then execs: that pid is the leader of the new process group
   # (dev-down.sh kills the group so child processes die too).
-  ASPNETCORE_ENVIRONMENT=Development setsid bash -c 'echo $$ >"$0"; exec dotnet run --project backend/ItAsset.Api --launch-profile http' \
+  ASPNETCORE_ENVIRONMENT=Development "${NEWSESSION[@]}" bash -c 'echo $$ >"$0"; exec dotnet run --project backend/ItAsset.Api --launch-profile http' \
     "$ROOT/.dev/api.pid" >.dev/api.log 2>&1 &
 fi
 wait_for "API" 180 bash -c "$(declare -f http_up); http_up http://localhost:5080/api/v1/health"
@@ -43,7 +45,7 @@ if [ -f .dev/web.pid ] && kill -0 "$(cat .dev/web.pid)" 2>/dev/null; then
   echo "  Web already running (pid $(cat .dev/web.pid))"
 else
   (cd frontend && { [ -d node_modules ] || npm ci; })
-  (cd frontend && setsid bash -c 'echo $$ >"$0"; exec npm run dev -- --host 127.0.0.1' "$ROOT/.dev/web.pid" >"$ROOT/.dev/web.log" 2>&1 &)
+  (cd frontend && "${NEWSESSION[@]}" bash -c 'echo $$ >"$0"; exec npm run dev -- --host 127.0.0.1' "$ROOT/.dev/web.pid" >"$ROOT/.dev/web.log" 2>&1 &)
 fi
 wait_for "web" 60 bash -c "$(declare -f http_up); http_up http://localhost:5173/"
 

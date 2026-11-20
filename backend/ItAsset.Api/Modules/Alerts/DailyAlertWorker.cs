@@ -53,8 +53,8 @@ public sealed class DailyAlertWorker(
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Daily alert run failed; trying again tomorrow");
-                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+                logger.LogError(ex, "Daily alert run failed; trying again in a few minutes");
+                await Task.Delay(RecheckEvery, timeProvider, stoppingToken);
             }
         }
     }

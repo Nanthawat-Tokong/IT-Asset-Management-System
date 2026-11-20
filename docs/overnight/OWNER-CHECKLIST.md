@@ -13,7 +13,13 @@
 - [ ] **กฎค่าเสื่อมราคา** — ยืนยันกับเจ้าหน้าที่การเงิน: คิดรายวันตามปีงบประมาณ นับวันซื้อและวันจำหน่ายรวม มูลค่าคงเหลือขั้นต่ำ 1 บาท (Decision 14)
 - [ ] **ฟอนต์ไทยของรายงาน** — ใช้ Sarabun (SIL OFL) แทน TH Sarabun New เพราะไม่มี TTF ในแหล่งที่อนุญาต ถ้าต้องการ TH Sarabun New ให้วางไฟล์ TTF ทับใน `report-service/src/main/resources/fonts`
 - [ ] **license key plaintext** — ตั้ง `LicenseKeys__KeepPlaintextCopy=false` ใน Production หลัง `verify` ผ่าน (Decision 1)
-- [ ] **ข้อ Medium ที่ยังไม่แก้** (ดูไฟล์รีวิวแต่ละเฟส): เขตเวลาของรายงาน (phase-4 M1), สิทธิ์อ่านความลับของ role รายงาน (phase-4 M3), สแกนแจ้งเตือนชนกัน/รอบที่พลาด (phase-3 M3, M4), ใบรายงานผลตรวจนับมีแถวว่างสำหรับรายการ FOUND (phase-5 M2), `raw_scan` ยังไม่อยู่ในงานซ่อมแซม/re-mask license key (phase-5 H2 ส่วนที่เหลือ), เปิดรอบตรวจนับขณะกำลังจำหน่าย (phase-5 M3)
+- [ ] **ข้อ Medium ที่ยังไม่แก้** (ดูไฟล์รีวิวแต่ละเฟส): ใบรายงานผลตรวจนับมีแถวว่างสำหรับรายการ FOUND (phase-5 M2), `raw_scan` ยังไม่อยู่ในงานซ่อมแซม/re-mask license key (phase-5 H2 ส่วนที่เหลือ), เปิดรอบตรวจนับขณะกำลังจำหน่าย (phase-5 M3)
 - [ ] **Dockerfile ของ report-service** — build ใน sandbox ไม่ผ่านเพราะ Maven ในคอนเทนเนอร์ติด TLS proxy ของ sandbox (ไม่ใช่ข้อบกพร่องของโปรเจกต์) ให้ทดลอง `docker compose build report-service` บนเครื่องจริงหนึ่งครั้ง (jar ที่ build บนเครื่องและรันบนอิมเมจรันไทม์เดียวกันทำงานได้แล้ว)
 - [x] **ตั้งค่าเกณฑ์แจ้งเตือน** — มีหน้า Admin `/admin/settings` แล้ว (เกณฑ์วัน, เวลารันประจำวัน, ผู้รับอีเมล ADMIN/STAFF; เวลารันที่เปลี่ยนมีผลภายใน ~15 นาที)
 - [ ] **ผู้รับอีเมลสรุป** — `STAFF` ตีความว่า "ผู้ดูแลและเจ้าหน้าที่", `ADMIN` = เฉพาะผู้ดูแล (สเปกเขียนแค่ `STAFF`) ยืนยันความหมายกับผู้ใช้งานจริง
+
+## Stage J (รันบนเครื่อง)
+- [ ] ทดลอง `scripts\dev-up.ps1` บน Windows จริง (ตรวจ syntax ด้วย pwsh แล้ว แต่ยังไม่เคยรันบน Windows) ตามคู่มือ `docs/RUN-LOCAL.md`
+- [ ] README ยังไม่ลิงก์ไป `docs/RUN-LOCAL.md` (ห้ามแก้ในงานข้ามคืน) — เจ้าของเพิ่มเอง
+- [ ] ฐานข้อมูลเก่าที่ role `report_ro` ถูกสร้างด้วยมือ ให้รัน `docker/postgres/report-ro-grants.sql` หลังสร้าง role
+- [ ] หลังรัน `scripts/dev-up.*` ให้ลอง `bash scripts/smoke.sh` (login, movement, รายงานครบ, ตรวจนับ, อีเมลถึง MailHog)

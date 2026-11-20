@@ -1,7 +1,7 @@
 # ความคืบหน้างานข้ามคืน (Phase 2–5)
 
-STATUS: IN_PROGRESS
-ขั้นตอนปัจจุบัน: **Stage J (งานต่อจากเจ้าของ, เพิ่ม 2026-11-20)** — เจ้าของต้องการให้โค้ดเสร็จและรันบนเครื่อง Windows ของตัวเองได้ด้วยการ `git pull` แล้วเปิดเว็บจาก local ทำรายการด้านล่างตามลำดับ (TDD ทุกข้อที่เป็นโค้ด, commit+push ทีละข้อ, ติ๊ก checkbox ใน commit ที่ทำเสร็จ) แล้วจบด้วย J8 ก่อนเขียน DONE อีกครั้ง
+STATUS: DONE
+ขั้นตอนปัจจุบัน: **Stage J เสร็จครบ J1–J8 (รอบ 01:19–~01:50 UTC)** — ดูหัวข้อรอบนี้ท้ายไฟล์; รายละเอียดเดิม: Stage J (งานต่อจากเจ้าของ, เพิ่ม 2026-11-20)** — เจ้าของต้องการให้โค้ดเสร็จและรันบนเครื่อง Windows ของตัวเองได้ด้วยการ `git pull` แล้วเปิดเว็บจาก local ทำรายการด้านล่างตามลำดับ (TDD ทุกข้อที่เป็นโค้ด, commit+push ทีละข้อ, ติ๊ก checkbox ใน commit ที่ทำเสร็จ) แล้วจบด้วย J8 ก่อนเขียน DONE อีกครั้ง
 
 ### Stage J backlog
 - [x] **J1 รันบนเครื่องด้วยคำสั่งเดียว** — สร้าง `scripts/dev-up.ps1` (Windows PowerShell 5.1, ห้ามใช้ `&&`/`??`) และ `scripts/dev-up.sh` ที่: (ก) `docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d --build` (ข) รอ postgres healthy และ report-service ตอบที่ `127.0.0.1:8081` (ค) รัน API `dotnet run --project backend/ItAsset.Api` (Development, พอร์ต 5080) (ง) `npm ci` ถ้ายังไม่มี node_modules แล้ว `npm run dev` ใน frontend (พอร์ต 5173) (จ) พิมพ์ URL ทั้งหมดและบัญชีเริ่มต้น; พร้อม `scripts/dev-down.ps1`/`.sh` ที่หยุดทุกอย่าง (ไม่ลบ volume) ทดสอบ `.sh` แบบครบวงจรจริงบน cloud และตรวจ syntax ของ `.ps1` ด้วย pwsh (เช่นอิมเมจ `mcr.microsoft.com/powershell`)
@@ -11,7 +11,7 @@ STATUS: IN_PROGRESS
 - [x] **J5 DailyAlertWorker** (final-review-2 Low 10, phase-3 M3/M4) — ตามรอบที่พลาดเมื่อ API ไม่ได้เปิดตอนถึงเวลา, บันทึกก่อนส่งอีเมล, ไม่ล้มเมื่อหลายอินสแตนซ์ชน unique index
 - [x] **J6 audit ของการตรวจนับ** (final-review-2 Low 1, 3) — audit ของ scan/close อยู่ใน transaction เดียวกับการแก้ข้อมูล และผลที่ audit ตรงกับที่บันทึกจริงเมื่อมีสแกนแทรก
 - [x] **J7 เทสต์ API → report-service จริง** (final-review-2 Low 12) — อย่างน้อยหนึ่งเส้นทางที่ไม่ใช้ `FakeReportHandler` (เช่นสคริปต์ smoke ใน `scripts/` ที่ J1 เรียกใช้ได้) ยืนยัน token และรูปแบบ `params`
-- [ ] **J8 ปิดงาน** — รันทุกชุดเทสต์ + build + lint, รัน `scripts/dev-up.sh` แล้ว smoke: login, movement หนึ่งรายการ, อีเมลถึง MailHog, PDF รายงานหนึ่งฉบับผ่าน API, ตรวจนับหนึ่งรอบ; ให้ผู้รีวิวอิสระ (opus) ตรวจ commit ของ Stage J; แก้ Critical/High; อัปเดต OWNER-CHECKLIST แล้วเขียน STATUS: DONE
+- [x] **J8 ปิดงาน** — รันทุกชุดเทสต์ + build + lint, รัน `scripts/dev-up.sh` แล้ว smoke: login, movement หนึ่งรายการ, อีเมลถึง MailHog, PDF รายงานหนึ่งฉบับผ่าน API, ตรวจนับหนึ่งรอบ; ให้ผู้รีวิวอิสระ (opus) ตรวจ commit ของ Stage J; แก้ Critical/High; อัปเดต OWNER-CHECKLIST แล้วเขียน STATUS: DONE
 
 ผลที่เจ้าของรันบนเครื่องจริง (Windows, 2026-11-20 ก่อนเริ่ม Stage J, commit `76dfeee`): backend `dotnet test` **771 ผ่าน / 0 ไม่ผ่าน**, frontend vitest **202 ผ่าน (32 ไฟล์)**, `npm run build` สำเร็จ, lint 0 error; Phase 0-1 (`feature/phase-0-1`) backend 422/0, frontend 157/0. **`docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml up -d --build` สำเร็จบนเครื่องจริง** — Dockerfile ของ report-service build ผ่าน (ปัญหา TLS proxy มีเฉพาะใน sandbox), ขึ้นครบ postgres (healthy), mailhog, loki, grafana, report-service ที่ `127.0.0.1:8081` (`/actuator/health` ตอบ 404 = ไม่ได้เปิด actuator; J1 ต้องใช้วิธีอื่นตรวจว่าพร้อม เช่นรอ log "Started" หรือพอร์ตเปิด)
 
@@ -217,3 +217,25 @@ STATUS: IN_PROGRESS
 35. หน้า "จำหน่าย" ยังเป็น dialog (สเปก §4.5 ระบุ flow ไม่ได้บังคับเป็นหน้าแยก); ฟอนต์ Sarabun แทน TH Sarabun New
 36. /me/assets คืน 403 (เดิม 404) สำหรับบัญชีที่ถูกปิด/ต้องเปลี่ยนรหัส
 37. Postman/README ยังไม่แก้ตามกฎของงานนี้ — รายการอยู่ใน OWNER-CHECKLIST
+
+
+## รอบ Stage J (01:19–~01:50 UTC, 2026-11-20)
+| งาน | commit |
+|---|---|
+| J1 dev-up/dev-down (.sh/.ps1) | 0d82a9f |
+| J2 docs/RUN-LOCAL.md | 686e909 |
+| J3 report_ro least privilege (migration ReportRoleLeastPrivilege) | 51eeb5f |
+| J4 report-service เขตเวลา Asia/Bangkok | 05a5684 |
+| J5 DailyAlertWorker catch-up, claim-before-send, advisory lock, retry เมื่อชน unique | faf5599 |
+| J6 ตรวจนับ: ล็อกแถว pending ตอนปิดรอบ + scan ใน transaction เดียวกับ audit | ef8c29c |
+| J7 scripts/smoke.sh (API → report-service จริง) | 0e6a8b8 |
+| J8 แก้ข้อเสนอรีวิว (macOS setsid, PowerShell, backoff, grants script) + ปิดงาน | (commit สุดท้าย) |
+
+**ผลทดสอบที่รันจริง:** backend `dotnet test` **778 ผ่าน / 0** (ก่อนแก้ข้อเสนอรีวิวรอบท้าย; หลังแก้รันเฉพาะ Alerts 31/0); frontend vitest **202 ผ่าน (32 ไฟล์)**, build สำเร็จ, lint 0 error; report-service JUnit **22 ผ่าน / 0** (ทุกรายงานรันด้วย role `report_ro` จริง). `scripts/dev-up.sh` + `scripts/smoke.sh` รันครบบน cloud: login, assign, 8 รายงาน PDF ผ่าน API, ตรวจนับเปิด/สแกน/ปิด, MailHog ได้อีเมล 2 ฉบับ (catch-up ตอน API เริ่ม) — ผ่านบนฐานข้อมูลเก่า (migration ใช้สิทธิ์ได้) และยืนยันว่า `report_ro` อ่าน `password_hash` ไม่ได้ (permission denied)
+**รีวิว opus:** ไม่พบ Critical/High; Medium 2 ข้อ (คำแนะนำสร้าง role เอง, macOS ไม่มี setsid) และ Low 5 ข้อ — แก้แล้ว: Medium ทั้งสอง, Low 5 (backoff), Low 6 (PowerShell); ยังไม่แก้ (Low): ข้อ 3 partial claim ใน DigestService (ปัจจุบันมีผู้เรียกเดียวใต้ advisory lock), ข้อ 4 ตรวจ last_run ซ้ำหลังได้ล็อก, ข้อ 7 JUnit อ่าน grants จาก schema.sql ไม่ใช่ไฟล์ migration โดยตรง
+
+### Decisions to confirm (Stage J)
+- บัญชีเริ่มต้นใน Development คือ admin/staff/user รหัส `P@ssw0rd!` (จาก DevSeeder) ไม่ใช่ `ChangeMe123!` (Bootstrap ใช้เฉพาะ DB ว่างที่ไม่ seed)
+- ตาราง/คอลัมน์ใหม่ที่รายงานต้องอ่านต้องมี migration ที่ GRANT เอง (ค่าเริ่มต้นไม่ให้สิทธิ์แล้ว)
+- `DEV_UP_NO_BUILD=1` ข้ามการ build image (ใช้ใน sandbox ที่ Maven ใน docker ติด TLS proxy)
+- ต้องมี python3 และ curl สำหรับ `scripts/smoke.sh`

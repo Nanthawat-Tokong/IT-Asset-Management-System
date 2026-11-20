@@ -33,8 +33,10 @@ if ($LASTEXITCODE -ne 0) { throw 'docker compose failed. Is Docker Desktop runni
 
 Write-Host '[2/4] Waiting for services'
 Wait-For 'postgres' 120 {
-    & docker compose exec -T postgres pg_isready -U itasset -d itasset *> $null
-    $LASTEXITCODE -eq 0
+    try {
+        & cmd.exe /c 'docker compose exec -T postgres pg_isready -U itasset -d itasset >nul 2>&1'
+        $LASTEXITCODE -eq 0
+    } catch { $false }
 }
 Wait-For 'report-service (127.0.0.1:8081)' 180 { Test-HttpUp 'http://127.0.0.1:8081/' }
 

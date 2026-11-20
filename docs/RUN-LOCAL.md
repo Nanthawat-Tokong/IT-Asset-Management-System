@@ -62,7 +62,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev-ports.yml down -v
 ## 6. ปัญหาที่พบบ่อย
 - **"docker compose failed. Is Docker Desktop running?"** — เปิด Docker Desktop และรอจนสถานะเป็น Running แล้วรันใหม่
 - **พอร์ต 5432 / 5080 / 5173 / 8081 ชนกัน** — มีโปรแกรมอื่นใช้พอร์ตนั้นอยู่ (เช่น PostgreSQL ที่ติดตั้งไว้เอง) ให้หยุดตัวนั้นก่อน หรือแก้พอร์ตใน `docker-compose.yml`/`launchSettings.json` และ `appsettings.Development.json` ให้ตรงกัน
-- **report-service ใช้งานไม่ได้ / รายงานไม่ออก และ log ฝั่ง Postgres ขึ้นว่า role `report_ro` ไม่มี** — init script (`docker/postgres/init`) รันเฉพาะตอนสร้าง volume ใหม่ ถ้ามี volume เก่าจากเวอร์ชันก่อนหน้าให้ล้างด้วย `down -v` (ข้อ 5) หรือสร้าง role เองตามไฟล์ `docker/postgres/init/01-report-role.sql`
+- **report-service ใช้งานไม่ได้ / รายงานไม่ออก และ log ฝั่ง Postgres ขึ้นว่า role `report_ro` ไม่มี** — init script (`docker/postgres/init`) รันเฉพาะตอนสร้าง volume ใหม่ ถ้ามี volume เก่าจากเวอร์ชันก่อนหน้าให้ล้างด้วย `down -v` (ข้อ 5) หรือสร้าง role เองตามไฟล์ `docker/postgres/init/01-report-role.sql` แล้วรันสิทธิ์ต่อด้วย `docker compose exec -T postgres psql -U itasset -d itasset < docker/postgres/report-ro-grants.sql` (ถ้าไม่รัน รายงานจะขึ้น permission denied)
 - **รายงานตอบ 502/ติดต่อ report-service ไม่ได้** — API ที่รันบนเครื่องเข้า report-service ผ่านพอร์ต `127.0.0.1:8081` ซึ่งเปิดโดย `docker-compose.dev-ports.yml` (สคริปต์ใส่ให้แล้ว) ถ้ารัน compose เองต้องใส่ `-f docker-compose.dev-ports.yml` ด้วย
 - **สคริปต์ PowerShell ถูกบล็อก** — ใช้รูปแบบ `powershell -ExecutionPolicy Bypass -File ...` ตามข้างบน
 - **API ไม่ขึ้นภายใน 3 นาที** — ดู `.dev\api.log` (และ `.dev\api.err.log`); สาเหตุที่พบบ่อยคือ .NET SDK เวอร์ชันไม่ตรง `global.json`
