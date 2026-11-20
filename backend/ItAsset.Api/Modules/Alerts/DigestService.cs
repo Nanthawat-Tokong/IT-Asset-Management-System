@@ -32,25 +32,29 @@ public sealed class DigestService(AppDbContext db, IEmailSender email, TimeProvi
                 continue;
             }
 
-            var ids = group.Select(n => n.Id).ToList();
+            var candidates = group.Select(n => n.Id).ToArray();
             // Claim the rows before sending: if anything after the send fails, the email is never sent twice, and a
             // second instance running at the same moment finds nothing left to claim. A failed send gives them back.
-            var claimed = await db.Notifications.Where(n => ids.Contains(n.Id) && n.EmailPending)
-                .ExecuteUpdateAsync(s => s.SetProperty(n => n.EmailPending, false), ct);
-            if (claimed == 0)
+            // RETURNING tells exactly which rows this run won, so the email lists only those, never a row that
+            // another run claimed after this one read the pending list.
+            var ids = await db.Database.SqlQuery<Guid>(
+                    $"UPDATE notifications SET email_pending = false WHERE id = ANY({candidates}) AND email_pending RETURNING id AS \"Value\"")
+                .ToListAsync(ct);
+            if (ids.Count == 0)
             {
                 continue;
             }
 
+            var claimed = group.Where(n => ids.Contains(n.Id)).ToList();
             var body = new StringBuilder($"เรียน {user.FullName}\n\nรายการแจ้งเตือนทรัพย์สิน IT ประจำวันที่ {today:yyyy-MM-dd}\n\n");
-            foreach (var n in group)
+            foreach (var n in claimed)
             {
                 body.Append("- ").AppendLine(n.Message);
             }
 
             try
             {
-                await email.SendAsync(user.Email, $"[IT Asset] แจ้งเตือน {group.Count()} รายการ", body.ToString(), ct);
+                await email.SendAsync(user.Email, $"[IT Asset] แจ้งเตือน {claimed.Count} รายการ", body.ToString(), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

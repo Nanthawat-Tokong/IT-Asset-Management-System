@@ -95,6 +95,87 @@ public class DailyRunTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_digest_lists_only_the_alerts_it_claimed_when_another_run_took_some_first()
+    {
+        var user = await factory.CreateUserAsync(UserRole.Staff);
+        Guid stolen = Guid.Empty;
+        await factory.ExecuteAsync(async db =>
+        {
+            await db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.Email, "a@example.test"));
+            var mine = new Notification { UserId = user.Id, Type = NotificationType.WarrantyExpiring, Message = "kept-by-this-run", EmailPending = true };
+            var theirs = new Notification { UserId = user.Id, Type = NotificationType.WarrantyExpiring, Message = "taken-by-another-run", EmailPending = true };
+            db.Notifications.AddRange(mine, theirs);
+            await db.SaveChangesAsync();
+            stolen = theirs.Id;
+        });
+
+        // Another run claims one row between this digest reading the pending rows and claiming them.
+        var options = new DbContextOptionsBuilder<ItAsset.Api.Infrastructure.Persistence.AppDbContext>()
+            .UseNpgsql(factory.ConnectionString)
+            .UseSnakeCaseNamingConvention()
+            .AddInterceptors(new BeforeFirstUpdate(() => factory.ExecuteAsync(db =>
+                db.Notifications.Where(n => n.Id == stolen).ExecuteUpdateAsync(s => s.SetProperty(n => n.EmailPending, false)))))
+            .Options;
+        await using var context = new ItAsset.Api.Infrastructure.Persistence.AppDbContext(options);
+        var digest = new DigestService(context, factory.Mail, factory.Clock, NullLogger<DigestService>.Instance);
+
+        (await digest.SendPendingAsync(CancellationToken.None)).Should().Be(1);
+
+        var body = factory.Mail.Sent.Should().ContainSingle().Subject.Body;
+        body.Should().Contain("kept-by-this-run").And.NotContain("taken-by-another-run");
+        factory.Mail.Sent.Single().Subject.Should().Contain("1 รายการ");
+    }
+
+    /// <summary>Runs an action once, just before the first UPDATE this context sends.</summary>
+    private sealed class BeforeFirstUpdate(Func<Task> action) : Microsoft.EntityFrameworkCore.Diagnostics.DbCommandInterceptor
+    {
+        private bool _done;
+
+        public override async ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<System.Data.Common.DbDataReader>> ReaderExecutingAsync(
+            System.Data.Common.DbCommand command, Microsoft.EntityFrameworkCore.Diagnostics.CommandEventData eventData,
+            Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<System.Data.Common.DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            await RunOnceBeforeUpdateAsync(command);
+            return result;
+        }
+
+        public override async ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int>> NonQueryExecutingAsync(
+            System.Data.Common.DbCommand command, Microsoft.EntityFrameworkCore.Diagnostics.CommandEventData eventData,
+            Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            await RunOnceBeforeUpdateAsync(command);
+            return result;
+        }
+
+        private async Task RunOnceBeforeUpdateAsync(System.Data.Common.DbCommand command)
+        {
+            if (!_done && command.CommandText.TrimStart().StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase))
+            {
+                _done = true;
+                await action();
+            }
+        }
+    }
+
+    [Fact]
+    public async Task A_run_that_gets_the_lock_after_another_finished_today_does_nothing()
+    {
+        var user = await factory.CreateUserAsync(UserRole.Staff);
+        await factory.ExecuteAsync(async db =>
+        {
+            await db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.Email, "a@example.test"));
+            await AlertScanService.WriteLastRunAsync(db, new DateOnly(2026, 11, 18), CancellationToken.None);
+            db.Notifications.Add(new Notification { UserId = user.Id, Type = NotificationType.WarrantyExpiring, Message = "m", EmailPending = true });
+            await db.SaveChangesAsync();
+        });
+
+        // It decided to run before the other instance finished, then waited for the lock: today is already done.
+        (await Worker().RunOnceAsync(CancellationToken.None)).Should().BeTrue();
+
+        factory.Mail.Sent.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task A_scan_that_loses_a_race_on_the_unique_index_keeps_the_winners_alerts_and_does_not_throw()
     {
         var staff = await factory.CreateUserAsync(UserRole.Staff);

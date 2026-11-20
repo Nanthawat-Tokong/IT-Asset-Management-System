@@ -80,12 +80,15 @@ else
 fi
 
 if [ "$CHECK_MAIL" = 1 ]; then
-  echo "6. Notification email in MailHog (waits up to 90 s; the API sends missed daily alerts when it starts)"
+  echo "6. Today's alert digest in MailHog (waits up to 90 s; the API sends a missed daily run when it starts)"
+  # Only mail created today (Thai date) counts: older messages in MailHog prove nothing about this run.
+  TODAY_MAIL='sum(1 for m in d["items"] if (__import__("datetime").datetime.fromisoformat(m["Created"][:19]) + __import__("datetime").timedelta(hours=7)).date() == (__import__("datetime").datetime.utcnow() + __import__("datetime").timedelta(hours=7)).date())'
   for _ in $(seq 1 45); do
-    N="$(curl -s "$MAILHOG/api/v2/messages" | json 'd["total"]' 2>/dev/null || echo 0)"
+    N="$(curl -s "$MAILHOG/api/v2/messages" | json "$TODAY_MAIL" 2>/dev/null || echo 0)"
     [ "${N:-0}" -gt 0 ] && break; sleep 2
   done
-  [ "${N:-0}" -gt 0 ] && ok "MailHog holds $N message(s)" || fail "no email reached MailHog"
+  [ "${N:-0}" -gt 0 ] && ok "MailHog holds $N message(s) from today" \
+    || fail "no email from today in MailHog (the daily run may have found nothing to report: check the API log)"
 fi
 
 echo

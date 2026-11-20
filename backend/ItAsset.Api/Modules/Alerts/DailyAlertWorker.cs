@@ -103,6 +103,13 @@ public sealed class DailyAlertWorker(
             try
             {
                 var today = BangkokTime.Today(timeProvider);
+                // This instance decided to run before it had the lock; another one may have finished today's run
+                // while it waited. Today is then done: report success so the caller waits for tomorrow.
+                if (await AlertScanService.ReadLastRunAsync(db, ct) == today)
+                {
+                    return true;
+                }
+
                 var created = await scope.ServiceProvider.GetRequiredService<AlertScanService>().RunAsync(ct);
                 var mailed = await scope.ServiceProvider.GetRequiredService<DigestService>().SendPendingAsync(ct);
                 await AlertScanService.WriteLastRunAsync(db, today, ct);
