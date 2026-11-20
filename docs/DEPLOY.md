@@ -1,0 +1,125 @@
+# ติดตั้งใช้งานจริง (Production)
+
+ชุดไฟล์อยู่ในโฟลเดอร์ `deploy/` ทุกบริการรันด้วย Docker Compose บนเซิร์ฟเวอร์เครื่องเดียว
+
+```
+ผู้ใช้ ──HTTPS──> web (Caddy: ใบรับรอง, หน้าเว็บ, ส่ง /api/* ต่อ) ──> api ──> postgres
+                                                                    └──> report-service ──> postgres (role report_ro อ่านอย่างเดียว)
+                                                         backup ──> postgres (pg_dump ทุกวัน)
+```
+
+- เปิดพอร์ตออกนอกเครื่องเฉพาะ `web` (80 และ 443) ส่วนฐานข้อมูล, report-service และ API ติดต่อกันได้เฉพาะใน network ของ Docker
+- network ของฐานข้อมูลออกอินเทอร์เน็ตไม่ได้
+- API เชื่อที่อยู่ผู้ใช้จาก `X-Forwarded-For` เฉพาะที่มาจาก Caddy เท่านั้น ทำให้การจำกัดการเข้าสู่ระบบและ Audit Log ใช้ IP จริงของผู้ใช้แต่ละคน
+
+## 1. เตรียมเซิร์ฟเวอร์
+
+- Linux (เช่น Ubuntu 24.04) หรือ Windows Server ที่ติดตั้ง Docker Engine และ Docker Compose v2 แล้ว
+- RAM 4 GB ขึ้นไป และพื้นที่ดิสก์สำหรับข้อมูลและไฟล์ backup
+- ชื่อโดเมน เช่น `itasset.example.go.th` ที่ชี้มาที่เซิร์ฟเวอร์
+- เปิด firewall พอร์ต 80 และ 443
+
+## 2. ดึงโค้ดและสร้างไฟล์ตั้งค่า
+
+```bash
+git clone https://github.com/<owner>/IT-Asset-Management-System.git
+cd IT-Asset-Management-System
+bash deploy/new-env.sh itasset.example.go.th
+```
+
+บน Windows ใช้ `powershell -ExecutionPolicy Bypass -File deploy\new-env.ps1 itasset.example.go.th`
+
+สคริปต์จะสร้าง `deploy/.env` พร้อมรหัสลับแบบสุ่มทั้งหมด และพิมพ์รหัสผ่านแรกของผู้ดูแลระบบออกมาให้ จากนั้นให้เปิด `deploy/.env` แล้วแก้ค่าเหล่านี้
+
+| ค่า | ใส่อะไร |
+|---|---|
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` | เซิร์ฟเวอร์อีเมลขององค์กร ถ้าเว้น `SMTP_HOST` ว่างไว้ ระบบจะไม่ส่งอีเมล แต่ยังแจ้งเตือนในระบบได้ |
+| `BACKUP_KEEP_DAYS`, `BACKUP_HOUR` | จำนวนวันที่เก็บไฟล์ backup (ค่าเริ่มต้น 14) และเวลาที่ backup (ค่าเริ่มต้นตี 2 เวลาไทย) |
+
+> **สำคัญมาก:** คัดลอก `deploy/.env` เก็บไว้นอกเซิร์ฟเวอร์ทันที (เช่น ตู้นิรภัยรหัสผ่านขององค์กร) เพราะ `LICENSE_KEY_1` เป็นกุญแจเข้ารหัส License Key ที่มีอยู่ที่นี่ที่เดียว ถ้าหาย License Key ในฐานข้อมูลจะเปิดไม่ได้อีกเลย และห้ามสร้าง `.env` ใหม่ทับของเดิม
+
+## 3. เริ่มระบบ
+
+```bash
+cd deploy
+docker compose up -d --build
+```
+
+ครั้งแรกจะใช้เวลาหลายนาทีเพื่อ build อิมเมจ ส่วน API จะสร้างตารางในฐานข้อมูลเองตอนเริ่มทำงาน
+
+ตรวจระบบจากภายนอกตอนติดตั้งเสร็จ โดยใส่รหัสผ่านแรกของผู้ดูแลระบบ:
+
+```bash
+bash verify.sh https://itasset.example.go.th '<ADMIN_INITIAL_PASSWORD>'
+```
+
+สคริปต์ตรวจ HTTPS, security headers, การเรียก API, การไม่เปิด Swagger, การเข้าสู่ระบบ, การเปลี่ยนรหัสผ่านผู้ดูแลระบบ (จะพิมพ์รหัสใหม่ออกมาให้จดไว้) และการออกรายงาน PDF ถ้าเข้าสู่ระบบเองทางหน้าเว็บแล้ว ให้รันโดยไม่ใส่รหัสผ่าน
+
+## 4. ใบรับรอง HTTPS
+
+| กรณี | วิธี |
+|---|---|
+| ชื่อโดเมนสาธารณะ และพอร์ต 80/443 เปิดจากอินเทอร์เน็ต | ไม่ต้องทำอะไร Caddy ขอและต่ออายุใบรับรอง Let's Encrypt ให้เอง |
+| มีใบรับรองขององค์กร | วางไฟล์ไว้ใน `deploy/certs/` แล้วสร้าง `deploy/tls.d/site.caddy` ที่มีบรรทัด `tls /certs/fullchain.pem /certs/privkey.pem` |
+| เครือข่ายภายในที่ไม่มีใบรับรอง | สร้าง `deploy/tls.d/site.caddy` ที่มีบรรทัด `tls internal` แล้วติดตั้งใบรับรองราก ซึ่งอยู่ใน volume `caddy_data` ที่ `pki/authorities/local/root.crt` ลงในเครื่องผู้ใช้ |
+
+แก้เสร็จแล้วรัน `docker compose restart web`
+
+ระบบต้องใช้ HTTPS เท่านั้น เพราะ cookie ของการเข้าสู่ระบบตั้งค่า `Secure` ไว้ และกล้องมือถือในหน้าตรวจนับก็ใช้ได้เฉพาะบน HTTPS
+
+## 5. Backup และการกู้คืน
+
+- บริการ `backup` เขียนไฟล์ `deploy/backups/itasset-YYYYMMDD-HHMM.dump` วันละครั้ง และลบไฟล์ที่เก่ากว่า `BACKUP_KEEP_DAYS` วัน
+- ควรคัดลอกโฟลเดอร์ `deploy/backups/` ไปเก็บนอกเซิร์ฟเวอร์ด้วย
+- ไฟล์ backup ไม่มีกุญแจของ License Key ต้องเก็บ `deploy/.env` แยกไว้ด้วยเสมอ
+
+ทดลองกู้คืนลงฐานข้อมูลชั่วคราวเป็นระยะ เพื่อยืนยันว่าไฟล์ใช้ได้จริง (ไม่กระทบข้อมูลจริง):
+
+```bash
+docker compose exec -T backup sh -c 'createdb restore_check && pg_restore -d restore_check --no-owner /backups/<ไฟล์>.dump && psql -d restore_check -tAc "select count(*) from users" && dropdb restore_check'
+```
+
+กู้คืนข้อมูลจริง (ข้อมูลปัจจุบันจะถูกแทนที่ทั้งหมด):
+
+```bash
+docker compose stop api report-service
+docker compose exec -T backup pg_restore -d itasset --clean --if-exists --no-owner /backups/<ไฟล์>.dump
+docker compose start api report-service
+```
+
+## 6. อัปเดตเวอร์ชัน
+
+```bash
+git pull
+cd deploy
+docker compose up -d --build
+```
+
+ข้อมูลอยู่ใน volume `pgdata` จึงไม่หาย และ API จะอัปเดตโครงสร้างฐานข้อมูลให้เองตอนเริ่มทำงาน (migration เป็นแบบเพิ่มอย่างเดียว ไม่ลบข้อมูล) แต่ควร backup ก่อนอัปเดตทุกครั้ง:
+
+```bash
+docker compose exec backup sh -c 'pg_dump -Fc -f /backups/before-update-$(date +%Y%m%d-%H%M).dump'
+```
+
+## 7. ดู log และแก้ปัญหา
+
+```bash
+docker compose ps
+docker compose logs -f api
+docker compose logs web report-service backup
+```
+
+| อาการ | สาเหตุที่พบบ่อย |
+|---|---|
+| API ไม่เริ่มทำงาน และ log บอกว่าขาด `Jwt:SigningKey` หรือ `LicenseKeys` | `deploy/.env` ไม่ครบ หรือรัน `docker compose` จากโฟลเดอร์อื่นที่ไม่ใช่ `deploy/` |
+| หน้าเว็บแจ้งว่าใบรับรองไม่ปลอดภัย | DNS ยังไม่ชี้มาที่เครื่อง หรือพอร์ต 80 ถูกปิดจากอินเทอร์เน็ต (Let's Encrypt ใช้ตรวจสอบ) ดู `docker compose logs web` |
+| รายงานไม่ออก (503) | report-service ยังไม่พร้อม หรือ `REPORT_TOKEN` สองฝั่งไม่ตรงกัน ดู `docker compose logs report-service` |
+| network ชนกับเครือข่ายเดิมของเซิร์ฟเวอร์ | เปลี่ยน `EDGE_SUBNET` ใน `.env` แล้วรัน `docker compose up -d` |
+
+## 8. หลังติดตั้ง
+
+- เข้าสู่ระบบด้วย `admin` แล้วสร้างบัญชีเจ้าหน้าที่ ข้อมูลหลัก และตั้งค่าการแจ้งเตือนที่หน้า **ตั้งค่า**
+- นำเข้าทะเบียนเดิมจาก Excel ได้ที่หน้า **ทรัพย์สิน → นำเข้าจาก Excel**
+- ทำรายการใน [docs/overnight/OWNER-CHECKLIST.md](overnight/OWNER-CHECKLIST.md) ให้ครบ ได้แก่ ทดสอบกล้องมือถือจริง, SMTP, กฎค่าเสื่อมราคา และการตีความผู้รับอีเมลสรุป
+
+ถ้าเป็นการย้ายมาจากระบบเดิมที่มี License Key แบบข้อความธรรมดา ให้ตั้ง `LICENSE_KEEP_PLAINTEXT=true` ไว้ก่อน แล้วทำตาม [คู่มือย้าย License Key](runbooks/license-key-encryption.md) ส่วนการติดตั้งใหม่ใช้ค่าเริ่มต้น `false` ได้เลย

@@ -1,0 +1,34 @@
+# SITE_ADDRESS is the host name users type, for example itasset.example.go.th. With a public DNS name Caddy gets
+# and renews a Let's Encrypt certificate by itself. For an intranet name, put a "tls" line in tls.d/ (see DEPLOY.md).
+{$SITE_ADDRESS} {
+	# Your own certificate or "tls internal", if any (an empty folder changes nothing).
+	import /etc/caddy/tls.d/*.caddy
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# The stock-count page uses the phone camera on this site only.
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Caddy replaces any X-Forwarded-For a client sends with the real address, which the API trusts only from here.
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@page not path /assets/*
+		header @page Cache-Control "no-cache"
+		# Every page is a route of the single-page app.
+		try_files {path} /index.html
+		file_server
+	}
+}
