@@ -9,7 +9,7 @@ STATUS: IN_PROGRESS
 - [x] **J3 สิทธิ์ `report_ro`** (final-review-2 Medium 1) — จำกัดไม่ให้อ่าน `password_hash`, token hash, `audit_logs` และ `assets.license_key*` (column-level grant หรือ view) ต้องใช้ได้ทั้งกับ volume ใหม่ (init script) และฐานข้อมูลที่มีอยู่แล้ว (migration แบบ additive) และรายงานทั้ง 8 ตัวยังทำงาน (JUnit + smoke)
 - [x] **J4 เขตเวลา report-service** (phase-4 M1) — JVM/JDBC ใช้ Asia/Bangkok ให้ตรงกับ API พร้อมเทสต์
 - [x] **J5 DailyAlertWorker** (final-review-2 Low 10, phase-3 M3/M4) — ตามรอบที่พลาดเมื่อ API ไม่ได้เปิดตอนถึงเวลา, บันทึกก่อนส่งอีเมล, ไม่ล้มเมื่อหลายอินสแตนซ์ชน unique index
-- [ ] **J6 audit ของการตรวจนับ** (final-review-2 Low 1, 3) — audit ของ scan/close อยู่ใน transaction เดียวกับการแก้ข้อมูล และผลที่ audit ตรงกับที่บันทึกจริงเมื่อมีสแกนแทรก
+- [x] **J6 audit ของการตรวจนับ** (final-review-2 Low 1, 3) — audit ของ scan/close อยู่ใน transaction เดียวกับการแก้ข้อมูล และผลที่ audit ตรงกับที่บันทึกจริงเมื่อมีสแกนแทรก
 - [ ] **J7 เทสต์ API → report-service จริง** (final-review-2 Low 12) — อย่างน้อยหนึ่งเส้นทางที่ไม่ใช้ `FakeReportHandler` (เช่นสคริปต์ smoke ใน `scripts/` ที่ J1 เรียกใช้ได้) ยืนยัน token และรูปแบบ `params`
 - [ ] **J8 ปิดงาน** — รันทุกชุดเทสต์ + build + lint, รัน `scripts/dev-up.sh` แล้ว smoke: login, movement หนึ่งรายการ, อีเมลถึง MailHog, PDF รายงานหนึ่งฉบับผ่าน API, ตรวจนับหนึ่งรอบ; ให้ผู้รีวิวอิสระ (opus) ตรวจ commit ของ Stage J; แก้ Critical/High; อัปเดต OWNER-CHECKLIST แล้วเขียน STATUS: DONE
 

@@ -79,9 +79,10 @@ public sealed class StockCountsService(
         }
 
         // Bulk updates skip the audit interceptor, so every change is audited by hand in the same transaction.
-        var pendingIds = await db.StockCountItems.AsNoTracking()
-            .Where(i => i.StockCountId == id && i.Result == StockCountResult.Pending)
-            .Select(i => i.Id)
+        // The pending rows are locked first, so a scan that overlaps this close either finished before (and is no
+        // longer pending) or waits and then finds the round closed: the audit lists exactly what was stored.
+        var pendingIds = await db.Database
+            .SqlQuery<Guid>($"SELECT id AS \"Value\" FROM stock_count_items WHERE stock_count_id = {id} AND result = 'PENDING' FOR UPDATE")
             .ToListAsync(ct);
         await db.StockCountItems
             .Where(i => i.StockCountId == id && i.Result == StockCountResult.Pending)
@@ -156,6 +157,8 @@ public sealed class StockCountsService(
 
         var result = item.ExpectedLocationId == locationId ? StockCountResult.Found : StockCountResult.Misplaced;
         var now = timeProvider.GetUtcNow();
+        // The change and its audit entry are saved together or not at all.
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         // Only a still-pending item can be scanned; a second (or racing) scan changes nothing.
         var updated = await db.StockCountItems
             .Where(i => i.Id == item.Id && i.Result == StockCountResult.Pending
@@ -175,6 +178,7 @@ public sealed class StockCountsService(
             await db.SaveChangesAsync(ct);
         }
 
+        await transaction.CommitAsync(ct);
         var outcome = updated == 0
             ? ScanOutcome.AlreadyScanned
             : result == StockCountResult.Found ? ScanOutcome.Found : ScanOutcome.Misplaced;
