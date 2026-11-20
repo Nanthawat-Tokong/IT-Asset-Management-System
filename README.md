@@ -69,6 +69,8 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 
 สคริปต์รันเทสต์ backend, frontend และ report-service (JUnit รันในคอนเทนเนอร์ Maven จึงไม่ต้องติดตั้ง Java)
 
+ทุกครั้งที่ push ขึ้น GitHub จะมี CI (`.github/workflows/ci.yml`) รันเทสต์ทั้ง 3 ชุดบน Linux, ตรวจแพ็กเกจที่มีช่องโหว่, build อิมเมจ production และ build/เทสต์บน Windows (checkout แบบ CRLF) ให้อัตโนมัติ
+
 ทดสอบระบบที่รันอยู่ทั้งระบบ (login, การเคลื่อนไหว, รายงานครบ 8 ตัวผ่าน report-service จริง, ตรวจนับ, อีเมล)
 
 ```bash
