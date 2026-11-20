@@ -178,7 +178,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             createdb -U {builder.Username} {databaseName}
             pg_dump -U {builder.Username} -Fc {builder.Database} | pg_restore -U {builder.Username} -d {databaseName} --no-owner
             """;
-        var result = await _database.ExecAsync(["/bin/sh", "-c", script]);
+        // A Windows checkout (core.autocrlf) gives this file CRLF endings; the shell in the container reads "\r" as part of each command.
+        var result = await _database.ExecAsync(["/bin/sh", "-c", script.ReplaceLineEndings("\n")]);
         if (result.ExitCode != 0)
         {
             throw new InvalidOperationException($"Backup and restore failed: {result.Stderr}");
