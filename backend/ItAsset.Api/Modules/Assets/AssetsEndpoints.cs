@@ -1,4 +1,5 @@
 using ItAsset.Api.Infrastructure.Auth;
+using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Security;
 using ItAsset.Api.Modules.Assets.Qr;
@@ -20,6 +21,7 @@ public static class AssetsEndpoints
         services.AddScoped<AssetsService>();
         services.AddScoped<LicenseKeyMaintenance>();
         services.AddScoped<QrMatchingService>();
+        services.AddScoped<AssetImportService>();
         return services;
     }
 
@@ -47,6 +49,28 @@ public static class AssetsEndpoints
                 return Results.Created($"/api/v1/assets/{created.Id}", created);
             })
             .WithValidation<CreateAssetRequest>();
+
+        group.MapGet("/import/template", async (AssetImportService import, CancellationToken ct) =>
+            Results.File(await import.BuildTemplateAsync(ct), AssetImportService.XlsxContentType, "asset-import-template.xlsx"));
+
+        // A trial run unless dryRun=false is given explicitly. Bearer tokens, not cookies, authorise this call,
+        // so the form needs no antiforgery token.
+        group.MapPost("/import", async (IFormFile? file, bool? dryRun, AssetImportService import, CancellationToken ct) =>
+            {
+                if (file is null || file.Length == 0)
+                {
+                    throw new ValidationFailedException("file", "กรุณาเลือกไฟล์ Excel");
+                }
+
+                if (file.Length > AssetImportService.MaxFileBytes)
+                {
+                    throw new ValidationFailedException("file", $"ไฟล์ต้องไม่เกิน {AssetImportService.MaxFileBytes / 1024 / 1024} MB");
+                }
+
+                await using var stream = file.OpenReadStream();
+                return Results.Ok(await import.ImportAsync(stream, dryRun ?? true, ct));
+            })
+            .DisableAntiforgery();
 
         group.MapGet("/{id:guid}", async (Guid id, AssetsService assets, CancellationToken ct) =>
             Results.Ok(await assets.GetAsync(id, ct)));

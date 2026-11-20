@@ -129,6 +129,21 @@ public sealed class AssetsService(
 
     public async Task<AssetDetailDto> CreateAsync(CreateAssetRequest request, CancellationToken ct)
     {
+        var asset = await PrepareNewAsync(request, ct);
+
+        // Last, so a rejected request does not use up a number.
+        asset.AssetCode = await codes.NextAsync(ct);
+        db.Assets.Add(asset);
+        await db.SaveChangesAsync(ct);
+        return await GetAsync(asset.Id, ct);
+    }
+
+    /// <summary>
+    /// Checks a new asset against every rule and fills it in, without numbering, adding or saving it. The Excel
+    /// import uses it to check a whole file first: a trial run must not use up asset code numbers.
+    /// </summary>
+    public async Task<Asset> PrepareNewAsync(CreateAssetRequest request, CancellationToken ct)
+    {
         var asset = new Asset
         {
             LocationId = request.LocationId,
@@ -157,12 +172,7 @@ public sealed class AssetsService(
 
         await ApplyFieldsAsync(asset, request, licenseKey, ct);
         StoreLicenseKey(asset, licenseKey);
-
-        // Last, so a rejected request does not use up a number.
-        asset.AssetCode = await codes.NextAsync(ct);
-        db.Assets.Add(asset);
-        await db.SaveChangesAsync(ct);
-        return await GetAsync(asset.Id, ct);
+        return asset;
     }
 
     public async Task<AssetDetailDto> UpdateAsync(Guid id, UpdateAssetRequest request, CancellationToken ct)

@@ -128,6 +128,9 @@ export function AssetsListPage() {
             <button type="button" className={secondaryButton} disabled={selected.size === 0 || printing} onClick={() => void printLabels()}>
               {`พิมพ์ฉลาก QR (${selected.size})`}
             </button>
+            <Link to="/assets/import" className={secondaryButton}>
+              นำเข้าจาก Excel
+            </Link>
             <Link to="/assets/new" className={primaryButton}>
               เพิ่มทรัพย์สิน
             </Link>

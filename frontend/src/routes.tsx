@@ -53,6 +53,10 @@ export const routes: RouteObject[] = [
                         lazy: () => import('./features/assets/AssetsListPage').then((m) => ({ Component: m.AssetsListPage })),
                       },
                       {
+                        path: '/assets/import',
+                        lazy: () => import('./features/assets/AssetImportPage').then((m) => ({ Component: m.AssetImportPage })),
+                      },
+                      {
                         path: '/assets/new',
                         lazy: () => import('./features/assets/AssetFormPage').then((m) => ({ Component: m.AssetFormPage })),
                       },

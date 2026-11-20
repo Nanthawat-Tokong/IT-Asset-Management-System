@@ -101,3 +101,36 @@ export function useNextGovAssetNo() {
       apiFetch<GovAssetNoProposal>(`/assets/gov-asset-no/next${toQueryString({ categoryId, purchaseDate })}`),
   })
 }
+
+export interface AssetImportRow {
+  row: number
+  assetCode: string | null
+  /** Keyed by the column header of the file. */
+  errors: Record<string, string[]>
+}
+
+export interface AssetImportResult {
+  dryRun: boolean
+  total: number
+  imported: number
+  rows: AssetImportRow[]
+}
+
+/** Checks (dryRun) or imports an Excel file. Nothing is saved unless every row is valid. */
+export function useImportAssets() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ file, dryRun }: { file: File; dryRun: boolean }) => {
+      const form = new FormData()
+      form.append('file', file)
+      return apiFetch<AssetImportResult>(`/assets/import?dryRun=${dryRun}`, { method: 'POST', form })
+    },
+    onSuccess: (result) => {
+      if (result.imported > 0) void queryClient.invalidateQueries({ queryKey: [ASSETS_KEY] })
+    },
+  })
+}
+
+export function fetchImportTemplate(): Promise<Blob> {
+  return apiFetch<Blob>('/assets/import/template', { blob: true })
+}
