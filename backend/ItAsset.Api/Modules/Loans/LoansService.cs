@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ItAsset.Api.Modules.Loans;
 
 public sealed class LoansService(
-    AppDbContext db, StaffGuard guard, ICurrentUser currentUser, TimeProvider timeProvider, NotificationService notifications)
+    AppDbContext db, StaffGuard guard, TimeProvider timeProvider, NotificationService notifications)
 {
     public static readonly Expression<Func<LoanRequest, LoanRequestDto>> ToDto = l => new LoanRequestDto(
         l.Id,
