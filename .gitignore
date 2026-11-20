@@ -19,3 +19,6 @@ coverage/
 
 # Database backups
 backups/
+
+# Local dev runner state (logs, pids)
+.dev/
