@@ -29,7 +29,7 @@ commit.
 - [x] Configuration `Ldap:*`, disabled by default; tests against an OpenLDAP container.
 
 ## 6.4 LINE notifications
-- [ ] `LINE Messaging API` push for the daily digest to users who linked a LINE user id; channel token from
+- [x] `LINE Messaging API` push for the daily digest to users who linked a LINE user id; channel token from
       configuration; disabled by default; test double in tests; failures never block e-mail.
 
 ## 6.5 Offline stock-count scanning

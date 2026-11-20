@@ -13,7 +13,7 @@ public sealed class AuditInterceptor(TimeProvider timeProvider, ICurrentUser cur
 {
     private const string Mask = "***";
 
-    private static readonly HashSet<string> MaskedProperties = ["PasswordHash", "LicenseKey", "LicenseKeyEncrypted", "RawScan"];
+    private static readonly HashSet<string> MaskedProperties = ["PasswordHash", "LicenseKey", "LicenseKeyEncrypted", "RawScan", "LineLinkCode"];
 
     private static readonly HashSet<string> IgnoredProperties =
         ["FailedLoginCount", "LockedUntil", "UpdatedAt", "UpdatedBy", "RowVersion"];

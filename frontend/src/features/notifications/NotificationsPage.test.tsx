@@ -14,6 +14,7 @@ describe('NotificationsPage', () => {
     const fetchMock = mockFetch((path, init) => {
       if (path === '/api/v1/notifications/n1/read' && init.method === 'POST') return new Response(null, { status: 204 })
       if (path.startsWith('/api/v1/notifications')) return jsonResponse({ items, page: 1, pageSize: 50, total: 2 })
+      if (path === '/api/v1/me/line') return jsonResponse({ enabled: false, linked: false, accountId: null })
       return undefined
     })
     renderRoutes([{ path: '/notifications', element: <NotificationsPage /> }], '/notifications', fakeAuth('USER'))

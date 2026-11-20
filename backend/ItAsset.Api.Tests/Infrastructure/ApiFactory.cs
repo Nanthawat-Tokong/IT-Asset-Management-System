@@ -37,6 +37,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public RecordingEmailSender Mail => Services.GetRequiredService<RecordingEmailSender>();
 
+    public RecordingLineMessenger Line => Services.GetRequiredService<RecordingLineMessenger>();
+
     public TestData Data => new(this);
 
     public string ConnectionString => _database.GetConnectionString();
@@ -77,6 +79,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         Clock.Reset();
         Mail.Reset();
+        Line.Reset();
         ReportService.Reset();
     }
 
@@ -223,6 +226,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.RemoveAll<ItAsset.Api.Modules.Alerts.IEmailSender>();
             services.AddSingleton<RecordingEmailSender>();
             services.AddSingleton<ItAsset.Api.Modules.Alerts.IEmailSender>(sp => sp.GetRequiredService<RecordingEmailSender>());
+            services.RemoveAll<ItAsset.Api.Modules.Line.ILineMessenger>();
+            services.AddSingleton<RecordingLineMessenger>();
+            services.AddSingleton<ItAsset.Api.Modules.Line.ILineMessenger>(sp => sp.GetRequiredService<RecordingLineMessenger>());
             services.AddHttpClient(ItAsset.Api.Modules.Reports.ReportClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => ReportService);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);

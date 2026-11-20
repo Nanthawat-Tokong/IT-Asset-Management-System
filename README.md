@@ -117,6 +117,7 @@ node scripts/postman-postprocess.mjs docs/postman/itasset.postman_collection.jso
 | `Ldap__Enabled`, `Ldap__Host`, `Ldap__Port`, `Ldap__UseSsl`, `Ldap__StartTls` | เข้าสู่ระบบด้วยบัญชีขององค์กร (LDAP / Active Directory) ปิดไว้เป็นค่าเริ่มต้น บัญชีในระบบยังใช้ได้เสมอ |
 | `Ldap__UserDnTemplate`, `Ldap__SearchBase`, `Ldap__UserFilter`, `Ldap__GroupSearchBase` | วิธีหาบัญชีในไดเรกทอรี ดูตัวอย่างใน [docs/DEPLOY.md](docs/DEPLOY.md) |
 | `Ldap__AdminGroups__0`, `Ldap__StaffGroups__0`, `Ldap__DefaultRole` | กลุ่มในไดเรกทอรีที่เป็นผู้ดูแลระบบ/เจ้าหน้าที่ (ไม่ตั้ง = กำหนดบทบาทในระบบเอง) |
+| `Line__Enabled`, `Line__ChannelAccessToken`, `Line__ChannelSecret`, `Line__AccountId` | ส่งสรุปแจ้งเตือนประจำวันทาง LINE ด้วย (LINE Messaging API) ผู้ใช้เชื่อมบัญชีเองที่หน้า **การแจ้งเตือน** ปิดไว้เป็นค่าเริ่มต้น |
 | `Alerts__RunHour` | ชั่วโมงเริ่มต้นของการสแกนแจ้งเตือนรายวัน (เวลาไทย) ถ้ายังไม่ได้ตั้งในหน้าการตั้งค่า |
 
 report-service ใช้ `REPORT_TOKEN`, `REPORT_DB_URL`, `REPORT_DB_USER` (ค่าเริ่มต้น `report_ro`) และ `REPORT_DB_PASSWORD` โดย role `report_ro` อ่านได้อย่างเดียว และอ่านรหัสผ่าน token, Audit Log และ License Key ไม่ได้

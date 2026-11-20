@@ -117,7 +117,7 @@ public class DailyRunTests(ApiFactory factory) : IAsyncLifetime
                 db.Notifications.Where(n => n.Id == stolen).ExecuteUpdateAsync(s => s.SetProperty(n => n.EmailPending, false)))))
             .Options;
         await using var context = new ItAsset.Api.Infrastructure.Persistence.AppDbContext(options);
-        var digest = new DigestService(context, factory.Mail, factory.Clock, NullLogger<DigestService>.Instance);
+        var digest = new DigestService(context, factory.Mail, factory.Line, Options.Create(new ItAsset.Api.Modules.Line.LineOptions()), factory.Clock, NullLogger<DigestService>.Instance);
 
         (await digest.SendPendingAsync(CancellationToken.None)).Should().Be(1);
 

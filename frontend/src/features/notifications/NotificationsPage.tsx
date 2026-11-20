@@ -4,6 +4,7 @@ import { Spinner } from '../../components/Spinner'
 import { secondaryButton } from '../../components/styles'
 import { formatThaiDateTime } from '../../lib/dates'
 import { errorMessage } from '../../lib/forms'
+import { LineLinkCard } from '../line/LineLinkCard'
 import { useMarkRead, useNotifications } from './api'
 
 export function NotificationsPage() {
@@ -29,6 +30,7 @@ export function NotificationsPage() {
           </button>
         }
       />
+      <LineLinkCard />
       {list.data.items.length === 0 ? (
         <p className="text-sm text-slate-600">ไม่มีการแจ้งเตือน</p>
       ) : (
