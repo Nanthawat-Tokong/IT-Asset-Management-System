@@ -178,7 +178,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             createdb -U {builder.Username} {databaseName}
             pg_dump -U {builder.Username} -Fc {builder.Database} | pg_restore -U {builder.Username} -d {databaseName} --no-owner
             """;
-        var result = await _database.ExecAsync(["sh", "-c", script]);
+        var result = await _database.ExecAsync(["/bin/sh", "-c", script]);
         if (result.ExitCode != 0)
         {
             throw new InvalidOperationException($"Backup and restore failed: {result.Stderr}");
