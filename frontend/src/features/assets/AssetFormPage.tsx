@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { Controller, useForm, type Control } from 'react-hook-form'
+import { useMemo, useRef, useState, type BaseSyntheticEvent, type ReactNode } from 'react'
+import { Controller, useForm, useWatch, type Control } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { ControlledSelect } from '../../components/ControlledSelect'
@@ -105,7 +105,6 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
     setValue,
     getValues,
     reset,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<AssetFormValues>({
     resolver: zodResolver(schema),
@@ -132,10 +131,8 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
   // Held outside the form state: it may contain a license key, which is only sent when creating.
   const scannedTextWithKey = useRef<string | null>(null)
 
-  const categoryId = watch('categoryId')
-  const vendorId = watch('vendorId')
-  const status = watch('status')
-  const qrRaw = watch('qrRaw')
+  // useWatch, not watch(): the React Compiler cannot memoise a component that calls watch().
+  const [categoryId, vendorId, status, qrRaw] = useWatch({ control, name: ['categoryId', 'vendorId', 'status', 'qrRaw'] })
   const isSoftware = categories.find((category) => category.id === categoryId)?.kind === 'SOFTWARE'
   const visibleContracts = vendorId ? contracts.filter((contract) => contract.vendorId === vendorId) : contracts
 
@@ -208,7 +205,10 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
     }
   }
 
-  const submit = handleSubmit(async (values) => {
+  // Built when the form is submitted, not during render: the handler reads scannedTextWithKey (a ref).
+  const submit = (event?: BaseSyntheticEvent) => handleSubmit(save)(event)
+
+  async function save(values: AssetFormValues) {
     try {
       const saved = asset
         ? await updateAsset.mutateAsync({ id: asset.id, body: toUpdateRequest(values) })
@@ -223,7 +223,7 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
         toast.error(errorMessage(error))
       }
     }
-  })
+  }
 
   const creatingFromQr = createVendor.isPending || createContract.isPending
 

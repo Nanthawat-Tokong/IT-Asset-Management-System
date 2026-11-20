@@ -1,40 +1,14 @@
-import { Navigate, type RouteObject } from 'react-router'
+import type { RouteObject } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
 import { RequireRole } from './auth/RequireRole'
-import { useAuth } from './auth/useAuth'
 import { NotFoundPage } from './components/NotFoundPage'
 import { RouteError } from './components/RouteError'
-import { AssetByCodeRedirect } from './features/assets/AssetByCodeRedirect'
-import { AssetDetailPage } from './features/assets/AssetDetailPage'
-import { AssetFormPage } from './features/assets/AssetFormPage'
-import { AssetsListPage } from './features/assets/AssetsListPage'
-import { AuditLogPage } from './features/audit/AuditLogPage'
-import { SettingsPage } from './features/settings/SettingsPage'
-import { ChangePasswordPage } from './features/auth/ChangePasswordPage'
 import { LoginPage } from './features/auth/LoginPage'
-import { CategoriesPage } from './features/masterdata/CategoriesPage'
-import { ContractsPage } from './features/masterdata/ContractsPage'
-import { DepartmentsPage } from './features/masterdata/DepartmentsPage'
-import { LocationsPage } from './features/masterdata/LocationsPage'
-import { VendorsPage } from './features/masterdata/VendorsPage'
-import { LoanQueuePage } from './features/loans/LoanQueuePage'
-import { MaintenanceQueuePage } from './features/maintenance/MaintenanceQueuePage'
-import { DashboardPage } from './features/dashboard/DashboardPage'
-import { ReportsPage } from './features/reports/ReportsPage'
-import { NotificationsPage } from './features/notifications/NotificationsPage'
-import { MyAssetsPage } from './features/me/MyAssetsPage'
-import { StockCountDetailPage } from './features/stockcount/StockCountDetailPage'
-import { StockCountListPage } from './features/stockcount/StockCountListPage'
-import { StockCountScanPage } from './features/stockcount/StockCountScanPage'
-import { UsersPage } from './features/users/UsersPage'
 import { AppLayout } from './layout/AppLayout'
-import { homePathFor } from './layout/nav'
+import { HomeRedirect } from './layout/HomeRedirect'
 
-function HomeRedirect() {
-  const { user } = useAuth()
-  return <Navigate to={user ? homePathFor(user.role) : '/login'} replace />
-}
-
+// Every page below is loaded the first time its route is opened, so each one ships as its own chunk
+// and the first download stays small. Login, the layout and the redirects stay in the main bundle.
 export const routes: RouteObject[] = [
   {
     errorElement: <RouteError />,
@@ -43,7 +17,10 @@ export const routes: RouteObject[] = [
       {
         element: <RequireAuth />,
         children: [
-          { path: '/change-password', element: <ChangePasswordPage /> },
+          {
+            path: '/change-password',
+            lazy: () => import('./features/auth/ChangePasswordPage').then((m) => ({ Component: m.ChangePasswordPage })),
+          },
           {
             element: <AppLayout />,
             children: [
@@ -51,36 +28,98 @@ export const routes: RouteObject[] = [
                 errorElement: <RouteError />,
                 children: [
                   { path: '/', element: <HomeRedirect /> },
-                  { path: '/me', element: <MyAssetsPage /> },
-                  { path: '/notifications', element: <NotificationsPage /> },
-                  { path: '/a/:code', element: <AssetByCodeRedirect /> },
+                  { path: '/me', lazy: () => import('./features/me/MyAssetsPage').then((m) => ({ Component: m.MyAssetsPage })) },
+                  {
+                    path: '/notifications',
+                    lazy: () => import('./features/notifications/NotificationsPage').then((m) => ({ Component: m.NotificationsPage })),
+                  },
+                  {
+                    path: '/a/:code',
+                    lazy: () => import('./features/assets/AssetByCodeRedirect').then((m) => ({ Component: m.AssetByCodeRedirect })),
+                  },
                   {
                     element: <RequireRole roles={['ADMIN', 'STAFF']} />,
                     children: [
-                      { path: '/dashboard', element: <DashboardPage /> },
-                      { path: '/reports', element: <ReportsPage /> },
-                      { path: '/assets', element: <AssetsListPage /> },
-                      { path: '/assets/new', element: <AssetFormPage /> },
-                      { path: '/assets/:id', element: <AssetDetailPage /> },
-                      { path: '/assets/:id/edit', element: <AssetFormPage /> },
-                      { path: '/loans', element: <LoanQueuePage /> },
-                      { path: '/maintenance', element: <MaintenanceQueuePage /> },
-                      { path: '/stock-counts', element: <StockCountListPage /> },
-                      { path: '/stock-counts/:id', element: <StockCountDetailPage /> },
-                      { path: '/stock-counts/:id/scan', element: <StockCountScanPage /> },
-                      { path: '/master/departments', element: <DepartmentsPage /> },
-                      { path: '/master/locations', element: <LocationsPage /> },
-                      { path: '/master/categories', element: <CategoriesPage /> },
-                      { path: '/master/vendors', element: <VendorsPage /> },
-                      { path: '/master/contracts', element: <ContractsPage /> },
+                      {
+                        path: '/dashboard',
+                        lazy: () => import('./features/dashboard/DashboardPage').then((m) => ({ Component: m.DashboardPage })),
+                      },
+                      {
+                        path: '/reports',
+                        lazy: () => import('./features/reports/ReportsPage').then((m) => ({ Component: m.ReportsPage })),
+                      },
+                      {
+                        path: '/assets',
+                        lazy: () => import('./features/assets/AssetsListPage').then((m) => ({ Component: m.AssetsListPage })),
+                      },
+                      {
+                        path: '/assets/new',
+                        lazy: () => import('./features/assets/AssetFormPage').then((m) => ({ Component: m.AssetFormPage })),
+                      },
+                      {
+                        path: '/assets/:id',
+                        lazy: () => import('./features/assets/AssetDetailPage').then((m) => ({ Component: m.AssetDetailPage })),
+                      },
+                      {
+                        path: '/assets/:id/edit',
+                        lazy: () => import('./features/assets/AssetFormPage').then((m) => ({ Component: m.AssetFormPage })),
+                      },
+                      {
+                        path: '/loans',
+                        lazy: () => import('./features/loans/LoanQueuePage').then((m) => ({ Component: m.LoanQueuePage })),
+                      },
+                      {
+                        path: '/maintenance',
+                        lazy: () =>
+                          import('./features/maintenance/MaintenanceQueuePage').then((m) => ({ Component: m.MaintenanceQueuePage })),
+                      },
+                      {
+                        path: '/stock-counts',
+                        lazy: () => import('./features/stockcount/StockCountListPage').then((m) => ({ Component: m.StockCountListPage })),
+                      },
+                      {
+                        path: '/stock-counts/:id',
+                        lazy: () =>
+                          import('./features/stockcount/StockCountDetailPage').then((m) => ({ Component: m.StockCountDetailPage })),
+                      },
+                      {
+                        path: '/stock-counts/:id/scan',
+                        lazy: () => import('./features/stockcount/StockCountScanPage').then((m) => ({ Component: m.StockCountScanPage })),
+                      },
+                      {
+                        path: '/master/departments',
+                        lazy: () => import('./features/masterdata/DepartmentsPage').then((m) => ({ Component: m.DepartmentsPage })),
+                      },
+                      {
+                        path: '/master/locations',
+                        lazy: () => import('./features/masterdata/LocationsPage').then((m) => ({ Component: m.LocationsPage })),
+                      },
+                      {
+                        path: '/master/categories',
+                        lazy: () => import('./features/masterdata/CategoriesPage').then((m) => ({ Component: m.CategoriesPage })),
+                      },
+                      {
+                        path: '/master/vendors',
+                        lazy: () => import('./features/masterdata/VendorsPage').then((m) => ({ Component: m.VendorsPage })),
+                      },
+                      {
+                        path: '/master/contracts',
+                        lazy: () => import('./features/masterdata/ContractsPage').then((m) => ({ Component: m.ContractsPage })),
+                      },
                     ],
                   },
                   {
                     element: <RequireRole roles={['ADMIN']} />,
                     children: [
-                      { path: '/admin/users', element: <UsersPage /> },
-                      { path: '/admin/audit', element: <AuditLogPage /> },
-                      { path: '/admin/settings', element: <SettingsPage /> },
+                      { path: '/admin/users', lazy: () => import('./features/users/UsersPage').then((m) => ({ Component: m.UsersPage })) },
+                      {
+                        path: '/admin/audit',
+                        lazy: () => import('./features/audit/AuditLogPage').then((m) => ({ Component: m.AuditLogPage })),
+                      },
+                      {
+                        path: '/admin/settings',
+                        lazy: () => import('./features/settings/SettingsPage').then((m) => ({ Component: m.SettingsPage })),
+                      },
                     ],
                   },
                   { path: '*', element: <NotFoundPage /> },
