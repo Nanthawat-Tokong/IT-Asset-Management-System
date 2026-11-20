@@ -15,7 +15,8 @@ FAILED=0
 
 ok()   { echo "  PASS  $*"; }
 fail() { echo "  FAIL  $*" >&2; FAILED=1; }
-json() { python3 -c "import sys,json; d=json.load(sys.stdin); print($1)"; }   # json 'd["x"]' < file-or-pipe
+# tr: Python on Windows prints CRLF, and "$(...)" keeps the "\r", which breaks ids sent back in JSON bodies.
+json() { python3 -c "import sys,json; d=json.load(sys.stdin); print($1)" | tr -d '\r'; }   # json 'd["x"]' < file-or-pipe
 
 login() { curl -s -X POST "$API/auth/login" -H 'content-type: application/json' \
   -d "{\"username\":\"$1\",\"password\":\"$PASSWORD\"}" | json 'd["accessToken"]'; }
@@ -33,7 +34,7 @@ read -r SPARE_ID SPARE_CODE < <(echo "$ASSET_JSON" | python3 -c "
 import sys,json
 items=json.load(sys.stdin)['items']
 a=[x for x in items if x['status'].upper() in ('SPARE','IN_STOCK')]
-print(a[0]['id'] + ' ' + a[0]['assetCode'] if a else 'NONE NONE')")
+print(a[0]['id'] + ' ' + a[0]['assetCode'] if a else 'NONE NONE')" | tr -d '\r')
 HOLDER="$(get '/users?pageSize=100' | json '[u["id"] for u in d["items"] if u["username"]=="user"][0]')"
 if [ "$SPARE_ID" = NONE ]; then fail "no spare asset in the sample data"; else
   RES="$(post "/assets/$SPARE_ID/assign" "{\"holderId\":\"$HOLDER\",\"note\":\"smoke test\"}")"
