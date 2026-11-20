@@ -16,6 +16,7 @@ const self = {
   mustChangePassword: false,
   lockedUntil: null,
   createdAt: '2026-01-01T00:00:00Z',
+  isDirectoryAccount: false,
 }
 const other = { ...self, id: 'u2', username: 'somchai', fullName: 'สมชาย ใจดี', role: 'USER', departmentId: 'd1' }
 const department = { id: 'd1', code: 'IT', name: 'ฝ่ายไอที', isActive: true }
@@ -34,6 +35,25 @@ async function openEditor(username: string) {
   await user.click(within(row).getByRole('button', { name: 'แก้ไข' }))
   return within(screen.getByRole('dialog'))
 }
+
+describe('UsersPage with directory accounts', () => {
+  it('marks an organisation account and offers no password reset for it', async () => {
+    const directoryUser = { ...other, id: 'u3', username: 'kanya', fullName: 'กัญญา', isDirectoryAccount: true }
+    mockFetch((path) =>
+      path.startsWith('/api/v1/users')
+        ? jsonResponse({ items: [self, directoryUser], page: 1, pageSize: 20, total: 2 })
+        : jsonResponse({ items: [department], page: 1, pageSize: 500, total: 1 }),
+    )
+
+    renderPage(<UsersPage />, '/', fakeAuth('ADMIN'))
+
+    const row = (await screen.findByText('kanya')).closest('tr')!
+    expect(within(row).getByText('บัญชีองค์กร')).toBeInTheDocument()
+    expect(within(row).queryByRole('button', { name: 'รีเซ็ตรหัสผ่าน' })).not.toBeInTheDocument()
+    const localRow = screen.getByText('tester').closest('tr')!
+    expect(within(localRow).getByRole('button', { name: 'รีเซ็ตรหัสผ่าน' })).toBeInTheDocument()
+  })
+})
 
 describe('UsersPage', () => {
   it('lets an admin change the role of someone else', async () => {

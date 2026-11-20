@@ -105,6 +105,11 @@ public sealed class AuthService(
     public async Task<AuthOutcome> ChangePasswordAsync(Guid userId, ChangePasswordRequest request, HttpResponse response, CancellationToken ct)
     {
         var snapshot = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId, ct) ?? throw new NotFoundException();
+        if (snapshot.AuthProvider != User.LocalProvider)
+        {
+            throw new DomainException(Messages.DirectoryPasswordElsewhere);
+        }
+
         string? newHash = null;
         if (snapshot.IsActive)
         {

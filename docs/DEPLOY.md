@@ -107,7 +107,33 @@ docker compose up -d --build
 docker compose exec backup sh -c 'pg_dump -Fc -f /backups/before-update-$(date +%Y%m%d-%H%M).dump'
 ```
 
-## 7. ดู log และแก้ปัญหา
+## 7. เข้าสู่ระบบด้วยบัญชีขององค์กร (LDAP / Active Directory)
+
+ปิดไว้เป็นค่าเริ่มต้น เมื่อเปิดแล้ว ระบบจะทำงานดังนี้
+
+- ผู้ใช้เข้าสู่ระบบด้วยชื่อและรหัสผ่านขององค์กร ระบบสร้างบัญชีให้เองในครั้งแรก (แสดงในหน้าผู้ใช้งานว่า **บัญชีองค์กร**) และอัปเดตชื่อ อีเมล และบทบาทจากไดเรกทอรีทุกครั้งที่เข้าสู่ระบบ
+- บัญชีในระบบเดิม เช่น `admin` คนแรก ยังใช้รหัสผ่านของระบบได้เสมอ ให้เก็บไว้ใช้เป็นทางเข้าสำรองเมื่อไดเรกทอรีล่ม
+- ผู้ดูแลยังปิดใช้งานบัญชีองค์กรในระบบได้ และถ้ารหัสผ่านผิดเกิน 5 ครั้ง บัญชีจะถูกล็อกชั่วคราวเหมือนบัญชีปกติ
+- เปลี่ยนหรือรีเซ็ตรหัสผ่านของบัญชีองค์กรได้ที่ระบบขององค์กรเท่านั้น
+- ระบบตรวจรหัสผ่านโดย bind เป็นผู้ใช้คนนั้นเอง จึงไม่ต้องใช้บัญชี service หรือเก็บรหัสผ่านของไดเรกทอรีไว้
+
+ตั้งค่าใน `deploy/.env` แล้วรัน `docker compose up -d`:
+
+| ค่า | Active Directory | OpenLDAP |
+|---|---|---|
+| `LDAP_HOST` | `dc01.corp.example.go.th` | `ldap.example.go.th` |
+| `LDAP_PORT` / `LDAP_USE_SSL` | `636` / `true` | `636` / `true` |
+| `LDAP_USER_DN_TEMPLATE` | `{0}@corp.example.go.th` | `uid={0},ou=people,dc=example,dc=go,dc=th` |
+| `LDAP_SEARCH_BASE` | `DC=corp,DC=example,DC=go,DC=th` | `ou=people,dc=example,dc=go,dc=th` |
+| `LDAP_USER_FILTER` | `(sAMAccountName={0})` | `(uid={0})` |
+| `LDAP_GROUP_SEARCH_BASE` | เว้นว่าง (ใช้ memberOf) | `ou=groups,dc=example,dc=go,dc=th` |
+| `LDAP_ADMIN_GROUP`, `LDAP_STAFF_GROUP` | เช่น `IT-Admins`, `IT-Staff` | เช่น `it-admins`, `it-staff` |
+
+- ใช้ LDAPS (636) หรือ StartTLS (`LDAP_PORT=389`, `LDAP_USE_SSL=false`, `LDAP_START_TLS=true`) เสมอ เพื่อไม่ให้รหัสผ่านวิ่งผ่านเครือข่ายแบบไม่เข้ารหัส ใบรับรองของเซิร์ฟเวอร์ไดเรกทอรีต้องเป็นใบที่เครื่อง API เชื่อถือ
+- ถ้ากำหนดกลุ่ม บทบาทจะตามกลุ่มทุกครั้งที่เข้าสู่ระบบ ถ้าไม่กำหนด ผู้ใช้ใหม่จะเป็น "ผู้ใช้ทั่วไป" และผู้ดูแลเปลี่ยนบทบาทเองได้ในหน้าผู้ใช้งาน
+- ถ้ามีบัญชีในระบบชื่อเดียวกับบัญชีองค์กรอยู่ก่อน ระบบจะใช้บัญชีในระบบ ให้ปิดหรือเปลี่ยนชื่อบัญชีเดิมก่อน
+
+## 8. ดู log และแก้ปัญหา
 
 ```bash
 docker compose ps
@@ -122,7 +148,7 @@ docker compose logs web report-service backup
 | รายงานไม่ออก (503) | report-service ยังไม่พร้อม หรือ `REPORT_TOKEN` สองฝั่งไม่ตรงกัน ดู `docker compose logs report-service` |
 | network ชนกับเครือข่ายเดิมของเซิร์ฟเวอร์ | เปลี่ยน `EDGE_SUBNET` ใน `.env` แล้วรัน `docker compose up -d` |
 
-## 8. หลังติดตั้ง
+## 9. หลังติดตั้ง
 
 - เข้าสู่ระบบด้วย `admin` แล้วสร้างบัญชีเจ้าหน้าที่ ข้อมูลหลัก และตั้งค่าการแจ้งเตือนที่หน้า **ตั้งค่า**
 - นำเข้าทะเบียนเดิมจาก Excel ได้ที่หน้า **ทรัพย์สิน → นำเข้าจาก Excel**

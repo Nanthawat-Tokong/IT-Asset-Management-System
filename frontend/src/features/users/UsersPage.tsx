@@ -34,7 +34,17 @@ export function UsersPage() {
   const update = userHooks.useUpdate()
 
   const columns: Column<UserDto>[] = [
-    { header: 'ชื่อผู้ใช้', cell: (row) => row.username },
+    {
+      header: 'ชื่อผู้ใช้',
+      cell: (row) => (
+        <span className="flex flex-wrap items-center gap-2">
+          {row.username}
+          {row.isDirectoryAccount && (
+            <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-xs font-semibold text-indigo-700">บัญชีองค์กร</span>
+          )}
+        </span>
+      ),
+    },
     { header: 'ชื่อ-นามสกุล', cell: (row) => row.fullName },
     { header: 'บทบาท', cell: (row) => roleLabel[row.role] },
     { header: 'หน่วยงาน', cell: (row) => row.departmentName ?? '-' },
@@ -48,9 +58,11 @@ export function UsersPage() {
           <button type="button" className={linkButton} onClick={() => setEditing(row)}>
             แก้ไข
           </button>
-          <button type="button" className={linkButton} onClick={() => setResetting(row)}>
-            รีเซ็ตรหัสผ่าน
-          </button>
+          {!row.isDirectoryAccount && (
+            <button type="button" className={linkButton} onClick={() => setResetting(row)}>
+              รีเซ็ตรหัสผ่าน
+            </button>
+          )}
         </span>
       ),
     },

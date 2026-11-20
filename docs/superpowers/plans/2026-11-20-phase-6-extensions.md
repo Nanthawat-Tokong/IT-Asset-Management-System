@@ -24,9 +24,9 @@ commit.
 - [x] Asset page: attachments panel with image thumbnails.
 
 ## 6.3 Sign-in with the organisation directory (LDAP / Active Directory)
-- [ ] `LdapAuthProvider` behind the existing `IAuthProvider`: bind as the user, optional group → role mapping,
+- [x] `LdapAuthProvider` behind the existing `IAuthProvider`: bind as the user, optional group → role mapping,
       create the local account on first sign-in; local accounts keep working (break-glass admin).
-- [ ] Configuration `Ldap:*`, disabled by default; tests against an OpenLDAP container.
+- [x] Configuration `Ldap:*`, disabled by default; tests against an OpenLDAP container.
 
 ## 6.4 LINE notifications
 - [ ] `LINE Messaging API` push for the daily digest to users who linked a LINE user id; channel token from

@@ -93,6 +93,8 @@ export interface UserDto {
   mustChangePassword: boolean
   lockedUntil: string | null
   createdAt: string
+  /** Signs in with the organisation directory; its password is changed and reset there. */
+  isDirectoryAccount: boolean
 }
 
 export interface CreateUserRequest {

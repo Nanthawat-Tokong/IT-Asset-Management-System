@@ -30,7 +30,8 @@ public sealed class UsersService(
         u.IsActive,
         u.MustChangePassword,
         u.LockedUntil,
-        u.CreatedAt);
+        u.CreatedAt,
+        u.AuthProvider != User.LocalProvider);
 
     public Task<PagedResult<UserDto>> ListAsync(UserListQuery filter, PageQuery page, CancellationToken ct)
     {
@@ -145,6 +146,11 @@ public sealed class UsersService(
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var user = await LockForAdminChangeAsync(id, ct) ?? throw new NotFoundException();
+        if (user.AuthProvider != User.LocalProvider)
+        {
+            throw new DomainException(Messages.DirectoryPasswordElsewhere);
+        }
+
         user.PasswordHash = passwordHash;
         user.MustChangePassword = true;
         user.FailedLoginCount = 0;

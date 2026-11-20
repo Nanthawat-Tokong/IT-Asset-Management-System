@@ -5,6 +5,7 @@ public static class Messages
 {
     public const string InvalidCredentials = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
     public const string AccountLocked = "บัญชีถูกล็อกชั่วคราว กรุณาลองใหม่ภายหลัง";
+    public const string DirectoryPasswordElsewhere = "บัญชีนี้ใช้รหัสผ่านขององค์กร กรุณาเปลี่ยนหรือรีเซ็ตรหัสผ่านที่ระบบบัญชีขององค์กร";
     public const string Unauthenticated = "กรุณาเข้าสู่ระบบ";
     public const string Forbidden = "คุณไม่มีสิทธิ์ดำเนินการนี้";
     public const string PasswordChangeRequired = "กรุณาเปลี่ยนรหัสผ่านก่อนใช้งาน";

@@ -114,6 +114,9 @@ node scripts/postman-postprocess.mjs docs/postman/itasset.postman_collection.jso
 | `Smtp__Host`, `Smtp__Port`, `Smtp__From` | เซิร์ฟเวอร์อีเมลขององค์กร ถ้าไม่ตั้ง `Smtp__Host` ระบบจะไม่ส่งอีเมลจริง |
 | `Smtp__EnableSsl`, `Smtp__Username`, `Smtp__Password` | TLS และบัญชีสำหรับส่งอีเมล (ต้องเปิด TLS ก่อนจึงจะส่งรหัสผ่านได้) |
 | `Attachments__Root` | โฟลเดอร์เก็บรูปภาพและเอกสารที่แนบกับทรัพย์สิน (อยู่นอกเว็บ ต้อง backup ร่วมกับฐานข้อมูล) |
+| `Ldap__Enabled`, `Ldap__Host`, `Ldap__Port`, `Ldap__UseSsl`, `Ldap__StartTls` | เข้าสู่ระบบด้วยบัญชีขององค์กร (LDAP / Active Directory) ปิดไว้เป็นค่าเริ่มต้น บัญชีในระบบยังใช้ได้เสมอ |
+| `Ldap__UserDnTemplate`, `Ldap__SearchBase`, `Ldap__UserFilter`, `Ldap__GroupSearchBase` | วิธีหาบัญชีในไดเรกทอรี ดูตัวอย่างใน [docs/DEPLOY.md](docs/DEPLOY.md) |
+| `Ldap__AdminGroups__0`, `Ldap__StaffGroups__0`, `Ldap__DefaultRole` | กลุ่มในไดเรกทอรีที่เป็นผู้ดูแลระบบ/เจ้าหน้าที่ (ไม่ตั้ง = กำหนดบทบาทในระบบเอง) |
 | `Alerts__RunHour` | ชั่วโมงเริ่มต้นของการสแกนแจ้งเตือนรายวัน (เวลาไทย) ถ้ายังไม่ได้ตั้งในหน้าการตั้งค่า |
 
 report-service ใช้ `REPORT_TOKEN`, `REPORT_DB_URL`, `REPORT_DB_USER` (ค่าเริ่มต้น `report_ro`) และ `REPORT_DB_PASSWORD` โดย role `report_ro` อ่านได้อย่างเดียว และอ่านรหัสผ่าน token, Audit Log และ License Key ไม่ได้

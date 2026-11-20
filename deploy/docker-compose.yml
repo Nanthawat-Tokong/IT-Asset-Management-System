@@ -65,6 +65,18 @@ services:
       # Requests reach the API only through Caddy on the edge network: trust its X-Forwarded-For.
       ForwardedHeaders__KnownNetworks__0: ${EDGE_SUBNET:-172.30.0.0/24}
       Attachments__Root: /data/attachments
+      # Sign-in with the organisation directory (off unless LDAP_ENABLED=true; local accounts always work).
+      Ldap__Enabled: ${LDAP_ENABLED:-false}
+      Ldap__Host: ${LDAP_HOST:-}
+      Ldap__Port: ${LDAP_PORT:-636}
+      Ldap__UseSsl: ${LDAP_USE_SSL:-true}
+      Ldap__StartTls: ${LDAP_START_TLS:-false}
+      Ldap__UserDnTemplate: ${LDAP_USER_DN_TEMPLATE:-}
+      Ldap__SearchBase: ${LDAP_SEARCH_BASE:-}
+      Ldap__UserFilter: ${LDAP_USER_FILTER:-(sAMAccountName={0})}
+      Ldap__GroupSearchBase: ${LDAP_GROUP_SEARCH_BASE:-}
+      Ldap__AdminGroups__0: ${LDAP_ADMIN_GROUP:-}
+      Ldap__StaffGroups__0: ${LDAP_STAFF_GROUP:-}
       TZ: Asia/Bangkok
     volumes:
       - attachments:/data/attachments

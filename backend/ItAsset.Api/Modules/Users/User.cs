@@ -9,6 +9,9 @@ public class User : Entity
 {
     public const string LocalProvider = "LOCAL";
 
+    /// <summary>Signs in with the organisation directory (LDAP / Active Directory); ExternalId holds its DN.</summary>
+    public const string DirectoryProvider = "LDAP";
+
     /// <summary>Always stored in lower case.</summary>
     public string Username { get; set; } = "";
     public string PasswordHash { get; set; } = "";
