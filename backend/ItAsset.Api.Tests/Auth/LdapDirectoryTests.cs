@@ -2,6 +2,7 @@ using System.Text;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using ItAsset.Api.Modules.Auth.Ldap;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
@@ -36,6 +37,19 @@ public sealed class LdapServer : IAsyncLifetime
             objectClass: organizationalUnit
             ou: groups
 
+            dn: ou=contractors,{BaseDn}
+            objectClass: organizationalUnit
+            ou: contractors
+
+            dn: uid=somchai,ou=contractors,{BaseDn}
+            objectClass: inetOrgPerson
+            uid: somchai
+            cn: Another Somchai
+            sn: Other
+            displayName: Another Somchai
+            mail: other@example.org
+            userPassword: Other-pass1
+
             dn: uid=somchai,ou=people,{BaseDn}
             objectClass: inetOrgPerson
             uid: somchai
@@ -49,6 +63,11 @@ public sealed class LdapServer : IAsyncLifetime
             objectClass: groupOfNames
             cn: it-staff
             member: uid=somchai,ou=people,{BaseDn}
+
+            dn: cn=it-admins,ou=groups,{BaseDn}
+            objectClass: groupOfNames
+            cn: it-admins
+            member: uid=somchai,ou=contractors,{BaseDn}
 
             """;
         // The image lets a person read only their own entry. Most organisation directories let any signed-in
@@ -96,7 +115,7 @@ public class LdapDirectoryTests(LdapServer server) : IClassFixture<LdapServer>
     private const string Password = LdapServer.Password;
     private const string ThaiName = LdapServer.ThaiName;
 
-    private NovellLdapDirectory Directory(Action<LdapOptions>? customize = null)
+    private NovellLdapDirectory Directory(Action<LdapOptions>? customize = null, ILogger<NovellLdapDirectory>? logger = null)
     {
         var options = new LdapOptions
         {
@@ -105,11 +124,39 @@ public class LdapDirectoryTests(LdapServer server) : IClassFixture<LdapServer>
             Port = server.Container.GetMappedPublicPort(389),
             UserDnTemplate = $"uid={{0}},ou=people,{BaseDn}",
             SearchBase = $"ou=people,{BaseDn}",
-            UserFilter = "(uid={0})",
             GroupSearchBase = $"ou=groups,{BaseDn}",
         };
         customize?.Invoke(options);
-        return new NovellLdapDirectory(Options.Create(options), NullLogger<NovellLdapDirectory>.Instance);
+        return new NovellLdapDirectory(Options.Create(options), logger ?? NullLogger<NovellLdapDirectory>.Instance);
+    }
+
+    [Fact]
+    public async Task The_server_says_who_signed_in_so_nothing_is_guessed()
+    {
+        // Every detail that cannot be read is logged as a warning, the "Who am I?" answer included.
+        var logger = new WarningLogger();
+
+        var identity = await Directory(logger: logger).AuthenticateAsync("somchai", Password, CancellationToken.None);
+
+        identity!.Groups.Should().NotBeEmpty();
+        logger.Warnings.Should().BeEmpty();
+    }
+
+    private sealed class WarningLogger : ILogger<NovellLdapDirectory>
+    {
+        public List<string> Warnings { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel >= LogLevel.Warning)
+            {
+                Warnings.Add(formatter(state, exception));
+            }
+        }
     }
 
     [Fact]
@@ -148,6 +195,18 @@ public class LdapDirectoryTests(LdapServer server) : IClassFixture<LdapServer>
     }
 
     [Fact]
+    public async Task Only_the_entry_that_signed_in_is_read_even_when_another_has_the_same_name()
+    {
+        // The search base covers both people called somchai; the one in contractors is an administrator.
+        var identity = await Directory(o => o.SearchBase = BaseDn).AuthenticateAsync("somchai", Password, CancellationToken.None);
+
+        identity!.DistinguishedName.Should().Be($"uid=somchai,ou=people,{BaseDn}");
+        identity.FullName.Should().Be(ThaiName);
+        identity.Email.Should().Be("somchai@example.org");
+        identity.Groups.Should().NotContain(g => g.Contains("it-admins", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public async Task When_the_person_may_not_search_the_directory_their_own_entry_is_still_read()
     {
         var identity = await Directory(o => o.SearchBase = $"ou=nowhere,{BaseDn}").AuthenticateAsync("somchai", Password, CancellationToken.None);
@@ -169,5 +228,44 @@ public class LdapDirectoryTests(LdapServer server) : IClassFixture<LdapServer>
         var act = () => directory.AuthenticateAsync("somchai", Password, CancellationToken.None);
 
         await act.Should().ThrowAsync<DirectoryUnavailableException>();
+    }
+}
+
+/// <summary>Reading the server's "Who am I?" answer, including the Active Directory form no test server gives.</summary>
+public class LdapSignedInAsTests
+{
+    private const string Dn = "uid=somchai,ou=people,dc=example,dc=org";
+
+    [Fact]
+    public void A_dn_answer_is_the_entry_to_read()
+    {
+        NovellLdapDirectory.SignedInAs($"dn:{Dn}", "somchai@corp.example.go.th").Should().Be((Dn, (string?)null));
+    }
+
+    [Theory]
+    [InlineData(@"u:CORP\somchai", "somchai")]
+    [InlineData("u:somchai", "somchai")]
+    [InlineData(@"U:CORP\Somchai ", "Somchai")]
+    public void An_active_directory_answer_gives_the_account_name(string authzId, string expected)
+    {
+        NovellLdapDirectory.SignedInAs(authzId, "somchai@corp.example.go.th").Should().Be(((string?)null, expected));
+    }
+
+    [Fact]
+    public void The_account_is_the_one_the_server_signed_in_not_the_name_typed()
+    {
+        // In Active Directory boss@corp can be another account's UPN; the server's answer is what counts.
+        NovellLdapDirectory.SignedInAs(@"u:CORP\a.wong", "boss@corp.example.go.th").Should().Be(((string?)null, "a.wong"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("dn:")]
+    [InlineData(@"u:CORP\")]
+    public void Without_an_answer_only_a_dn_used_to_sign_in_is_trusted(string? authzId)
+    {
+        NovellLdapDirectory.SignedInAs(authzId, Dn).Should().Be((Dn, (string?)null));
+        NovellLdapDirectory.SignedInAs(authzId, "somchai@corp.example.go.th").Should().Be(((string?)null, (string?)null));
     }
 }

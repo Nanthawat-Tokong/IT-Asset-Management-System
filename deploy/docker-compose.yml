@@ -73,7 +73,7 @@ services:
       Ldap__StartTls: ${LDAP_START_TLS:-false}
       Ldap__UserDnTemplate: ${LDAP_USER_DN_TEMPLATE:-}
       Ldap__SearchBase: ${LDAP_SEARCH_BASE:-}
-      Ldap__UserFilter: ${LDAP_USER_FILTER:-(sAMAccountName={0})}
+      Ldap__SessionHours: ${LDAP_SESSION_HOURS:-12}
       Ldap__GroupSearchBase: ${LDAP_GROUP_SEARCH_BASE:-}
       Ldap__AdminGroups__0: ${LDAP_ADMIN_GROUP:-}
       Ldap__StaffGroups__0: ${LDAP_STAFF_GROUP:-}

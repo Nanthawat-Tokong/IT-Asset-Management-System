@@ -63,13 +63,7 @@ public sealed partial class NovellLdapDirectory(IOptions<LdapOptions> options, I
     private async Task<LdapIdentity> ReadIdentityAsync(LdapConnection connection, LdapOptions o, string username, string bindName, CancellationToken ct)
     {
         string[] attributes = [o.DisplayNameAttribute, "cn", o.EmailAttribute, "memberOf"];
-        var entry = await FindEntryAsync(connection, o, username, attributes, ct);
-        // Strict directories let a person read only their own entry: read it by its DN when the search found nothing.
-        if (entry is null && bindName.Contains('='))
-        {
-            entry = await TryAsync<LdapEntry>(async () => await connection.ReadAsync(bindName, attributes, ct), username, "own entry");
-        }
-
+        var entry = await ReadOwnEntryAsync(connection, o, username, bindName, attributes, ct);
         var dn = entry?.Dn ?? bindName;
         var set = entry?.GetAttributeSet();
         var groups = new List<string>();
@@ -102,18 +96,81 @@ public sealed partial class NovellLdapDirectory(IOptions<LdapOptions> options, I
             groups.Distinct(StringComparer.OrdinalIgnoreCase).ToList());
     }
 
-    private async Task<LdapEntry?> FindEntryAsync(LdapConnection connection, LdapOptions o, string username, string[] attributes, CancellationToken ct)
+    /// <summary>
+    /// The entry of the person who just signed in, and nobody else's: the name, e-mail and groups (and so the role)
+    /// come from it. Searching by the typed name could find another person with the same name elsewhere in the
+    /// directory, and in Active Directory name@domain can sign in an account whose own name is different, so the
+    /// server is asked who signed in instead.
+    /// </summary>
+    private async Task<LdapEntry?> ReadOwnEntryAsync(LdapConnection connection, LdapOptions o, string username, string bindName, string[] attributes, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(o.SearchBase))
+        var authzId = await TryAsync<string>(async () => (await connection.WhoAmIAsync(ct)).AuthzId, username, "identity");
+        var (dn, accountName) = SignedInAs(authzId, bindName);
+        if (dn is not null)
         {
+            // Reading one's own entry is allowed even by directories that let nobody search.
+            return await TryAsync<LdapEntry>(async () => await connection.ReadAsync(dn, attributes, ct), username, "own entry");
+        }
+
+        if (accountName is null || string.IsNullOrWhiteSpace(o.SearchBase))
+        {
+            logger.LogWarning("Signed in {Username} but could not tell which directory entry is theirs; name, e-mail and groups are not read", username);
             return null;
         }
 
-        return await TryAsync<LdapEntry>(async () =>
+        var found = await TryAsync<List<LdapEntry>>(async () =>
         {
-            var results = await connection.SearchAsync(o.SearchBase, LdapConnection.ScopeSub, string.Format(o.UserFilter, username), attributes, false, ct);
-            return await results.HasMoreAsync(ct) ? await results.NextAsync(ct) : null;
+            var entries = new List<LdapEntry>();
+            var filter = $"(sAMAccountName={EscapeFilter(accountName)})";
+            var results = await connection.SearchAsync(o.SearchBase, LdapConnection.ScopeSub, filter, attributes, false, ct);
+            // Two are enough to know the name does not point at one account.
+            while (entries.Count < 2 && await results.HasMoreAsync(ct))
+            {
+                try
+                {
+                    entries.Add(await results.NextAsync(ct));
+                }
+                catch (LdapReferralException)
+                {
+                    // A pointer to another naming context (Active Directory's DNS zones), not a person.
+                }
+            }
+
+            return entries;
         }, username, "entry search");
+
+        if (found is { Count: > 1 })
+        {
+            logger.LogWarning("More than one account under {SearchBase} is called {AccountName}; name, e-mail and groups are not read. Narrow Ldap:SearchBase to one domain", o.SearchBase, accountName);
+        }
+
+        return found is [var only] ? only : null;
+    }
+
+    /// <summary>
+    /// Who the server says signed in, from the "Who am I?" answer (RFC 4532): a DN (<c>dn:uid=x,ou=people,…</c>, from
+    /// OpenLDAP and most servers) or an account name (<c>u:DOMAIN\x</c>, from Active Directory). Without an answer
+    /// only a DN that was used to sign in is certain.
+    /// </summary>
+    internal static (string? Dn, string? AccountName) SignedInAs(string? authzId, string bindName)
+    {
+        var value = authzId?.Trim() ?? "";
+        if (value.StartsWith("dn:", StringComparison.OrdinalIgnoreCase) && value.Length > 3)
+        {
+            return (value[3..].Trim(), null);
+        }
+
+        if (value.StartsWith("u:", StringComparison.OrdinalIgnoreCase))
+        {
+            var name = value[2..];
+            name = name[(name.LastIndexOf('\\') + 1)..].Trim();
+            if (name.Length > 0)
+            {
+                return (null, name);
+            }
+        }
+
+        return bindName.Contains('=') ? (bindName, null) : (null, null);
     }
 
     private async Task<T?> TryAsync<T>(Func<Task<T?>> read, string username, string what) where T : class

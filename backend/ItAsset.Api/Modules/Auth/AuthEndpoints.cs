@@ -9,7 +9,12 @@ public static class AuthEndpoints
 {
     public static IServiceCollection AddAuthModule(this IServiceCollection services)
     {
-        services.AddOptions<LdapOptions>().BindConfiguration(LdapOptions.Section);
+        services.AddOptions<LdapOptions>()
+            .BindConfiguration(LdapOptions.Section)
+            .Validate(
+                o => o.SessionHours is >= 1 and <= LdapOptions.MaxSessionHours,
+                $"Ldap:SessionHours must be between 1 and {LdapOptions.MaxSessionHours}.")
+            .ValidateOnStart();
         services.AddSingleton<ILdapDirectory, NovellLdapDirectory>();
         services.AddScoped<LocalAuthProvider>();
         // Local accounts as before; with Ldap:Enabled, every other name is checked against the directory.

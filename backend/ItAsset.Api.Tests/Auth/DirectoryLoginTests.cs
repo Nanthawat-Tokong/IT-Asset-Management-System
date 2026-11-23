@@ -218,6 +218,40 @@ public class DirectoryLoginTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_directory_session_ends_after_its_hours_so_directory_changes_take_effect()
+    {
+        Account("somchai", "Org-pass1");
+        var local = await factory.CreateUserAsync(UserRole.Staff);
+        await using var host = Host();
+        var directoryLogin = await LoginAsync(host.CreateClient(), "somchai", "Org-pass1");
+        var localLogin = await factory.LoginAsync(host.CreateClient(), local.Username);
+        var directoryToken = ApiFactory.RefreshCookieOf(directoryLogin);
+        var localToken = ApiFactory.RefreshCookieOf(localLogin);
+
+        // Refreshing keeps a session alive, but never past the directory session limit (12 hours by default).
+        factory.Clock.Now = factory.Clock.Now.AddHours(6);
+        var refreshed = await factory.RefreshAsync(directoryToken);
+        refreshed.StatusCode.Should().Be(HttpStatusCode.OK);
+        directoryToken = ApiFactory.RefreshCookieOf(refreshed);
+        factory.Clock.Now = factory.Clock.Now.AddHours(7);
+
+        (await factory.RefreshAsync(directoryToken)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await factory.RefreshAsync(localToken)).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("721")]
+    public void A_session_limit_outside_1_to_720_hours_stops_the_api_from_starting(string hours)
+    {
+        using var host = factory.WithWebHostBuilder(builder => builder.UseSetting("Ldap:SessionHours", hours));
+
+        var start = () => host.CreateClient();
+
+        start.Should().Throw<Microsoft.Extensions.Options.OptionsValidationException>().WithMessage("*Ldap:SessionHours*");
+    }
+
+    [Fact]
     public async Task With_the_directory_off_nothing_changes()
     {
         Account("somchai", "Org-pass1");

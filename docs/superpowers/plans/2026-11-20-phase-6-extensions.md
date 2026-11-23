@@ -27,6 +27,12 @@ commit.
 - [x] `LdapAuthProvider` behind the existing `IAuthProvider`: bind as the user, optional group → role mapping,
       create the local account on first sign-in; local accounts keep working (break-glass admin).
 - [x] Configuration `Ldap:*`, disabled by default; tests against an OpenLDAP container.
+- [x] Review: name, e-mail and groups come only from the entry that signed in. The server is asked "Who am I?"
+      (RFC 4532): a DN is read directly; Active Directory's `u:DOMAIN\name` is looked up by that sAMAccountName and
+      used only if exactly one account matches. Searching by the typed name could pick another person with the same
+      name (and their admin group), so `Ldap:UserFilter` is gone.
+- [x] Review: a directory sign-in lasts at most `Ldap:SessionHours` (12 by default) however often it refreshes, so
+      a disabled account or a removed group takes effect; the start time is carried along the refresh chain.
 
 ## 6.4 LINE notifications
 - [x] `LINE Messaging API` push for the daily digest to users who linked a LINE user id; channel token from

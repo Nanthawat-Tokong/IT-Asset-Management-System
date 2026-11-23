@@ -124,13 +124,15 @@ docker compose exec backup sh -c 'pg_dump -Fc -f /backups/before-update-$(date +
 | `LDAP_HOST` | `dc01.corp.example.go.th` | `ldap.example.go.th` |
 | `LDAP_PORT` / `LDAP_USE_SSL` | `636` / `true` | `636` / `true` |
 | `LDAP_USER_DN_TEMPLATE` | `{0}@corp.example.go.th` | `uid={0},ou=people,dc=example,dc=go,dc=th` |
-| `LDAP_SEARCH_BASE` | `DC=corp,DC=example,DC=go,DC=th` | `ou=people,dc=example,dc=go,dc=th` |
-| `LDAP_USER_FILTER` | `(sAMAccountName={0})` | `(uid={0})` |
+| `LDAP_SEARCH_BASE` | `DC=corp,DC=example,DC=go,DC=th` | เว้นว่าง |
 | `LDAP_GROUP_SEARCH_BASE` | เว้นว่าง (ใช้ memberOf) | `ou=groups,dc=example,dc=go,dc=th` |
 | `LDAP_ADMIN_GROUP`, `LDAP_STAFF_GROUP` | เช่น `IT-Admins`, `IT-Staff` | เช่น `it-admins`, `it-staff` |
+| `LDAP_SESSION_HOURS` | `12` | `12` |
 
 - ใช้ LDAPS (636) หรือ StartTLS (`LDAP_PORT=389`, `LDAP_USE_SSL=false`, `LDAP_START_TLS=true`) เสมอ เพื่อไม่ให้รหัสผ่านวิ่งผ่านเครือข่ายแบบไม่เข้ารหัส ใบรับรองของเซิร์ฟเวอร์ไดเรกทอรีต้องเป็นใบที่เครื่อง API เชื่อถือ
 - ถ้ากำหนดกลุ่ม บทบาทจะตามกลุ่มทุกครั้งที่เข้าสู่ระบบ ถ้าไม่กำหนด ผู้ใช้ใหม่จะเป็น "ผู้ใช้ทั่วไป" และผู้ดูแลเปลี่ยนบทบาทเองได้ในหน้าผู้ใช้งาน
+- ระบบอ่านชื่อ อีเมล และกลุ่มจากบัญชีที่ bind สำเร็จเท่านั้น โดยถามเซิร์ฟเวอร์ตรง ๆ ว่าใครเข้าสู่ระบบ (LDAP "Who am I?") ไม่ใช่ค้นจากชื่อที่พิมพ์ จึงไม่มีทางได้กลุ่มของบัญชีอื่นที่ชื่อซ้ำกัน ใน Active Directory ระบบจะค้นบัญชีจาก `sAMAccountName` ที่เซิร์ฟเวอร์ตอบกลับภายใต้ `LDAP_SEARCH_BASE` ถ้าเจอมากกว่าหนึ่งบัญชี (เช่น ค้นข้ามหลายโดเมน) ระบบจะไม่อ่านกลุ่มและบันทึกคำเตือนไว้ใน log ให้กำหนด `LDAP_SEARCH_BASE` เป็นโดเมนเดียว
+- บัญชีองค์กรจะอยู่ในระบบได้นานสุด `LDAP_SESSION_HOURS` ชั่วโมงต่อการเข้าสู่ระบบหนึ่งครั้ง (ค่าเริ่มต้น 12 ชั่วโมง ตั้งได้ 1–720) จากนั้นต้องเข้าสู่ระบบใหม่ บัญชีที่ถูกปิดหรือถูกถอดออกจากกลุ่มในไดเรกทอรีจึงหมดสิทธิ์ภายในเวลานี้ ส่วนบัญชีในระบบยังต่ออายุได้ตามปกติ
 - ถ้ามีบัญชีในระบบชื่อเดียวกับบัญชีองค์กรอยู่ก่อน ระบบจะใช้บัญชีในระบบ ให้ปิดหรือเปลี่ยนชื่อบัญชีเดิมก่อน
 
 ## 8. แจ้งเตือนทาง LINE

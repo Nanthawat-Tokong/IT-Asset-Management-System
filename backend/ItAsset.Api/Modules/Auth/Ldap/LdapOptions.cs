@@ -24,11 +24,11 @@ public sealed class LdapOptions
     /// </summary>
     public string UserDnTemplate { get; set; } = "";
 
-    /// <summary>Where the user's own entry is found after binding, for the name, e-mail and memberOf.</summary>
+    /// <summary>
+    /// Active Directory only: where the signed-in account (by the sAMAccountName the server reports) is found, for
+    /// the name, e-mail and memberOf. Servers that report a DN, such as OpenLDAP, read that entry directly.
+    /// </summary>
     public string SearchBase { get; set; } = "";
-
-    /// <summary><c>(sAMAccountName={0})</c> for Active Directory, <c>(uid={0})</c> for OpenLDAP.</summary>
-    public string UserFilter { get; set; } = "(sAMAccountName={0})";
 
     public string DisplayNameAttribute { get; set; } = "displayName";
 
@@ -47,6 +47,14 @@ public sealed class LdapOptions
     public UserRole DefaultRole { get; set; } = UserRole.User;
 
     public int TimeoutSeconds { get; set; } = 10;
+
+    /// <summary>
+    /// Longest a directory account stays signed in, however often it refreshes. Signing in again checks the password
+    /// and groups against the directory, so a disabled account or a removed group takes effect within this time.
+    /// </summary>
+    public int SessionHours { get; set; } = 12;
+
+    public const int MaxSessionHours = 24 * 30;
 
     /// <summary>Blank entries (what docker compose passes for an empty variable) do not count as a mapping.</summary>
     public IEnumerable<string> AdminGroupNames => AdminGroups.Where(g => !string.IsNullOrWhiteSpace(g));
