@@ -28,14 +28,25 @@ export const auditActionLabel = {
   LICENSE_KEY_MIGRATION: 'ย้าย License Key',
 } as const
 
+// Every entity type the API records in the audit log (also the choices of the audit log's filter).
 export const entityTypeLabel: Record<string, string> = {
   Asset: 'ทรัพย์สิน',
+  AssetMovement: 'ความเคลื่อนไหว',
+  AssetAttachment: 'ไฟล์แนบ',
+  LoanRequest: 'คำขอยืม',
+  MaintenanceRecord: 'งานซ่อม/บำรุงรักษา',
+  Disposal: 'การจำหน่าย',
+  StockCount: 'รอบตรวจนับ',
+  StockCountItem: 'รายการตรวจนับ',
+  Report: 'รายงาน',
+  Notification: 'การแจ้งเตือน',
   User: 'ผู้ใช้งาน',
   Department: 'หน่วยงาน',
   Location: 'สถานที่',
   AssetCategory: 'ประเภททรัพย์สิน',
   Vendor: 'ผู้ขาย',
   Contract: 'สัญญา',
+  SystemSetting: 'การตั้งค่าระบบ',
 }
 
 export const movementTypeLabel = {
