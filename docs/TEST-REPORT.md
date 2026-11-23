@@ -5,10 +5,21 @@
 | รายการ | ค่า |
 |---|---|
 | วันที่ทดสอบ | 23 พฤศจิกายน 2569 |
-| เวอร์ชันที่ทดสอบ | branch `claude/phase-2` commit `80adfa1` |
+| เวอร์ชันที่ทดสอบ | branch `claude/phase-2` แต่ละชุดรันที่ commit ต่างกัน ดูตารางด้านล่าง |
 | เครื่องที่ใช้ทดสอบ | Windows 11, Docker Desktop 28.5.1, .NET 10 SDK, Node.js 22.20.0 |
 | report-service | ทดสอบใน container `maven:3.9-eclipse-temurin-21` |
 | คำสั่งที่ใช้ | `powershell -ExecutionPolicy Bypass -File scripts\test.ps1` |
+
+ทุกชุดรันวันที่ 23 พฤศจิกายน 2569 commit ที่มาทีหลังไม่ได้แก้โค้ดของชุดที่รันไปแล้ว ผลจึงใช้กับ `1076821` ได้ด้วย (ตรวจด้วย `git diff` ระหว่าง commit)
+
+| ชุดทดสอบ | รันที่ | โค้ดของชุดนี้ใน commit ถัดมา |
+|---|---|---|
+| Backend 848 เทสต์ | `68fddc8` (09:21) | ไม่เปลี่ยนใน `80adfa1` และ `1076821` |
+| Frontend 267 เทสต์ และ lint | `80adfa1` (ก่อน commit 09:35 โดยไฟล์เหมือนกับที่ commit) | ไม่เปลี่ยนใน `1076821` |
+| report-service 26 เทสต์ | 09:06 ก่อน commit `68fddc8` (09:08) | ไม่เปลี่ยนตั้งแต่ `d5b5556` ถึง `1076821` |
+| smoke test 17 ข้อ | API ที่ build จาก `68fddc8` | backend ไม่เปลี่ยนใน `80adfa1` และ `1076821` |
+| build หน้าเว็บ และตรวจ package ที่มีช่องโหว่ | `1076821` (ตรวจซ้ำระหว่าง verification) | – |
+| เอกสารชุดแรก (คู่มือ รายงานนี้ UAT) | `1076821` | – |
 
 ## 1. สรุปผล
 
@@ -84,7 +95,7 @@
 |---|---|
 | `scripts/smoke.sh` ทดสอบระบบที่รันจริงทั้งชุด: เข้าสู่ระบบ, มอบหมายทรัพย์สิน, report-service ปฏิเสธคำขอที่ไม่มี token, ออกรายงาน 7 ตัวเป็น PDF ผ่าน API ไปยัง report-service, ตรวจนับหนึ่งรอบแล้วออกรายงานผล (รวม 8 รายงาน), อีเมลแจ้งเตือนเข้า MailHog | 23 พ.ย. 2569: ผ่านครบ 17 ข้อบน Windows (Git Bash) ขึ้น `SMOKE TEST PASSED` |
 | Postman: 99 request ใน 19 หมวด ครอบคลุมทุก endpoint ([docs/postman](postman)) | 20 พ.ย. 2569: ยิง GET ทั้ง 40 ตัวด้วย newman แล้ว เข้าสู่ระบบอัตโนมัติได้ และไม่มี 401 หรือ 5xx (ยังไม่ได้ยิง POST/PUT/DELETE ผ่าน Postman ส่วนนี้ทดสอบแล้วในเทสต์ backend) |
-| GitHub Actions (`.github/workflows/ci.yml`) ทุกครั้งที่ push | รันเทสต์ทั้ง 3 ชุดบน Linux, lint และ build หน้าเว็บ, ตรวจ package ที่มีช่องโหว่, build บน Windows แบบ CRLF, build image สำหรับใช้งานจริง |
+| GitHub Actions (`.github/workflows/ci.yml`) ทุกครั้งที่ push: รันเทสต์ทั้ง 3 ชุดบน Linux, lint และ build หน้าเว็บ, ตรวจ package ที่มีช่องโหว่, build บน Windows แบบ CRLF, build image สำหรับใช้งานจริง | ผลของ `1076821` ยังไม่ได้ตรวจ (repo เป็น private และเครื่องที่ทดสอบไม่มี GitHub CLI) ต้องดูที่หน้า Actions ของ repo |
 | ชุดติดตั้งใช้งานจริง (`deploy/`, Caddy HTTPS) | 20 พ.ย. 2569: ทดลองบนเครื่องที่พอร์ต 8088/8443 และสคริปต์ `verify.sh` ผ่าน |
 
 ## 6. วิธีการทดสอบ
