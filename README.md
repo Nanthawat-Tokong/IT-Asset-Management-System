@@ -16,7 +16,13 @@
 | ตรวจนับ | เปิดรอบตรวจนับ สแกน QR ด้วยกล้องมือถือ (สแกนตอนไม่มีสัญญาณได้ แล้วส่งเองเมื่อกลับมาออนไลน์) ปิดรอบ และรายงานผล |
 | Audit Log | บันทึกทุกการแก้ไข โดยไม่เก็บ License Key |
 
-เอกสารออกแบบอยู่ที่ [docs/superpowers/specs/2026-11-18-it-asset-management-design.md](docs/superpowers/specs/2026-11-18-it-asset-management-design.md)
+| เอกสาร | ที่อยู่ |
+|---|---|
+| คู่มือการใช้งาน (แยกตามบทบาท พร้อมภาพหน้าจอ) | [docs/manual/README.md](docs/manual/README.md) |
+| รายงานผลการทดสอบ | [docs/TEST-REPORT.md](docs/TEST-REPORT.md) |
+| กรณีทดสอบ UAT และแบบประเมินความพึงพอใจ | [docs/UAT.md](docs/UAT.md) |
+| การติดตั้งใช้งานจริง | [docs/DEPLOY.md](docs/DEPLOY.md) |
+| เอกสารออกแบบ | [docs/superpowers/specs/2026-11-18-it-asset-management-design.md](docs/superpowers/specs/2026-11-18-it-asset-management-design.md) |
 
 ## สิ่งที่ต้องติดตั้ง
 
