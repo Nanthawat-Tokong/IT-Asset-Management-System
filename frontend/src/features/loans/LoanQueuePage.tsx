@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { AssetCodeLink } from '../../components/AssetCodeLink'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { DataTable, type Column } from '../../components/DataTable'
 import { Field } from '../../components/Field'
@@ -114,7 +115,8 @@ export function LoanQueuePage() {
     { header: 'วัตถุประสงค์', cell: (l) => l.purpose },
     { header: 'ช่วงเวลา', cell: (l) => `${formatThaiDate(l.startDate)} – ${formatThaiDate(l.dueDate)}` },
     { header: 'สถานะ', cell: (l) => loanStatusLabel[l.status] },
-    { header: 'เครื่อง', cell: (l) => l.assetCode ?? '-' },
+    // The loan carries only the code; /a/:code finds the asset and opens its page.
+    { header: 'เครื่อง', cell: (l) => (l.assetCode ? <AssetCodeLink code={l.assetCode} to={`/a/${encodeURIComponent(l.assetCode)}`} /> : '-') },
     {
       header: '',
       cell: (l) => (

@@ -98,6 +98,16 @@ describe('StockCountDetailPage', () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith('/close') && init?.method === 'POST')).toBe(true))
   })
 
+  it('links each counted asset code to the asset page', async () => {
+    const item = {
+      assetId: 'a7', assetCode: 'IT-000007', brand: 'HP', model: 'ProDesk', serialNumber: null, expectedLocationId: 'l1',
+      expectedLocationName: 'ห้องไอที', result: 'FOUND' as const, foundLocationId: 'l1', foundLocationName: 'ห้องไอที', scannedAt: null,
+    }
+    renderDetail(round, (path) => (path.includes('/items') ? page([item]) : undefined))
+
+    expect(await screen.findByRole('link', { name: 'IT-000007' })).toHaveAttribute('href', '/assets/a7')
+  })
+
   it('offers no scan or close for a closed round', async () => {
     renderDetail({ ...round, status: 'CLOSED', closedAt: '2026-11-19T00:00:00Z', pending: 0, missing: 6 })
 

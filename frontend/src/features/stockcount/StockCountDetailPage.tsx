@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
+import { AssetCodeLink } from '../../components/AssetCodeLink'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { DataTable, type Column } from '../../components/DataTable'
 import { Field } from '../../components/Field'
@@ -55,7 +56,7 @@ export function StockCountDetailPage() {
   }
 
   const columns: Column<StockCountItemDto>[] = [
-    { header: 'รหัส', cell: (i) => i.assetCode },
+    { header: 'รหัส', cell: (i) => <AssetCodeLink code={i.assetCode} to={`/assets/${i.assetId}`} /> },
     { header: 'ยี่ห้อ/รุ่น', cell: (i) => `${i.brand ?? ''} ${i.model ?? ''}`.trim() || '-' },
     { header: 'Serial', cell: (i) => i.serialNumber ?? '-' },
     { header: 'สถานที่ที่ควรอยู่', cell: (i) => i.expectedLocationName },

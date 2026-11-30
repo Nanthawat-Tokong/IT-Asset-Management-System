@@ -25,6 +25,15 @@ function render(items: LoanRequestDto[], extra?: FetchHandler) {
 }
 
 describe('LoanQueuePage', () => {
+  it('links the lent machine to its asset page by code, and shows a dash before one is chosen', async () => {
+    render([loan, { ...loan, id: 'r2', requesterName: 'สมปอง ดีใจ', status: 'APPROVED', assetCode: 'IT-000009' }])
+
+    expect(await screen.findByRole('link', { name: 'IT-000009' })).toHaveAttribute('href', '/a/IT-000009')
+    const pendingRow = screen.getByText('สมหญิง ใจดี').closest('tr')!
+    expect(within(pendingRow).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(pendingRow).getByText('-')).toBeInTheDocument()
+  })
+
   it('lists pending requests by default', async () => {
     const fetchMock = render([loan])
 

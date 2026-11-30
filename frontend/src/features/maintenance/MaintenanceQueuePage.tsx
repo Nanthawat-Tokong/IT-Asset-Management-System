@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { AssetCodeLink } from '../../components/AssetCodeLink'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { DataTable, type Column } from '../../components/DataTable'
 import { Field } from '../../components/Field'
@@ -108,7 +109,14 @@ export function MaintenanceQueuePage() {
 
   const open = (kind: Kind, job: MaintenanceDto) => setDialog({ kind, job })
   const columns: Column<MaintenanceDto>[] = [
-    { header: 'ทรัพย์สิน', cell: (j) => `${j.assetCode} ${j.assetName}` },
+    {
+      header: 'ทรัพย์สิน',
+      cell: (j) => (
+        <>
+          <AssetCodeLink code={j.assetCode} to={`/assets/${j.assetId}`} /> {j.assetName}
+        </>
+      ),
+    },
     { header: 'อาการ', cell: (j) => j.symptom },
     { header: 'ผู้แจ้ง', cell: (j) => j.reportedByName },
     { header: 'แจ้งเมื่อ', cell: (j) => formatThaiDate(j.reportedAt) },

@@ -18,6 +18,12 @@ function render(item: MaintenanceDto, extra?: FetchHandler) {
 }
 
 describe('MaintenanceQueuePage', () => {
+  it('links the asset code to the asset page', async () => {
+    render(job)
+
+    expect(await screen.findByRole('link', { name: 'IT-000001' })).toHaveAttribute('href', '/assets/a1')
+  })
+
   it('offers only the actions that fit each status', async () => {
     render(job)
 
