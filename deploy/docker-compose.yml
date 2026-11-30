@@ -77,11 +77,6 @@ services:
       Ldap__GroupSearchBase: ${LDAP_GROUP_SEARCH_BASE:-}
       Ldap__AdminGroups__0: ${LDAP_ADMIN_GROUP:-}
       Ldap__StaffGroups__0: ${LDAP_STAFF_GROUP:-}
-      # Daily digest on LINE too (off unless LINE_ENABLED=true). Webhook: https://<site>/api/v1/line/webhook
-      Line__Enabled: ${LINE_ENABLED:-false}
-      Line__ChannelAccessToken: ${LINE_CHANNEL_ACCESS_TOKEN:-}
-      Line__ChannelSecret: ${LINE_CHANNEL_SECRET:-}
-      Line__AccountId: ${LINE_ACCOUNT_ID:-}
       TZ: Asia/Bangkok
     volumes:
       - attachments:/data/attachments

@@ -11,7 +11,7 @@
 | ยืม-คืน | ผู้ใช้ขอยืม เจ้าหน้าที่อนุมัติ/ปฏิเสธ/รับคืน |
 | ซ่อมบำรุง | แจ้งซ่อม ส่งผู้ขาย ปิดงาน และงานบำรุงรักษาตามรอบ |
 | จำหน่ายและค่าเสื่อม | จำหน่ายทรัพย์สิน, ค่าเสื่อมราคารายปีงบประมาณ |
-| แจ้งเตือน | แจ้งเตือนในระบบ และสรุปรายวันทางอีเมลและ LINE (ประกัน/ไลเซนส์ใกล้หมด, ค้างคืน, ถึงรอบบำรุงรักษา) |
+| แจ้งเตือน | แจ้งเตือนในระบบ และสรุปรายวันทางอีเมล (ประกัน/ไลเซนส์ใกล้หมด, ค้างคืน, ถึงรอบบำรุงรักษา) |
 | รายงาน | 8 รายงาน PDF/Excel ผ่าน report-service (JasperReports) และหน้า Dashboard |
 | ตรวจนับ | เปิดรอบตรวจนับ สแกน QR ด้วยกล้องมือถือ (สแกนตอนไม่มีสัญญาณได้ แล้วส่งเองเมื่อกลับมาออนไลน์) ปิดรอบ และรายงานผล |
 | Audit Log | บันทึกทุกการแก้ไข โดยไม่เก็บ License Key |
@@ -21,6 +21,8 @@
 | คู่มือการใช้งาน (แยกตามบทบาท พร้อมภาพหน้าจอ) | [docs/manual/README.md](docs/manual/README.md) |
 | รายงานผลการทดสอบ | [docs/TEST-REPORT.md](docs/TEST-REPORT.md) |
 | กรณีทดสอบ UAT และแบบประเมินความพึงพอใจ | [docs/UAT.md](docs/UAT.md) |
+| Use Case Diagram แยกตามบทบาท | [docs/use-cases/README.md](docs/use-cases/README.md) |
+| ER Diagram และคำอธิบายตาราง | [docs/er-diagram/README.md](docs/er-diagram/README.md) |
 | การติดตั้งใช้งานจริง | [docs/DEPLOY.md](docs/DEPLOY.md) |
 | เอกสารออกแบบ | [docs/superpowers/specs/2026-11-18-it-asset-management-design.md](docs/superpowers/specs/2026-11-18-it-asset-management-design.md) |
 
@@ -124,7 +126,6 @@ node scripts/postman-postprocess.mjs docs/postman/itasset.postman_collection.jso
 | `Ldap__UserDnTemplate`, `Ldap__SearchBase`, `Ldap__GroupSearchBase` | วิธีหาบัญชีในไดเรกทอรี ดูตัวอย่างใน [docs/DEPLOY.md](docs/DEPLOY.md) |
 | `Ldap__SessionHours` | บัญชีองค์กรต้องเข้าสู่ระบบใหม่ทุกกี่ชั่วโมง เพื่อให้การปิดบัญชีหรือเปลี่ยนกลุ่มในไดเรกทอรีมีผล (ค่าเริ่มต้น 12) |
 | `Ldap__AdminGroups__0`, `Ldap__StaffGroups__0`, `Ldap__DefaultRole` | กลุ่มในไดเรกทอรีที่เป็นผู้ดูแลระบบ/เจ้าหน้าที่ (ไม่ตั้ง = กำหนดบทบาทในระบบเอง) |
-| `Line__Enabled`, `Line__ChannelAccessToken`, `Line__ChannelSecret`, `Line__AccountId` | ส่งสรุปแจ้งเตือนประจำวันทาง LINE ด้วย (LINE Messaging API) ผู้ใช้เชื่อมบัญชีเองที่หน้า **การแจ้งเตือน** ปิดไว้เป็นค่าเริ่มต้น |
 | `Alerts__RunHour` | ชั่วโมงเริ่มต้นของการสแกนแจ้งเตือนรายวัน (เวลาไทย) ถ้ายังไม่ได้ตั้งในหน้าการตั้งค่า |
 
 report-service ใช้ `REPORT_TOKEN`, `REPORT_DB_URL`, `REPORT_DB_USER` (ค่าเริ่มต้น `report_ro`) และ `REPORT_DB_PASSWORD` โดย role `report_ro` อ่านได้อย่างเดียว และอ่านรหัสผ่าน token, Audit Log และ License Key ไม่ได้

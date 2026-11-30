@@ -27,14 +27,6 @@ public class User : Entity
     public string AuthProvider { get; set; } = LocalProvider;
     public string? ExternalId { get; set; }
 
-    /// <summary>The LINE account that receives the daily digest, once the person has linked it.</summary>
-    public string? LineUserId { get; set; }
-
-    /// <summary>One-time code the person sends to the official LINE account to link it; never shown in the audit log.</summary>
-    public string? LineLinkCode { get; set; }
-
-    public DateTimeOffset? LineLinkCodeExpiresAt { get; set; }
-
     public static string NormalizeUsername(string username) => username.Trim().ToLowerInvariant();
 }
 
@@ -48,10 +40,6 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Email).HasMaxLength(200);
         builder.Property(u => u.AuthProvider).HasMaxLength(20);
         builder.Property(u => u.ExternalId).HasMaxLength(200);
-        builder.Property(u => u.LineUserId).HasMaxLength(64);
-        builder.Property(u => u.LineLinkCode).HasMaxLength(16);
-        builder.HasIndex(u => u.LineUserId).IsUnique().HasFilter("line_user_id IS NOT NULL");
-        builder.HasIndex(u => u.LineLinkCode).IsUnique().HasFilter("line_link_code IS NOT NULL");
         builder.HasIndex(u => u.Username).IsUnique();
     }
 }

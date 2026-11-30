@@ -1,0 +1,43 @@
+@startuml 1-user
+!include style.iuml
+title Use Case Diagram: ผู้ใช้ทั่วไป
+left to right direction
+
+actor "ผู้ใช้ทั่วไป" as User
+actor "ระบบบัญชีองค์กร\n(LDAP / Active Directory)" as Directory <<ระบบภายนอก>>
+actor "ระบบอีเมล (SMTP)" as Mail <<ระบบภายนอก>>
+
+rectangle "ระบบจัดการวัสดุและครุภัณฑ์ไอที" {
+  usecase "UC-U01\nเข้าสู่ระบบ" as U01
+  usecase "UC-U02\nเปลี่ยนรหัสผ่าน" as U02
+  usecase "UC-U03\nออกจากระบบ" as U03
+  usecase "UC-U04\nดูการแจ้งเตือน" as U04
+  usecase "UC-U05\nดูทรัพย์สินของฉัน" as U05
+  usecase "UC-U06\nสแกน QR ดูข้อมูล\nทรัพย์สินที่ถือ" as U06
+  usecase "UC-U07\nขอยืมอุปกรณ์" as U07
+  usecase "UC-U08\nติดตามคำขอยืม\nและงานซ่อมของฉัน" as U08
+  usecase "UC-U09\nยกเลิกคำขอยืม" as U09
+  usecase "UC-U10\nแจ้งซ่อม" as U10
+  usecase "UC-U11\nรับสรุปแจ้งเตือน\nประจำวัน" as U11
+}
+
+User --> U01
+User --> U02
+User --> U03
+User --> U04
+User --> U05
+User --> U06
+User --> U07
+User --> U08
+User --> U10
+User --> U11
+U09 .> U08 : <<extend>>
+
+U01 --> Directory
+U11 --> Mail
+
+note right of Directory
+  ใช้เมื่อหน่วยงานเปิด
+  เข้าสู่ระบบด้วยบัญชีองค์กร
+end note
+@enduml

@@ -34,7 +34,7 @@ commit.
 - [x] Review: a directory sign-in lasts at most `Ldap:SessionHours` (12 by default) however often it refreshes, so
       a disabled account or a removed group takes effect; the start time is carried along the refresh chain.
 
-## 6.4 LINE notifications
+## 6.4 LINE notifications (removed 2026-11-30 at the owner's request)
 - [x] `LINE Messaging API` push for the daily digest to users who linked a LINE user id; channel token from
       configuration; disabled by default; test double in tests; failures never block e-mail.
 

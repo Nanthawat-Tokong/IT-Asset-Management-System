@@ -135,23 +135,7 @@ docker compose exec backup sh -c 'pg_dump -Fc -f /backups/before-update-$(date +
 - บัญชีองค์กรจะอยู่ในระบบได้นานสุด `LDAP_SESSION_HOURS` ชั่วโมงต่อการเข้าสู่ระบบหนึ่งครั้ง (ค่าเริ่มต้น 12 ชั่วโมง ตั้งได้ 1–720) จากนั้นต้องเข้าสู่ระบบใหม่ บัญชีที่ถูกปิดหรือถูกถอดออกจากกลุ่มในไดเรกทอรีจึงหมดสิทธิ์ภายในเวลานี้ ส่วนบัญชีในระบบยังต่ออายุได้ตามปกติ
 - ถ้ามีบัญชีในระบบชื่อเดียวกับบัญชีองค์กรอยู่ก่อน ระบบจะใช้บัญชีในระบบ ให้ปิดหรือเปลี่ยนชื่อบัญชีเดิมก่อน
 
-## 8. แจ้งเตือนทาง LINE
-
-ปิดไว้เป็นค่าเริ่มต้น เมื่อเปิดแล้ว สรุปแจ้งเตือนประจำวันจะส่งทาง LINE ด้วย นอกเหนือจากอีเมล ถ้าส่ง LINE ไม่สำเร็จ อีเมลยังส่งตามปกติ
-
-1. สร้าง LINE Official Account ขององค์กร แล้วเปิด Messaging API ที่ [LINE Developers Console](https://developers.line.biz/)
-2. ในแท็บ Messaging API ให้ออก **Channel access token (long-lived)** แล้วจด **Channel secret** จากแท็บ Basic settings
-3. ตั้ง Webhook URL เป็น `https://<ชื่อโดเมน>/api/v1/line/webhook` แล้วเปิด **Use webhook** และปิดข้อความตอบกลับอัตโนมัติ (Auto-reply) ใน LINE Official Account Manager
-4. ใส่ค่าใน `deploy/.env`: `LINE_ENABLED=true`, `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_CHANNEL_SECRET`, `LINE_ACCOUNT_ID` (เช่น `@itasset`) แล้วรัน `docker compose up -d`
-5. กด **Verify** ที่ Webhook URL ใน LINE Developers Console ต้องได้ Success
-
-ผู้ใช้เชื่อมบัญชีเองที่หน้า **การแจ้งเตือน** ดังนี้: เพิ่มเพื่อนบัญชี LINE ขององค์กร กด **ขอรหัสเชื่อมบัญชี** แล้วส่งรหัส 8 ตัวที่ได้เป็นข้อความถึงบัญชีนั้นภายใน 10 นาที
-
-- Webhook ต้องเข้าถึงได้จากอินเทอร์เน็ต ระบบตรวจลายเซ็นของ LINE ทุกครั้ง ถ้าคำขอไม่ได้มาจาก LINE จะถูกปฏิเสธ
-- บัญชี LINE หนึ่งบัญชีรับแจ้งเตือนได้ของผู้ใช้คนเดียว ถ้าเชื่อมกับคนใหม่ การเชื่อมกับคนเดิมจะถูกยกเลิก
-- Channel access token และ Channel secret เป็นความลับ เก็บใน `deploy/.env` เท่านั้น
-
-## 9. ดู log และแก้ปัญหา
+## 8. ดู log และแก้ปัญหา
 
 ```bash
 docker compose ps
@@ -166,7 +150,7 @@ docker compose logs web report-service backup
 | รายงานไม่ออก (503) | report-service ยังไม่พร้อม หรือ `REPORT_TOKEN` สองฝั่งไม่ตรงกัน ดู `docker compose logs report-service` |
 | network ชนกับเครือข่ายเดิมของเซิร์ฟเวอร์ | เปลี่ยน `EDGE_SUBNET` ใน `.env` แล้วรัน `docker compose up -d` |
 
-## 10. หลังติดตั้ง
+## 9. หลังติดตั้ง
 
 - เข้าสู่ระบบด้วย `admin` แล้วสร้างบัญชีเจ้าหน้าที่ ข้อมูลหลัก และตั้งค่าการแจ้งเตือนที่หน้า **ตั้งค่า**
 - นำเข้าทะเบียนเดิมจาก Excel ได้ที่หน้า **ทรัพย์สิน → นำเข้าจาก Excel**

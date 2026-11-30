@@ -1,0 +1,50 @@
+@startuml 2a-staff-assets
+!include style.iuml
+title Use Case Diagram: เจ้าหน้าที่ (1/2) ทะเบียนทรัพย์สินและวงจรชีวิต
+left to right direction
+
+actor "เจ้าหน้าที่" as Staff
+actor "ผู้ใช้ทั่วไป" as User
+Staff -|> User
+
+note bottom of User
+  เจ้าหน้าที่ทำได้ทุก use case
+  ของผู้ใช้ทั่วไป (UC-U01 – UC-U11)
+end note
+
+rectangle "ระบบจัดการวัสดุและครุภัณฑ์ไอที" {
+  usecase "UC-S01\nดูแดชบอร์ด" as S01
+
+  package "ทะเบียนทรัพย์สิน" {
+    usecase "UC-S02\nค้นหาและดูรายละเอียด\nทรัพย์สิน" as S02
+    usecase "UC-S03\nเพิ่มทรัพย์สิน" as S03
+    usecase "UC-S05\nแก้ไขทรัพย์สิน" as S05
+    usecase "UC-S04\nอ่าน QR ของผู้ขาย" as S04
+    usecase "UC-S06\nนำเข้าทรัพย์สิน\nจาก Excel" as S06
+    usecase "UC-S07\nแนบรูปภาพและเอกสาร" as S07
+    usecase "UC-S08\nจัดการ License Key" as S08
+    usecase "UC-S09\nพิมพ์ฉลาก QR" as S09
+  }
+
+  package "การเคลื่อนไหวและวงจรชีวิต" {
+    usecase "UC-S10\nมอบหมาย โอนย้าย\nคืนเข้าคลัง" as S10
+    usecase "UC-S11\nจำหน่ายทรัพย์สิน" as S11
+    usecase "UC-S12\nดูค่าเสื่อมราคา" as S12
+  }
+}
+
+Staff --> S01
+Staff --> S02
+Staff --> S03
+Staff --> S05
+Staff --> S06
+Staff --> S07
+Staff --> S08
+Staff --> S09
+Staff --> S10
+Staff --> S11
+Staff --> S12
+
+S04 .> S03 : <<extend>>
+S04 .> S05 : <<extend>>
+@enduml

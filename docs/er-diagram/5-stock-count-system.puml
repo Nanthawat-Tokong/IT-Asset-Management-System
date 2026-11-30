@@ -1,0 +1,104 @@
+@startuml 5-stock-count-system
+!include style.iuml
+title ER Diagram ภาพที่ 5: การตรวจนับ การแจ้งเตือน และข้อมูลระบบ
+left to right direction
+
+' Tables drawn in full in diagram 2 appear here with their key only.
+entity "users\nผู้ใช้" as users #F5F5F5;line.dashed {
+  * id : uuid <<PK>>
+}
+
+entity "assets\nทรัพย์สิน" as assets #F5F5F5;line.dashed {
+  * id : uuid <<PK>>
+}
+
+entity "locations\nสถานที่" as locations #F5F5F5;line.dashed {
+  * id : uuid <<PK>>
+}
+
+entity "stock_counts\nรอบตรวจนับ" as stock_counts {
+  * id : uuid <<PK>>
+  --
+  * name : varchar(200)
+  * fiscal_year : integer
+  * status : varchar(40)
+  * opened_by : uuid <<FK>>
+  * opened_at : timestamptz
+  closed_at : timestamptz
+}
+
+entity "stock_count_items\nรายการตรวจนับ" as stock_count_items {
+  * id : uuid <<PK>>
+  --
+  * stock_count_id : uuid <<FK>>
+  * asset_id : uuid <<FK>>
+  * expected_location_id : uuid <<FK>>
+  * result : varchar(40)
+  found_location_id : uuid <<FK>>
+  scanned_by : uuid <<FK>>
+  scanned_at : timestamptz
+  raw_scan : varchar(4000)
+}
+
+entity "notifications\nการแจ้งเตือน" as notifications {
+  * id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  * type : varchar(40)
+  asset_id : uuid <<FK>>
+  * message : varchar(500)
+  link : varchar(200)
+  * is_read : boolean
+  dedup_key : varchar(200)
+  * email_pending : boolean
+}
+
+entity "refresh_tokens\nโทเค็นต่ออายุการเข้าสู่ระบบ" as refresh_tokens {
+  * id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  * token_hash : varchar(64) <<UK>>
+  * expires_at : timestamptz
+  revoked_at : timestamptz
+  replaced_by_id : uuid
+  session_started_at : timestamptz
+}
+
+entity "audit_logs\nประวัติการใช้งานระบบ" as audit_logs {
+  * id : bigint <<PK>>
+  --
+  user_id : uuid
+  * action : varchar(40)
+  * entity_type : varchar(100)
+  entity_id : varchar(100)
+  before : jsonb
+  after : jsonb
+  ip : varchar(45)
+  * at : timestamptz
+}
+
+entity "system_settings\nการตั้งค่าระบบ" as system_settings {
+  * id : uuid <<PK>>
+  --
+  * key : varchar(100) <<UK>>
+  * value : varchar(1000)
+}
+
+users ||--o{ stock_counts : "opened_by"
+stock_counts ||--o{ stock_count_items : "stock_count_id"
+assets ||--o{ stock_count_items : "asset_id"
+locations ||--o{ stock_count_items : "expected_location_id"
+locations |o--o{ stock_count_items : "found_location_id"
+users |o--o{ stock_count_items : "scanned_by"
+users ||--o{ notifications : "user_id"
+assets |o--o{ notifications : "asset_id"
+users ||--o{ refresh_tokens : "user_id"
+users |o..o{ audit_logs : "user_id"
+
+legend bottom left
+  * = ห้ามว่าง (NOT NULL)   PK = คีย์หลัก   FK = คีย์นอก   UK = ค่าห้ามซ้ำ
+  กล่องสีเทาเส้นประ = ตารางที่แสดงรายละเอียดในภาพที่ 2
+  เส้นประ = อ้างอิงโดยไม่มี foreign key เพื่อให้ประวัติการใช้งานยังอยู่แม้ข้อมูลที่อ้างถึงถูกลบไปแล้ว
+  ทุกตารางมีคอลัมน์ created_at, updated_at, created_by, updated_by ด้วย (ไม่แสดงในภาพ) ยกเว้น audit_logs
+endlegend
+@enduml

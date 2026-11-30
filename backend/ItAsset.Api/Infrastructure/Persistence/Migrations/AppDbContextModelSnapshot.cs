@@ -1400,20 +1400,6 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
 
-                    b.Property<string>("LineLinkCode")
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)")
-                        .HasColumnName("line_link_code");
-
-                    b.Property<DateTimeOffset?>("LineLinkCodeExpiresAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("line_link_code_expires_at");
-
-                    b.Property<string>("LineUserId")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("line_user_id");
-
                     b.Property<DateTimeOffset?>("LockedUntil")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("locked_until");
@@ -1453,16 +1439,6 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DepartmentId")
                         .HasDatabaseName("ix_users_department_id");
-
-                    b.HasIndex("LineLinkCode")
-                        .IsUnique()
-                        .HasDatabaseName("ix_users_line_link_code")
-                        .HasFilter("line_link_code IS NOT NULL");
-
-                    b.HasIndex("LineUserId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_users_line_user_id")
-                        .HasFilter("line_user_id IS NOT NULL");
 
                     b.HasIndex("Username")
                         .IsUnique()

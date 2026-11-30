@@ -50,18 +50,6 @@
         }
       }
     },
-    "/api/v1/line/webhook": {
-      "post": {
-        "tags": [
-          "Line"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/api/v1/assets/{id}/maintenance": {
       "get": {
         "tags": [
@@ -1685,40 +1673,6 @@
               "format": "uuid"
             }
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/me/line": {
-      "get": {
-        "tags": [
-          "Me"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Me"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/me/line/link-code": {
-      "post": {
-        "tags": [
-          "Me"
         ],
         "responses": {
           "200": {
@@ -3902,9 +3856,6 @@
     },
     {
       "name": "Users"
-    },
-    {
-      "name": "Line"
     },
     {
       "name": "Maintenance"

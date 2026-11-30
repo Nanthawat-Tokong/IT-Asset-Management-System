@@ -1,0 +1,32 @@
+' Shared look of the ER diagrams: black on white like the use case diagrams, so they print well in the project report.
+skinparam defaultFontName Sarabun
+skinparam defaultFontSize 14
+skinparam dpi 150
+skinparam shadowing false
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam ArrowFontSize 12
+skinparam TitleFontSize 20
+skinparam TitleFontStyle bold
+skinparam StereotypeFontSize 11
+skinparam nodesep 40
+skinparam ranksep 50
+skinparam class {
+  BorderColor black
+  BackgroundColor white
+  HeaderBackgroundColor #EDEDED
+  AttributeFontSize 13
+  FontStyle bold
+}
+skinparam package {
+  BorderColor #666666
+  BackgroundColor #F7F7F7
+  FontStyle bold
+}
+skinparam legend {
+  BackgroundColor #FFFFF0
+  BorderColor #888888
+  FontSize 12
+}
+hide circle
+hide empty members

@@ -1,0 +1,47 @@
+@startuml 2b-staff-services
+!include style.iuml
+title Use Case Diagram: เจ้าหน้าที่ (2/2) ยืม-คืน ซ่อม ตรวจนับ และรายงาน
+left to right direction
+
+actor "เจ้าหน้าที่" as Staff
+actor "ผู้ใช้ทั่วไป" as User
+Staff -|> User
+
+note bottom of User
+  เจ้าหน้าที่ทำได้ทุก use case
+  ของผู้ใช้ทั่วไป (UC-U01 – UC-U11)
+end note
+
+rectangle "ระบบจัดการวัสดุและครุภัณฑ์ไอที" {
+  package "ยืม-คืนและซ่อมบำรุง" {
+    usecase "UC-S13\nพิจารณาคำขอยืม\n(อนุมัติ / ปฏิเสธ)" as S13
+    usecase "UC-S14\nรับคืนอุปกรณ์" as S14
+    usecase "UC-S15\nดำเนินงานซ่อม\n(รับงาน ส่งผู้ขาย ปิดงาน)" as S15
+    usecase "UC-S16\nบันทึกบำรุงรักษา\nเชิงป้องกัน" as S16
+  }
+
+  package "ตรวจนับทรัพย์สิน" {
+    usecase "UC-S17\nเปิดรอบตรวจนับ" as S17
+    usecase "UC-S18\nสแกนตรวจนับ" as S18
+    usecase "UC-S19\nเก็บผลสแกนในเครื่อง\nเมื่อไม่มีสัญญาณ" as S19
+    usecase "UC-S20\nปิดรอบตรวจนับ" as S20
+  }
+
+  package "รายงานและข้อมูลหลัก" {
+    usecase "UC-S21\nออกรายงาน\n(PDF / Excel)" as S21
+    usecase "UC-S22\nจัดการข้อมูลหลัก" as S22
+  }
+}
+
+Staff --> S13
+Staff --> S14
+Staff --> S15
+Staff --> S16
+Staff --> S17
+Staff --> S18
+Staff --> S20
+Staff --> S21
+Staff --> S22
+
+S19 .> S18 : <<extend>>
+@enduml

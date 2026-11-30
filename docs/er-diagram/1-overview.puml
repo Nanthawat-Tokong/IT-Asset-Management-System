@@ -1,0 +1,77 @@
+@startuml 1-overview
+!include style.iuml
+title ER Diagram ภาพที่ 1: ภาพรวมฐานข้อมูล (18 ตาราง 1 view)
+left to right direction
+
+entity "departments\nหน่วยงาน" as departments
+entity "users\nผู้ใช้" as users
+entity "locations\nสถานที่" as locations
+entity "asset_categories\nประเภททรัพย์สิน" as asset_categories
+entity "vendors\nผู้ขาย" as vendors
+entity "contracts\nสัญญา" as contracts
+
+entity "assets\nทรัพย์สิน" as assets
+entity "asset_attachments\nไฟล์แนบทรัพย์สิน" as asset_attachments
+entity "disposals\nการจำหน่าย" as disposals
+entity "v_asset_depreciation\nค่าเสื่อมราคารายปี" as v_asset_depreciation <<view>>
+
+entity "asset_movements\nความเคลื่อนไหวทรัพย์สิน" as asset_movements
+entity "loan_requests\nคำขอยืม" as loan_requests
+entity "maintenance_records\nงานซ่อมและบำรุงรักษา" as maintenance_records
+
+entity "stock_counts\nรอบตรวจนับ" as stock_counts
+entity "stock_count_items\nรายการตรวจนับ" as stock_count_items
+
+entity "notifications\nการแจ้งเตือน" as notifications
+entity "refresh_tokens\nโทเค็นต่ออายุการเข้าสู่ระบบ" as refresh_tokens
+entity "audit_logs\nประวัติการใช้งานระบบ" as audit_logs
+entity "system_settings\nการตั้งค่าระบบ" as system_settings
+
+' Master data. Locations and departments are written from the many side so the layout puts them next to
+' asset_movements and stock_count_items, which keeps those lines short.
+users }o--o| departments
+assets }o--o| departments
+assets }o--|| locations
+asset_categories ||--o{ assets
+vendors ||--o{ contracts
+vendors |o--o{ assets
+contracts |o--o{ assets
+users |o--o{ assets
+
+' Asset register
+assets ||--o{ asset_attachments
+assets ||--o| disposals
+assets ||..o{ v_asset_depreciation
+users ||--o{ disposals
+
+' Movements, loans, repairs
+assets ||--o{ asset_movements
+users ||--o{ asset_movements
+locations |o--o{ asset_movements
+departments |o--o{ asset_movements
+loan_requests |o--o{ asset_movements
+assets |o--o{ loan_requests
+users ||--o{ loan_requests
+asset_categories ||--o{ loan_requests
+assets ||--o{ maintenance_records
+users ||--o{ maintenance_records
+
+' Stock counts
+users ||--o{ stock_counts
+stock_counts ||--o{ stock_count_items
+assets ||--o{ stock_count_items
+locations ||--o{ stock_count_items
+users |o--o{ stock_count_items
+
+' System
+users ||--o{ notifications
+assets |o--o{ notifications
+users ||--o{ refresh_tokens
+users |o..o{ audit_logs
+
+legend bottom left
+  ภาพนี้แสดงเฉพาะชื่อตารางและความสัมพันธ์ คอลัมน์ของแต่ละตารางอยู่ในภาพที่ 2 ถึง 5
+  ตารางคู่ใดมีคีย์นอกหลายคอลัมน์ ภาพนี้รวมเป็นเส้นเดียว
+  เส้นประ = view ที่คำนวณจากตารางอื่น หรือการอ้างอิงที่ไม่มี foreign key
+endlegend
+@enduml

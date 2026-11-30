@@ -611,19 +611,3 @@ VALUES ('20261120033026_AssetAttachments', '10.0.15');
 
 COMMIT;
 
-START TRANSACTION;
-ALTER TABLE users ADD line_link_code character varying(16);
-
-ALTER TABLE users ADD line_link_code_expires_at timestamp with time zone;
-
-ALTER TABLE users ADD line_user_id character varying(64);
-
-CREATE UNIQUE INDEX ix_users_line_link_code ON users (line_link_code) WHERE line_link_code IS NOT NULL;
-
-CREATE UNIQUE INDEX ix_users_line_user_id ON users (line_user_id) WHERE line_user_id IS NOT NULL;
-
-INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-VALUES ('20261120070552_LineNotifications', '10.0.15');
-
-COMMIT;
-

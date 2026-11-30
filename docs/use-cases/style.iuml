@@ -1,0 +1,31 @@
+' Shared look of the use case diagrams: black on white, so they print well in the project report.
+skinparam defaultFontName Sarabun
+skinparam defaultFontSize 15
+skinparam dpi 150
+skinparam shadowing false
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam TitleFontSize 20
+skinparam TitleFontStyle bold
+skinparam StereotypeFontSize 12
+skinparam NoteBackgroundColor #FFFFF0
+skinparam NoteBorderColor #888888
+skinparam actor {
+  BorderColor black
+  BackgroundColor white
+}
+skinparam usecase {
+  BorderColor black
+  BackgroundColor white
+}
+skinparam rectangle {
+  BorderColor black
+  BackgroundColor white
+  FontStyle bold
+  FontSize 17
+}
+skinparam package {
+  BorderColor #666666
+  BackgroundColor #F7F7F7
+  FontStyle bold
+}

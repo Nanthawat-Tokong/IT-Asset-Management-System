@@ -1,0 +1,79 @@
+@startuml 3-movements-loans
+!include style.iuml
+title ER Diagram ภาพที่ 3: ความเคลื่อนไหวและการยืม-คืน
+left to right direction
+
+' Tables drawn in full in diagram 2 appear here with their key only.
+entity "users\nผู้ใช้" as users #F5F5F5;line.dashed {
+  * id : uuid <<PK>>
+}
+
+entity "asset_categories\nประเภททรัพย์สิน" as asset_categories #F5F5F5;line.dashed {
+  * id : uuid <<PK>>
+}
+
+entity "assets\nทรัพย์สิน" as assets #F5F5F5;line.dashed {
+  * id : uuid <<PK>>
+}
+
+entity "locations\nสถานที่" as locations #F5F5F5;line.dashed {
+  * id : uuid <<PK>>
+}
+
+entity "departments\nหน่วยงาน" as departments #F5F5F5;line.dashed {
+  * id : uuid <<PK>>
+}
+
+entity "loan_requests\nคำขอยืม" as loan_requests {
+  * id : uuid <<PK>>
+  --
+  * requester_id : uuid <<FK>>
+  * category_id : uuid <<FK>>
+  asset_id : uuid <<FK>>
+  * purpose : varchar(500)
+  * start_date : date
+  * due_date : date
+  * status : varchar(40)
+  decided_by : uuid <<FK>>
+  decided_at : timestamptz
+  decision_note : varchar(500)
+  returned_at : timestamptz
+}
+
+entity "asset_movements\nความเคลื่อนไหวทรัพย์สิน" as asset_movements {
+  * id : uuid <<PK>>
+  --
+  * asset_id : uuid <<FK>>
+  * type : varchar(40)
+  from_holder_id : uuid <<FK>>
+  to_holder_id : uuid <<FK>>
+  from_location_id : uuid <<FK>>
+  to_location_id : uuid <<FK>>
+  from_department_id : uuid <<FK>>
+  to_department_id : uuid <<FK>>
+  loan_request_id : uuid <<FK>>
+  * performed_by : uuid <<FK>>
+  * performed_at : timestamptz
+  note : varchar(500)
+}
+
+users ||--o{ loan_requests : "requester_id"
+users |o--o{ loan_requests : "decided_by"
+asset_categories ||--o{ loan_requests : "category_id"
+assets |o--o{ loan_requests : "asset_id"
+loan_requests |o--o{ asset_movements : "loan_request_id"
+assets ||--o{ asset_movements : "asset_id"
+users ||--o{ asset_movements : "performed_by"
+users |o--o{ asset_movements : "from_holder_id"
+users |o--o{ asset_movements : "to_holder_id"
+locations |o--o{ asset_movements : "from_location_id"
+locations |o--o{ asset_movements : "to_location_id"
+departments |o--o{ asset_movements : "from_department_id"
+departments |o--o{ asset_movements : "to_department_id"
+
+legend bottom left
+  * = ห้ามว่าง (NOT NULL)   PK = คีย์หลัก   FK = คีย์นอก   UK = ค่าห้ามซ้ำ
+  กล่องสีเทาเส้นประ = ตารางที่แสดงรายละเอียดในภาพที่ 2
+  ทุกตารางมีคอลัมน์ created_at, updated_at, created_by, updated_by ด้วย (ไม่แสดงในภาพ)
+endlegend
+@enduml
