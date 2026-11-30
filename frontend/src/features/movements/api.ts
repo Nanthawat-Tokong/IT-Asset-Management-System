@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '../../lib/api'
-import type { AssetDetailDto, MovementDto, Paged } from '../../types/api'
+import type { AssetDetailDto, BulkBody, BulkKind, BulkResult, MovementDto, Paged } from '../../types/api'
 
 const MOVEMENTS_KEY = 'movements'
 
@@ -31,6 +31,28 @@ export function useAssetAction(assetId: string) {
     onSuccess: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: ['assets'] }),
       queryClient.invalidateQueries({ queryKey: [MOVEMENTS_KEY, assetId] }),
+    ]),
+  })
+}
+
+type BulkRequest = { kind: BulkKind; body: BulkBody }
+
+/** Checks a batch without changing anything: which assets pass and why the others would be skipped. */
+export function useBulkPreview() {
+  return useMutation({
+    mutationFn: ({ kind, body }: BulkRequest) =>
+      apiFetch<BulkResult>(`/assets/bulk/${kind}/preview`, { method: 'POST', json: body }),
+  })
+}
+
+/** Runs the batch; the server judges every asset again. Lists and movement histories are refetched afterwards. */
+export function useBulkExecute() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ kind, body }: BulkRequest) => apiFetch<BulkResult>(`/assets/bulk/${kind}`, { method: 'POST', json: body }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['assets'] }),
+      queryClient.invalidateQueries({ queryKey: [MOVEMENTS_KEY] }),
     ]),
   })
 }

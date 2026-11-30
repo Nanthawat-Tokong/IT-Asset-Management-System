@@ -309,6 +309,41 @@ export interface MovementDto {
   note: string | null
 }
 
+export type BulkKind = 'transfer' | 'assign' | 'unassign'
+
+/** Where an asset is, by name, before or after a bulk action. */
+export interface BulkPlace {
+  location: string
+  department: string | null
+  holder: string | null
+  status: AssetStatus
+}
+
+/** One asset of a batch: ok means it passes (preview) or was changed (execute); otherwise reason says why not. */
+export interface BulkItemResult {
+  assetId: string
+  assetCode: string | null
+  description: string | null
+  ok: boolean
+  reason: string | null
+  from: BulkPlace | null
+  to: BulkPlace | null
+}
+
+export interface BulkResult {
+  items: BulkItemResult[]
+  succeeded: number
+  skipped: number
+}
+
+export interface BulkBody {
+  assetIds: string[]
+  note?: string
+  toLocationId?: string
+  toDepartmentId?: string
+  holderId?: string
+}
+
 export type LoanStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED'
 
 export interface LoanRequestDto {
