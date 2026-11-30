@@ -5,7 +5,7 @@
       "description": "",
       "item": [
         {
-          "id": "dcdba256-72d5-4302-8532-5aa2cf46c44e",
+          "id": "e7484821-9c7e-401d-b128-be1b216b08b4",
           "name": "/api/v1/health",
           "request": {
             "name": "/api/v1/health",
@@ -33,7 +33,7 @@
           },
           "response": [
             {
-              "id": "b14a8fa0-5770-4c29-a889-040feb99af15",
+              "id": "91380052-5697-42b7-b5ee-56424423ba5b",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -82,7 +82,7 @@
       "description": "",
       "item": [
         {
-          "id": "792d223d-99e1-432e-8952-e6cb70b70bec",
+          "id": "320ed2c0-66f6-40d5-8139-1e8c081d1dcc",
           "name": "/api/v1/users/lookup",
           "request": {
             "name": "/api/v1/users/lookup",
@@ -115,7 +115,7 @@
           },
           "response": [
             {
-              "id": "108c26fc-8305-42d4-a8d9-c65fb18242d6",
+              "id": "55f77ccd-efe6-4661-ac1f-b9f360b3048e",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -157,7 +157,7 @@
           }
         },
         {
-          "id": "c6e8fd61-5ca5-4fb4-9cca-c92bf6d42aad",
+          "id": "beb706b3-6dd5-41e1-a897-a6efb4f48c1f",
           "name": "/api/v1/users",
           "request": {
             "name": "/api/v1/users",
@@ -206,7 +206,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -215,7 +215,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -225,7 +225,7 @@
           },
           "response": [
             {
-              "id": "7508ef9e-7c16-4df4-b89c-6cbf4d1d5a4f",
+              "id": "dceee0c8-63a9-4b4d-adc9-0087caf1c1b3",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -272,7 +272,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -281,7 +281,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -302,7 +302,7 @@
           }
         },
         {
-          "id": "c4f048ca-58b5-425d-9b87-8e3270f6d4bc",
+          "id": "391b1b7b-e232-4e80-a3cb-74a33f248283",
           "name": "/api/v1/users",
           "request": {
             "name": "/api/v1/users",
@@ -328,7 +328,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"<string>\",\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"STAFF\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"initialPassword\": \"<string>\"\n}",
+              "raw": "{\n  \"username\": \"<string>\",\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"ADMIN\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"initialPassword\": \"<string>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -339,7 +339,7 @@
           },
           "response": [
             {
-              "id": "6ff5f6fe-3e08-4c14-94fd-2be08b087149",
+              "id": "22389ac2-d9e1-463a-83ec-c110733c575d",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -363,7 +363,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"<string>\",\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"STAFF\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"initialPassword\": \"<string>\"\n}",
+                  "raw": "{\n  \"username\": \"<string>\",\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"ADMIN\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"initialPassword\": \"<string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -385,7 +385,7 @@
           }
         },
         {
-          "id": "8e5a74c3-2fa3-49cf-9f33-59acec331a92",
+          "id": "fa15c5bf-49dd-463b-824b-f81ea43a5aa4",
           "name": "/api/v1/users/:id",
           "request": {
             "name": "/api/v1/users/:id",
@@ -419,7 +419,7 @@
           },
           "response": [
             {
-              "id": "a653498b-c516-440e-bc69-2cfce5c37e76",
+              "id": "2bfe56d5-8a78-40b2-be3f-fdf208ae6921",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -451,7 +451,7 @@
           }
         },
         {
-          "id": "a986bc24-195c-4a52-b8cb-72e4280adfab",
+          "id": "c0ec6db4-f16d-4b59-ba79-43f17ad208d3",
           "name": "/api/v1/users/:id",
           "request": {
             "name": "/api/v1/users/:id",
@@ -489,7 +489,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"ADMIN\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"isActive\": \"<boolean>\"\n}",
+              "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"STAFF\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"isActive\": \"<boolean>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -500,7 +500,7 @@
           },
           "response": [
             {
-              "id": "ccbafd67-d4ea-4c5c-963d-238a0d9edcbd",
+              "id": "da81b7bd-7a4b-436b-bf99-48097bd36783",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -525,7 +525,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"ADMIN\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"isActive\": \"<boolean>\"\n}",
+                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"STAFF\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"isActive\": \"<boolean>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -547,7 +547,7 @@
           }
         },
         {
-          "id": "35190e0f-ef29-4ce0-9c00-411365b41c6a",
+          "id": "7e6f1a01-e135-4e74-b244-ba645cbcea62",
           "name": "/api/v1/users/:id/reset-password",
           "request": {
             "name": "/api/v1/users/:id/reset-password",
@@ -597,7 +597,7 @@
           },
           "response": [
             {
-              "id": "5d597313-4a15-4a98-b27c-83c102689022",
+              "id": "1c4282d6-60f7-4c3c-9863-68f4c85a84d4",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -651,7 +651,7 @@
       "description": "",
       "item": [
         {
-          "id": "1bab5382-f11f-4585-b3a6-969cf7961700",
+          "id": "c7ba9bae-eef0-4849-8a18-473ff1d97c7b",
           "name": "/api/v1/assets/:id/maintenance",
           "request": {
             "name": "/api/v1/assets/:id/maintenance",
@@ -675,7 +675,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -684,7 +684,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": [
@@ -705,7 +705,7 @@
           },
           "response": [
             {
-              "id": "a02a864d-9a4c-4fc7-b57f-326eafcaf563",
+              "id": "5da86579-eba3-4550-b942-602519e15e4d",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -727,7 +727,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -736,7 +736,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -757,7 +757,7 @@
           }
         },
         {
-          "id": "aed97722-5287-4295-a589-f7c4a13c8ce9",
+          "id": "8ebe9d01-7ecf-43e2-b00c-5514ffd37adf",
           "name": "/api/v1/maintenance",
           "request": {
             "name": "/api/v1/maintenance",
@@ -794,7 +794,7 @@
           },
           "response": [
             {
-              "id": "3d6a8d33-61ea-4e09-905f-14a73df2a800",
+              "id": "5fbbefbc-226d-4876-b524-c971c85df0ed",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -840,7 +840,7 @@
           }
         },
         {
-          "id": "0a15e778-d3f2-4ad7-b56f-892a65725d4e",
+          "id": "0a0b4181-0431-4d81-a391-5165cb9080b6",
           "name": "/api/v1/maintenance",
           "request": {
             "name": "/api/v1/maintenance",
@@ -871,7 +871,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -880,7 +880,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -890,7 +890,7 @@
           },
           "response": [
             {
-              "id": "4dd0c973-2325-4c6c-b78c-3b2622e42266",
+              "id": "32e383a9-59a0-4072-9998-ea324d025954",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -919,7 +919,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -928,7 +928,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -949,7 +949,7 @@
           }
         },
         {
-          "id": "0abc8558-cecd-4fca-b91a-2a083fb04654",
+          "id": "67b91f30-0986-4fa8-befd-5117eca05ef7",
           "name": "/api/v1/maintenance/preventive",
           "request": {
             "name": "/api/v1/maintenance/preventive",
@@ -976,7 +976,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"assetId\": \"<uuid>\",\n  \"performedOn\": \"<date>\",\n  \"note\": \"<null,string>\",\n  \"cost\": \"-0.398092862\"\n}",
+              "raw": "{\n  \"assetId\": \"<uuid>\",\n  \"performedOn\": \"<date>\",\n  \"note\": \"<null,string>\",\n  \"cost\": \"-22725\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -987,7 +987,7 @@
           },
           "response": [
             {
-              "id": "33033319-b48e-4841-958d-fe2b6268d4b1",
+              "id": "089478c4-9c1f-4ca8-8ca7-75051cd4f6d9",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1012,7 +1012,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"assetId\": \"<uuid>\",\n  \"performedOn\": \"<date>\",\n  \"note\": \"<null,string>\",\n  \"cost\": \"-0.398092862\"\n}",
+                  "raw": "{\n  \"assetId\": \"<uuid>\",\n  \"performedOn\": \"<date>\",\n  \"note\": \"<null,string>\",\n  \"cost\": \"-22725\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -1034,7 +1034,7 @@
           }
         },
         {
-          "id": "b4baefb3-82b6-4ebc-93ab-ef8025d72424",
+          "id": "13d51e2a-a8f5-469e-85f7-cbbc8ddbf665",
           "name": "/api/v1/maintenance/:id/start",
           "request": {
             "name": "/api/v1/maintenance/:id/start",
@@ -1069,7 +1069,7 @@
           },
           "response": [
             {
-              "id": "ad4b62a4-10ce-4f32-ac4a-c9d42274499b",
+              "id": "4831c595-b58d-4e70-a319-3b701009e449",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1102,7 +1102,7 @@
           }
         },
         {
-          "id": "07020a2f-5971-4a62-a731-6aacf7edf4ba",
+          "id": "3bd5f20c-4230-4f13-9b15-debcac3813a6",
           "name": "/api/v1/maintenance/:id/send-to-vendor",
           "request": {
             "name": "/api/v1/maintenance/:id/send-to-vendor",
@@ -1152,7 +1152,7 @@
           },
           "response": [
             {
-              "id": "2324aee6-33e4-4c71-bbef-4973ec92afe0",
+              "id": "eed48d57-76c4-4a72-9fa3-04e0ed87008c",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1200,7 +1200,7 @@
           }
         },
         {
-          "id": "67926487-5d13-4130-83a0-592788d78291",
+          "id": "cec93c2c-02f7-42cf-9b42-89b58ec460d9",
           "name": "/api/v1/maintenance/:id/resolve",
           "request": {
             "name": "/api/v1/maintenance/:id/resolve",
@@ -1239,7 +1239,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"resolution\": \"<null,string>\",\n  \"cost\": \"-3418\"\n}",
+              "raw": "{\n  \"resolution\": \"<null,string>\",\n  \"cost\": \"0\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -1250,7 +1250,7 @@
           },
           "response": [
             {
-              "id": "c5a79fff-ad1c-4fc7-ac95-a3bddac7fef9",
+              "id": "ae37cc3e-15ca-4f7e-a59f-343ebeb07247",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1276,7 +1276,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"resolution\": \"<null,string>\",\n  \"cost\": \"-3418\"\n}",
+                  "raw": "{\n  \"resolution\": \"<null,string>\",\n  \"cost\": \"0\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -1298,7 +1298,7 @@
           }
         },
         {
-          "id": "c9a9afc2-e64d-45a0-8b91-a4ab6c78670e",
+          "id": "b38b80de-3f1e-4f1c-b94c-baa7ba39c0b2",
           "name": "/api/v1/maintenance/:id/cancel",
           "request": {
             "name": "/api/v1/maintenance/:id/cancel",
@@ -1348,7 +1348,7 @@
           },
           "response": [
             {
-              "id": "35aea1c6-1900-4db1-ad02-283ee6cef927",
+              "id": "b67eafdc-6b3d-44d5-bd79-7a73a6d49364",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1402,7 +1402,7 @@
       "description": "",
       "item": [
         {
-          "id": "09565ce4-6a37-4c8f-b5e2-a48f2cbbdc1e",
+          "id": "e02f9983-0be9-42cb-b767-f792fa3e9126",
           "name": "/api/v1/audit-logs",
           "request": {
             "name": "/api/v1/audit-logs",
@@ -1478,7 +1478,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -1487,7 +1487,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -1497,7 +1497,7 @@
           },
           "response": [
             {
-              "id": "c6c564f9-e213-46ae-b406-4636047d885f",
+              "id": "8c052ccf-e002-4e90-91b6-2950b5453809",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1571,7 +1571,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -1580,7 +1580,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -1607,7 +1607,7 @@
       "description": "",
       "item": [
         {
-          "id": "968b4c84-9364-41fd-b4f0-6e43a7c73bc4",
+          "id": "d5926957-562d-488e-852e-a559c0bd0aa8",
           "name": "/api/v1/auth/login",
           "request": {
             "name": "/api/v1/auth/login",
@@ -1645,7 +1645,7 @@
           },
           "response": [
             {
-              "id": "9a5ea549-056b-4e45-bca8-2dabc32effed",
+              "id": "d02543da-db22-4ad2-899e-cf2f059a4919",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1692,7 +1692,7 @@
           }
         },
         {
-          "id": "2f42bc43-09ed-4c2f-b835-d2c1809da9ef",
+          "id": "c047722b-81cc-4b49-9ffe-30347e71a934",
           "name": "/api/v1/auth/refresh",
           "request": {
             "name": "/api/v1/auth/refresh",
@@ -1715,7 +1715,7 @@
           },
           "response": [
             {
-              "id": "c37be291-9a32-40b1-acce-6a924a937ceb",
+              "id": "7d0ba1a7-995a-456e-95cd-62c461717a79",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1747,7 +1747,7 @@
           }
         },
         {
-          "id": "b6068a5a-968a-442d-a0a1-336a619ae4dc",
+          "id": "e3fa2b11-d94c-4417-b5a0-a74859b42eca",
           "name": "/api/v1/auth/logout",
           "request": {
             "name": "/api/v1/auth/logout",
@@ -1770,7 +1770,7 @@
           },
           "response": [
             {
-              "id": "052bd742-cfc5-4eb4-b66b-a7660dcfa115",
+              "id": "8812b7d2-a736-47f9-9811-9c9655a8a9b5",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1802,7 +1802,7 @@
           }
         },
         {
-          "id": "f77a30aa-05ae-455b-8da2-7430a1ca8708",
+          "id": "95906efe-8a54-4f9a-99e2-8ee98c325a95",
           "name": "/api/v1/auth/change-password",
           "request": {
             "name": "/api/v1/auth/change-password",
@@ -1840,7 +1840,7 @@
           },
           "response": [
             {
-              "id": "d66c09fb-befa-4631-b1a3-ee691e849558",
+              "id": "ff601c40-b428-4d87-8a14-090530ecdb16",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1887,7 +1887,7 @@
           }
         },
         {
-          "id": "f9db9561-cdae-46ab-868c-f46c36d05fb3",
+          "id": "b71f67d1-f4b4-4a4d-99c7-1efbf58a83ce",
           "name": "/api/v1/auth/me",
           "request": {
             "name": "/api/v1/auth/me",
@@ -1910,7 +1910,7 @@
           },
           "response": [
             {
-              "id": "79df0afb-cd02-467d-9dcc-cf2057ad3f41",
+              "id": "16a0263a-6012-4b16-86de-4beff0b91a23",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1948,7 +1948,7 @@
       "description": "",
       "item": [
         {
-          "id": "468365ce-ffbd-4df0-b07c-9a404ee6e15f",
+          "id": "adb86c57-2d2e-40e6-b17f-e957d853fcb3",
           "name": "/api/v1/departments",
           "request": {
             "name": "/api/v1/departments",
@@ -1988,7 +1988,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -1997,7 +1997,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -2007,7 +2007,7 @@
           },
           "response": [
             {
-              "id": "ca85171d-37d6-4d57-9e4d-5ea4a88049ff",
+              "id": "0696b57c-3b11-4904-904c-601bc17639cb",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2045,7 +2045,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -2054,7 +2054,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -2075,7 +2075,7 @@
           }
         },
         {
-          "id": "ac839f25-de67-462f-a775-e1f6ce241754",
+          "id": "4409c6eb-128a-4463-a385-f1b99c0ecb70",
           "name": "/api/v1/departments",
           "request": {
             "name": "/api/v1/departments",
@@ -2112,7 +2112,7 @@
           },
           "response": [
             {
-              "id": "c3a530f4-147e-4af5-99a1-d1343122279e",
+              "id": "8c956dbc-0be2-4c7a-9e22-c1fd3e45a540",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2158,7 +2158,7 @@
           }
         },
         {
-          "id": "fede782f-55ff-4f78-80f2-e239337eac90",
+          "id": "521506b1-c14f-4db8-838e-8a95bbcb0319",
           "name": "/api/v1/departments/:id",
           "request": {
             "name": "/api/v1/departments/:id",
@@ -2192,7 +2192,7 @@
           },
           "response": [
             {
-              "id": "f952fb36-c3ad-4d21-aa40-57f55b17f3b5",
+              "id": "5a7e0b6f-c53d-42e9-8ac4-e19ffc84a9dc",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2224,7 +2224,7 @@
           }
         },
         {
-          "id": "f9609e06-b25b-471f-ad89-1fb61d03ad89",
+          "id": "6423cdf5-5159-48af-b56a-1ba6807fe57f",
           "name": "/api/v1/departments/:id",
           "request": {
             "name": "/api/v1/departments/:id",
@@ -2273,7 +2273,7 @@
           },
           "response": [
             {
-              "id": "10e1c39a-386a-4995-be01-ee696365274e",
+              "id": "a2654af7-63d4-4f70-a0f6-e2b70baf9b3f",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2320,7 +2320,7 @@
           }
         },
         {
-          "id": "db3d82d5-13c4-406d-b8e2-d92a42ce8f80",
+          "id": "3a9066ff-8703-420e-9e7c-de6684996f71",
           "name": "/api/v1/departments/:id",
           "request": {
             "name": "/api/v1/departments/:id",
@@ -2354,7 +2354,7 @@
           },
           "response": [
             {
-              "id": "2c785529-2948-4b38-8ff0-2171f83ddfb0",
+              "id": "c5219461-2940-44e3-94d3-d5ebcea7eab9",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2386,7 +2386,7 @@
           }
         },
         {
-          "id": "0fac03cf-ca4d-4463-a49f-e68c9fd16f34",
+          "id": "dc8e2d0c-1b88-404b-9564-9b78331fcd0b",
           "name": "/api/v1/locations",
           "request": {
             "name": "/api/v1/locations",
@@ -2426,7 +2426,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -2435,7 +2435,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -2445,7 +2445,7 @@
           },
           "response": [
             {
-              "id": "4c725d5b-0ed6-4089-8292-32ac4e5ca972",
+              "id": "8b2d3b78-aedb-442d-90bf-05ef24461e5d",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2483,7 +2483,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -2492,7 +2492,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -2513,7 +2513,7 @@
           }
         },
         {
-          "id": "20ca309f-1d95-4853-a692-4c2b86edb261",
+          "id": "3c612e20-8264-45ae-ab69-67872e2ec95d",
           "name": "/api/v1/locations",
           "request": {
             "name": "/api/v1/locations",
@@ -2550,7 +2550,7 @@
           },
           "response": [
             {
-              "id": "93168aa3-bcca-4cc7-a354-d749128abbc0",
+              "id": "411f4b50-5f2d-4cca-9917-299e797373f6",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2596,7 +2596,7 @@
           }
         },
         {
-          "id": "5fc46e7d-14f5-4d99-9542-c18eb9e422c4",
+          "id": "dd6107f2-78bc-4e45-979d-610d0ec623a9",
           "name": "/api/v1/locations/:id",
           "request": {
             "name": "/api/v1/locations/:id",
@@ -2630,7 +2630,7 @@
           },
           "response": [
             {
-              "id": "3e69c78f-b5a2-46fc-b146-7a83cadb79a3",
+              "id": "a881a2c3-72d2-4f36-bd4f-d6d6a9193315",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2662,7 +2662,7 @@
           }
         },
         {
-          "id": "77dcae4a-e74c-4705-b499-c1050a0191bd",
+          "id": "f735efa8-b777-4f0a-a61e-a57e73cf31fa",
           "name": "/api/v1/locations/:id",
           "request": {
             "name": "/api/v1/locations/:id",
@@ -2711,7 +2711,7 @@
           },
           "response": [
             {
-              "id": "3c1bc62e-4d50-41ce-8fc0-098143f1c2a4",
+              "id": "e94738f2-e026-4600-a321-d8aebb8f12af",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2758,7 +2758,7 @@
           }
         },
         {
-          "id": "c2c672ed-0e0d-4492-b657-d18a76f2849d",
+          "id": "84876cf3-b900-41c1-b6ad-da48dc6eb1b9",
           "name": "/api/v1/locations/:id",
           "request": {
             "name": "/api/v1/locations/:id",
@@ -2792,7 +2792,7 @@
           },
           "response": [
             {
-              "id": "8bac5a2a-bb75-47d2-a92e-0cb88a9a6e1c",
+              "id": "43b6a29c-25a4-4111-963c-7750db5a7ca3",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2824,7 +2824,7 @@
           }
         },
         {
-          "id": "c0f62f08-7a6c-4e2d-884a-06cf21bf819a",
+          "id": "facd9a9f-b900-4f70-bc5e-06f5dfd9a01e",
           "name": "/api/v1/categories",
           "request": {
             "name": "/api/v1/categories",
@@ -2864,7 +2864,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -2873,7 +2873,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -2883,7 +2883,7 @@
           },
           "response": [
             {
-              "id": "7a3bb3ea-2100-4d30-8c18-a6da6fd873f1",
+              "id": "024a8494-1517-4821-bf1e-c6d7f560a350",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2921,7 +2921,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -2930,7 +2930,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -2951,7 +2951,7 @@
           }
         },
         {
-          "id": "0e986b4a-c0aa-4b6e-a728-26f5a15f3376",
+          "id": "5917a599-3bf0-411f-90d5-251ebc6d5635",
           "name": "/api/v1/categories",
           "request": {
             "name": "/api/v1/categories",
@@ -2977,7 +2977,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-372044085\",\n  \"maintenanceIntervalMonths\": \"-0\",\n  \"isActive\": \"<boolean>\"\n}",
+              "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"SOFTWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"97621543\",\n  \"maintenanceIntervalMonths\": \"0\",\n  \"isActive\": \"<boolean>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -2988,7 +2988,7 @@
           },
           "response": [
             {
-              "id": "0246fc4f-0b90-4db6-93e3-97cb3b652d94",
+              "id": "53fd1826-0700-4dea-9c06-67db4e88ebe8",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3012,7 +3012,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-372044085\",\n  \"maintenanceIntervalMonths\": \"-0\",\n  \"isActive\": \"<boolean>\"\n}",
+                  "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"SOFTWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"97621543\",\n  \"maintenanceIntervalMonths\": \"0\",\n  \"isActive\": \"<boolean>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -3034,7 +3034,7 @@
           }
         },
         {
-          "id": "a82d1314-8e63-4bc0-b689-55ef0320c984",
+          "id": "791f5ce9-e0a4-445e-8a78-ec76d06d885c",
           "name": "/api/v1/categories/:id",
           "request": {
             "name": "/api/v1/categories/:id",
@@ -3068,7 +3068,7 @@
           },
           "response": [
             {
-              "id": "3b9a4f50-68b2-4549-97a3-491bf354aba6",
+              "id": "5245cb52-02a8-48b9-91b7-d6efc80c9353",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3100,7 +3100,7 @@
           }
         },
         {
-          "id": "97263e98-1e49-4288-8402-030b6a7a619e",
+          "id": "6f6b23db-5808-47fc-9337-fdcf72e0d250",
           "name": "/api/v1/categories/:id",
           "request": {
             "name": "/api/v1/categories/:id",
@@ -3138,7 +3138,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-372044085\",\n  \"maintenanceIntervalMonths\": \"-0\",\n  \"isActive\": \"<boolean>\"\n}",
+              "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"SOFTWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"97621543\",\n  \"maintenanceIntervalMonths\": \"0\",\n  \"isActive\": \"<boolean>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -3149,7 +3149,7 @@
           },
           "response": [
             {
-              "id": "70b4eb1d-7137-4757-a314-8d8cb8c3bb0a",
+              "id": "78370057-a91b-442d-8dc2-5af50bdd2894",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3174,7 +3174,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-372044085\",\n  \"maintenanceIntervalMonths\": \"-0\",\n  \"isActive\": \"<boolean>\"\n}",
+                  "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"SOFTWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"97621543\",\n  \"maintenanceIntervalMonths\": \"0\",\n  \"isActive\": \"<boolean>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -3196,7 +3196,7 @@
           }
         },
         {
-          "id": "691cd775-6931-4e46-bb08-0317342720ce",
+          "id": "144d0758-2dd8-41c8-bc83-ec4332ca8d25",
           "name": "/api/v1/categories/:id",
           "request": {
             "name": "/api/v1/categories/:id",
@@ -3230,7 +3230,7 @@
           },
           "response": [
             {
-              "id": "84fd0394-be11-46a7-9a2b-caaa134066c3",
+              "id": "e62c5097-6879-4255-8496-d53db0b79ee2",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3262,7 +3262,7 @@
           }
         },
         {
-          "id": "6749da44-b093-4a54-9236-e64379b46066",
+          "id": "57c71703-885c-4382-a6b5-7f5e139392a0",
           "name": "/api/v1/vendors",
           "request": {
             "name": "/api/v1/vendors",
@@ -3293,7 +3293,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -3302,7 +3302,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -3312,7 +3312,7 @@
           },
           "response": [
             {
-              "id": "de9adb67-eaf4-4728-a69f-36ec1047c6dc",
+              "id": "1fdb5995-8967-4f70-ac90-9140447a3485",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3341,7 +3341,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -3350,7 +3350,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -3371,7 +3371,7 @@
           }
         },
         {
-          "id": "29505efb-a025-4626-9364-66f5d9765f33",
+          "id": "7f3c37e8-6348-4d56-9aee-c5b25c967974",
           "name": "/api/v1/vendors",
           "request": {
             "name": "/api/v1/vendors",
@@ -3408,7 +3408,7 @@
           },
           "response": [
             {
-              "id": "184a6e66-48b6-48d5-9a81-a7fcfe09b733",
+              "id": "8c912278-ce82-4cfb-b884-c801e010c434",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3454,7 +3454,7 @@
           }
         },
         {
-          "id": "bd47970b-1709-460c-a5b7-f1773c713020",
+          "id": "be7c6e71-af2b-4b65-94c0-d34b126d5786",
           "name": "/api/v1/vendors/:id",
           "request": {
             "name": "/api/v1/vendors/:id",
@@ -3488,7 +3488,7 @@
           },
           "response": [
             {
-              "id": "c8629da7-d595-4e17-8d58-b2f577bbc9d6",
+              "id": "f64aa0b3-542c-4c52-9086-9d761417f510",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3520,7 +3520,7 @@
           }
         },
         {
-          "id": "da84ef72-8fd3-47da-b5be-c7bb3a93f494",
+          "id": "bdb5e2b4-de28-4412-88c0-0f04b09a7ccf",
           "name": "/api/v1/vendors/:id",
           "request": {
             "name": "/api/v1/vendors/:id",
@@ -3569,7 +3569,7 @@
           },
           "response": [
             {
-              "id": "ab9ea700-d11b-4b63-8f72-f132c1055cb9",
+              "id": "5e626ca9-f7eb-4e90-bdab-00e1e14306a2",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3616,7 +3616,7 @@
           }
         },
         {
-          "id": "07f2577b-3120-468a-8d6f-921cef30968d",
+          "id": "3b1d8410-5664-480e-8c8c-5c7fbfd7e015",
           "name": "/api/v1/vendors/:id",
           "request": {
             "name": "/api/v1/vendors/:id",
@@ -3650,7 +3650,7 @@
           },
           "response": [
             {
-              "id": "028a3954-8678-4a10-a56b-57369bcbca11",
+              "id": "1318eeec-d930-4c99-ad1d-fd86b7885409",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3682,7 +3682,7 @@
           }
         },
         {
-          "id": "5aa372a4-2f0b-45fe-80ae-cde5c4bcbe8a",
+          "id": "8cfa5a0a-0b3f-43f7-8a96-ce3515c2161c",
           "name": "/api/v1/contracts",
           "request": {
             "name": "/api/v1/contracts",
@@ -3722,7 +3722,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -3731,7 +3731,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -3741,7 +3741,7 @@
           },
           "response": [
             {
-              "id": "046ec222-a7fc-431d-88bc-0f9795862251",
+              "id": "a8de1f89-c5a7-4635-a025-388c4478dc21",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3779,7 +3779,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -3788,7 +3788,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -3809,7 +3809,7 @@
           }
         },
         {
-          "id": "9f893a0d-b7c8-4e2e-9113-228d553610f6",
+          "id": "cabf7840-86a2-4d58-99d3-fa4e906456d6",
           "name": "/api/v1/contracts",
           "request": {
             "name": "/api/v1/contracts",
@@ -3846,7 +3846,7 @@
           },
           "response": [
             {
-              "id": "acbe428d-0208-4a46-bcb2-2dec846d6e56",
+              "id": "491fbcba-f9b3-4f0b-9265-4a7ed5b166da",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3892,7 +3892,7 @@
           }
         },
         {
-          "id": "10ef3a42-819c-4bbc-89e3-bbc91c52854a",
+          "id": "ff85a28d-1345-423c-9756-99f369a2b6ab",
           "name": "/api/v1/contracts/:id",
           "request": {
             "name": "/api/v1/contracts/:id",
@@ -3926,7 +3926,7 @@
           },
           "response": [
             {
-              "id": "0a7be27b-f4f7-4c96-a843-899ee3cd9cc5",
+              "id": "a1e23d02-4caa-4998-b549-e526af935dfa",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3958,7 +3958,7 @@
           }
         },
         {
-          "id": "11f8bcdd-08b8-4f95-801f-3a33afba6710",
+          "id": "07f835de-5e7a-4691-a3eb-326296cd91f3",
           "name": "/api/v1/contracts/:id",
           "request": {
             "name": "/api/v1/contracts/:id",
@@ -4007,7 +4007,7 @@
           },
           "response": [
             {
-              "id": "718fff2c-1142-4033-b1ce-d600e410cc57",
+              "id": "12dab825-8f5c-4980-b158-a52d9a6a6fab",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4054,7 +4054,7 @@
           }
         },
         {
-          "id": "06106bb6-2cde-4599-8b7f-7fa374a1c301",
+          "id": "479f2b98-34d9-4e88-b656-0f93d1d3008e",
           "name": "/api/v1/contracts/:id",
           "request": {
             "name": "/api/v1/contracts/:id",
@@ -4088,7 +4088,7 @@
           },
           "response": [
             {
-              "id": "d99f0a0b-d5ab-4314-a8f4-5c3a932e5b94",
+              "id": "e7ff9fa4-e605-4e55-bed1-58e200a14bf4",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4126,7 +4126,7 @@
       "description": "",
       "item": [
         {
-          "id": "f2b89cda-97fd-4019-94a5-97eb618d5283",
+          "id": "b61d2292-4c3a-424d-8a65-b780fcb54521",
           "name": "/api/v1/assets",
           "request": {
             "name": "/api/v1/assets",
@@ -4220,7 +4220,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -4229,7 +4229,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -4239,7 +4239,7 @@
           },
           "response": [
             {
-              "id": "4cc0bba5-2206-4a21-923b-f81357648742",
+              "id": "2b89b1f1-068c-4072-a628-0507755ba985",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4331,7 +4331,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -4340,7 +4340,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -4361,7 +4361,7 @@
           }
         },
         {
-          "id": "b96d6783-a6e9-4d63-abe3-0ff3b8e98d81",
+          "id": "112075ba-d03b-4b52-81ae-9ef02b78c2ed",
           "name": "/api/v1/assets",
           "request": {
             "name": "/api/v1/assets",
@@ -4387,7 +4387,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"-218359678.12172\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseKey\": \"<null,string>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"locationId\": \"<uuid>\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"holderUserId\": \"<null,string-uuid>\",\n  \"status\": \"DISPOSED\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\"\n}",
+              "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"0\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseKey\": \"<null,string>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"locationId\": \"<uuid>\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"holderUserId\": \"<null,string-uuid>\",\n  \"status\": \"REPAIR\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -4398,7 +4398,7 @@
           },
           "response": [
             {
-              "id": "55ef955b-d7f1-4dfb-86e2-76b57b867a85",
+              "id": "00aa5545-ef61-49c2-86e1-68b22f465aa4",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4422,7 +4422,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"-218359678.12172\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseKey\": \"<null,string>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"locationId\": \"<uuid>\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"holderUserId\": \"<null,string-uuid>\",\n  \"status\": \"DISPOSED\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\"\n}",
+                  "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"0\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseKey\": \"<null,string>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"locationId\": \"<uuid>\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"holderUserId\": \"<null,string-uuid>\",\n  \"status\": \"REPAIR\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -4444,7 +4444,7 @@
           }
         },
         {
-          "id": "7a07aeb1-d5d4-4965-b583-78e6e2fa76ab",
+          "id": "3fc89577-c544-4deb-b454-4668a29d1fc2",
           "name": "/api/v1/assets/gov-asset-no/next",
           "request": {
             "name": "/api/v1/assets/gov-asset-no/next",
@@ -4487,7 +4487,7 @@
           },
           "response": [
             {
-              "id": "05404695-8463-400f-83d0-fcf64c080680",
+              "id": "0e04ba2a-6ae8-483c-9c78-d820f1c3d97f",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4539,7 +4539,7 @@
           }
         },
         {
-          "id": "6b748c70-25b5-4f6c-ac89-11b4a3ccb604",
+          "id": "fdc2f700-54d1-45d9-86f2-bef42b931960",
           "name": "/api/v1/assets/parse-qr",
           "request": {
             "name": "/api/v1/assets/parse-qr",
@@ -4577,7 +4577,7 @@
           },
           "response": [
             {
-              "id": "b812f401-98ad-4e58-a988-6fef106cb135",
+              "id": "cf27d4b2-b62b-42ed-af9e-3a7614f17793",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4624,7 +4624,7 @@
           }
         },
         {
-          "id": "6422cedf-8af6-46ef-9af5-2b92a8a5439e",
+          "id": "e3444202-22d2-481c-98fd-ce9c5d5b40dd",
           "name": "/api/v1/assets/import/template",
           "request": {
             "name": "/api/v1/assets/import/template",
@@ -4648,7 +4648,7 @@
           },
           "response": [
             {
-              "id": "f829edcc-3c5c-47d6-aa2e-93871fe78da6",
+              "id": "4d96d1c7-2c68-4b95-bf56-37dc1bb7384f",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4681,7 +4681,7 @@
           }
         },
         {
-          "id": "f30444f8-68f7-4b21-aed4-b91dc35f34da",
+          "id": "9029b488-60e8-4f47-9209-a0f1b4f09cd0",
           "name": "/api/v1/assets/import",
           "request": {
             "name": "/api/v1/assets/import",
@@ -4732,7 +4732,7 @@
           },
           "response": [
             {
-              "id": "69c5a398-32cf-41d4-aa42-51b8c90e1cb4",
+              "id": "c0bf5f3b-fc52-4bc5-9d7e-17c587c47a36",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4792,7 +4792,7 @@
           }
         },
         {
-          "id": "0314ee09-38eb-4073-bf33-b7431afc82ea",
+          "id": "1743a693-193e-41b8-b60e-ff2f6ec5212b",
           "name": "/api/v1/assets/:id",
           "request": {
             "name": "/api/v1/assets/:id",
@@ -4826,7 +4826,7 @@
           },
           "response": [
             {
-              "id": "b1335c16-bcc1-4cb8-924a-320ee91b22aa",
+              "id": "316e06a4-991f-41a4-84bc-eddb2ae9b1cf",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4858,7 +4858,7 @@
           }
         },
         {
-          "id": "f1fd3650-05fc-45e1-b25f-2e832f826cb1",
+          "id": "62b563a7-b720-434a-ae64-f87508968911",
           "name": "/api/v1/assets/:id",
           "request": {
             "name": "/api/v1/assets/:id",
@@ -4907,7 +4907,7 @@
           },
           "response": [
             {
-              "id": "50c11551-16a6-404e-b8b4-e33f80e3f9f4",
+              "id": "5119fb73-3227-4c60-bf45-218abb636ada",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4954,7 +4954,7 @@
           }
         },
         {
-          "id": "4b0912f6-bcf9-420c-aef1-a4644e929cae",
+          "id": "48ed3da3-e7a6-4138-ae84-1f924e33a5d3",
           "name": "/api/v1/assets/by-code/:assetCode",
           "request": {
             "name": "/api/v1/assets/by-code/:assetCode",
@@ -4989,7 +4989,7 @@
           },
           "response": [
             {
-              "id": "469022fd-acb3-4f8a-a7b0-6d270af6739f",
+              "id": "63f929e8-e21f-4850-ae02-32aece6ad653",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5022,7 +5022,7 @@
           }
         },
         {
-          "id": "ee11aeb1-bc08-4120-8fee-d1d6ebee8e67",
+          "id": "843b9c69-3c3c-4355-b872-cba025203746",
           "name": "/api/v1/assets/:id/license-key/reveal",
           "request": {
             "name": "/api/v1/assets/:id/license-key/reveal",
@@ -5058,7 +5058,7 @@
           },
           "response": [
             {
-              "id": "813a57d2-5940-4035-887a-f2f369cebbf1",
+              "id": "41f5e0f2-cfb1-4f51-a065-4fe61b708de1",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5092,7 +5092,7 @@
           }
         },
         {
-          "id": "da7473a0-95ec-46b7-9b85-0dac161a897f",
+          "id": "674eef24-ca84-439b-848c-778cd1730298",
           "name": "/api/v1/assets/:id/license-key",
           "request": {
             "name": "/api/v1/assets/:id/license-key",
@@ -5131,7 +5131,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"licenseKey\": \"<null,string>\",\n  \"rowVersion\": \"-74897534\"\n}",
+              "raw": "{\n  \"licenseKey\": \"<null,string>\",\n  \"rowVersion\": \"-0\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -5142,7 +5142,7 @@
           },
           "response": [
             {
-              "id": "ec3e097c-5e45-428d-ae57-677708838ff9",
+              "id": "c5ac3877-340b-4428-9539-b4c6f73ef749",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5168,7 +5168,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"licenseKey\": \"<null,string>\",\n  \"rowVersion\": \"-74897534\"\n}",
+                  "raw": "{\n  \"licenseKey\": \"<null,string>\",\n  \"rowVersion\": \"-0\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -5196,7 +5196,7 @@
       "description": "",
       "item": [
         {
-          "id": "6c33adf9-881c-4588-bf5d-c72a2b90251d",
+          "id": "3acc4046-2c33-4abb-a93d-aace1c8dc32e",
           "name": "/api/v1/assets/:assetId/attachments",
           "request": {
             "name": "/api/v1/assets/:assetId/attachments",
@@ -5231,7 +5231,7 @@
           },
           "response": [
             {
-              "id": "51ef7420-f993-45c8-b354-1aec3a46e5c3",
+              "id": "10a04b1d-9e2d-4ebc-938a-8b8c09954db7",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5264,7 +5264,7 @@
           }
         },
         {
-          "id": "4e362bfd-b6b1-4c54-8119-d59f8afd9d97",
+          "id": "4c7ade84-a8ef-498d-9a59-1197469e355b",
           "name": "/api/v1/assets/:assetId/attachments",
           "request": {
             "name": "/api/v1/assets/:assetId/attachments",
@@ -5317,7 +5317,7 @@
           },
           "response": [
             {
-              "id": "236f789f-e346-4113-a6b3-707733dd11c4",
+              "id": "aba30f1a-5144-498b-9386-504a25154b78",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5368,7 +5368,7 @@
           }
         },
         {
-          "id": "c04b620c-edf3-45c5-81f4-6bc9278c8328",
+          "id": "150c6aaf-252f-4d8d-95f7-98dba9fdea04",
           "name": "/api/v1/assets/:assetId/attachments/:attachmentId",
           "request": {
             "name": "/api/v1/assets/:assetId/attachments/:attachmentId",
@@ -5414,7 +5414,7 @@
           },
           "response": [
             {
-              "id": "2b541c82-2b6c-475f-9822-c6c182b6db97",
+              "id": "bd5feb5e-b971-4cff-bcae-e7e4ed4e4deb",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5448,7 +5448,7 @@
           }
         },
         {
-          "id": "7a7b4b46-d51f-4f3e-a542-b03a38985c55",
+          "id": "bf4e7267-b31c-4e48-9423-7870612d8d53",
           "name": "/api/v1/assets/:assetId/attachments/:attachmentId",
           "request": {
             "name": "/api/v1/assets/:assetId/attachments/:attachmentId",
@@ -5494,7 +5494,7 @@
           },
           "response": [
             {
-              "id": "228819a5-166b-44cc-9b30-7cd900080956",
+              "id": "ad270f4d-fc97-4c9e-9ac0-d7a6506c231a",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5534,7 +5534,7 @@
       "description": "",
       "item": [
         {
-          "id": "8445d913-3686-4d8b-9a35-81f3a93597bd",
+          "id": "8ad505bc-6cd7-4aa0-8704-e8aee29d43a8",
           "name": "/api/v1/me/assets/by-code/:assetCode/attachments",
           "request": {
             "name": "/api/v1/me/assets/by-code/:assetCode/attachments",
@@ -5571,7 +5571,7 @@
           },
           "response": [
             {
-              "id": "d9792a7c-e04a-4b67-879a-c35414b1174f",
+              "id": "0cd00275-59e2-4f97-bae4-427c67de4dfa",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5606,7 +5606,7 @@
           }
         },
         {
-          "id": "83cb093c-0d24-4acc-b614-a464bd193812",
+          "id": "0aee73a0-46d6-45db-88ec-bdc09930aea2",
           "name": "/api/v1/me/assets/by-code/:assetCode/attachments/:attachmentId",
           "request": {
             "name": "/api/v1/me/assets/by-code/:assetCode/attachments/:attachmentId",
@@ -5654,7 +5654,7 @@
           },
           "response": [
             {
-              "id": "eaebed96-1ffc-49eb-ac1e-6635867e8036",
+              "id": "17665ea9-ec6e-45e7-9c11-950e35debd7d",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5690,7 +5690,7 @@
           }
         },
         {
-          "id": "69ee7219-3135-4e5d-98cd-6001bb726a9a",
+          "id": "654b1be6-9fba-496f-be15-4d8e31a5986e",
           "name": "/api/v1/me/assets",
           "request": {
             "name": "/api/v1/me/assets",
@@ -5713,7 +5713,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -5722,7 +5722,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -5732,7 +5732,7 @@
           },
           "response": [
             {
-              "id": "39bd1039-8463-4052-a03f-b6a0cbe3aa80",
+              "id": "422176a0-b86a-4c24-9d9a-b1f3c5dbe5df",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5753,7 +5753,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -5762,7 +5762,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -5783,7 +5783,7 @@
           }
         },
         {
-          "id": "667fc256-7236-494a-8d9e-7bc990cabcbf",
+          "id": "d670ed2b-d1e8-4db1-82d8-e646b86529f3",
           "name": "/api/v1/me/requests",
           "request": {
             "name": "/api/v1/me/requests",
@@ -5806,7 +5806,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -5815,7 +5815,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -5825,7 +5825,7 @@
           },
           "response": [
             {
-              "id": "f314cd64-aeff-4442-a02b-da00aa52dc1c",
+              "id": "5c05a70b-ce47-4661-8a34-b1b2f99f1d66",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5846,7 +5846,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -5855,7 +5855,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -5876,7 +5876,7 @@
           }
         },
         {
-          "id": "9697ea57-54cc-41d8-95f2-5c27ed18b858",
+          "id": "ccbcbd5b-350b-405c-814d-9bac67f80315",
           "name": "/api/v1/me/maintenance",
           "request": {
             "name": "/api/v1/me/maintenance",
@@ -5899,7 +5899,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -5908,7 +5908,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -5918,7 +5918,7 @@
           },
           "response": [
             {
-              "id": "49f0bb9f-4101-4e47-87da-6ef5a00055ef",
+              "id": "6bfeae52-a27f-4675-9629-c300192b1612",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -5939,7 +5939,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -5948,7 +5948,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -5969,7 +5969,7 @@
           }
         },
         {
-          "id": "48ac7443-58ff-4b06-942b-755e995863c9",
+          "id": "8c43678e-1231-4830-9551-e0192b1954b0",
           "name": "/api/v1/me/assets/by-code/:assetCode",
           "request": {
             "name": "/api/v1/me/assets/by-code/:assetCode",
@@ -6005,7 +6005,7 @@
           },
           "response": [
             {
-              "id": "7b6cbef5-4d6f-41d0-81bc-90e9825a80f8",
+              "id": "0973f5ac-7117-496a-b5ab-84cef528eeb8",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -6045,7 +6045,7 @@
       "description": "",
       "item": [
         {
-          "id": "5f5b6c79-d90e-4fe3-bd3b-ffea78ff0bcf",
+          "id": "16cecd1d-1158-42ad-a554-6170855cf773",
           "name": "/api/v1/assets/:id/assign",
           "request": {
             "name": "/api/v1/assets/:id/assign",
@@ -6095,7 +6095,7 @@
           },
           "response": [
             {
-              "id": "61177229-231c-427e-815a-d836f1756374",
+              "id": "e05f3e3a-a26d-442f-b5ff-da789053f8f5",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -6143,7 +6143,7 @@
           }
         },
         {
-          "id": "0fe599bc-48aa-4cd6-95e9-1424be83524e",
+          "id": "b0e9685a-be8b-4266-9168-f5ac810e72e9",
           "name": "/api/v1/assets/:id/unassign",
           "request": {
             "name": "/api/v1/assets/:id/unassign",
@@ -6193,7 +6193,7 @@
           },
           "response": [
             {
-              "id": "87dc0ca8-5448-47c2-b659-3e7a4b9aeeda",
+              "id": "77f9731c-2180-4153-967e-cc2a5eace885",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -6241,7 +6241,7 @@
           }
         },
         {
-          "id": "c79003d8-6523-4ad1-ab1b-9691d5a09bff",
+          "id": "494a36cd-cb89-4238-a56b-fb773ab5ffc8",
           "name": "/api/v1/assets/:id/transfer",
           "request": {
             "name": "/api/v1/assets/:id/transfer",
@@ -6291,7 +6291,7 @@
           },
           "response": [
             {
-              "id": "979264a1-bc2a-4d81-9756-9ec272153d44",
+              "id": "80a9ef57-1035-40bf-922f-8a50aec93d58",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -6339,7 +6339,7 @@
           }
         },
         {
-          "id": "7d30da6a-bb51-49cd-9a0b-e7cc1fdfe035",
+          "id": "4d696868-688a-45b1-9cc4-672e2a45cb9e",
           "name": "/api/v1/assets/:id/movements",
           "request": {
             "name": "/api/v1/assets/:id/movements",
@@ -6363,7 +6363,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -6372,7 +6372,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": [
@@ -6393,7 +6393,7 @@
           },
           "response": [
             {
-              "id": "8318aac0-8c12-4ac4-b227-f64bbc1e74e0",
+              "id": "73375f86-0c3a-4fcf-8069-3796c4f68454",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -6415,7 +6415,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -6424,13 +6424,541 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
                 },
                 "method": "GET",
                 "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "87f0b3f4-eab8-4708-936f-0c1c65ccf2e9",
+          "name": "/api/v1/assets/bulk/transfer/preview",
+          "request": {
+            "name": "/api/v1/assets/bulk/transfer/preview",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "transfer",
+                "preview"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": null,\n  \"toLocationId\": \"<null,string-uuid>\",\n  \"toDepartmentId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "bc943ee3-44b7-4ae6-b9ff-c84157b56b1b",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "transfer",
+                    "preview"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": null,\n  \"toLocationId\": \"<null,string-uuid>\",\n  \"toDepartmentId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "b90f495c-a3d4-4437-a173-16dd699eb07d",
+          "name": "/api/v1/assets/bulk/assign/preview",
+          "request": {
+            "name": "/api/v1/assets/bulk/assign/preview",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "assign",
+                "preview"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": [\n    \"<uuid>\",\n    \"<uuid>\"\n  ],\n  \"holderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "1f01887f-0cf7-4f22-9f06-1c7e3a98dede",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "assign",
+                    "preview"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": [\n    \"<uuid>\",\n    \"<uuid>\"\n  ],\n  \"holderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "fc2960e9-0a0c-4b04-a612-c2722aac95ae",
+          "name": "/api/v1/assets/bulk/unassign/preview",
+          "request": {
+            "name": "/api/v1/assets/bulk/unassign/preview",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "unassign",
+                "preview"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": null,\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "dfd14c46-59bb-40cf-9fbe-6f756d93c230",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "unassign",
+                    "preview"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": null,\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "9ffe2ce0-9bd3-466c-bf8a-717c2421b864",
+          "name": "/api/v1/assets/bulk/transfer",
+          "request": {
+            "name": "/api/v1/assets/bulk/transfer",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "transfer"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": null,\n  \"toLocationId\": \"<null,string-uuid>\",\n  \"toDepartmentId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "1e38d260-5030-4c82-99db-cd9d1da2c8c4",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "transfer"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": null,\n  \"toLocationId\": \"<null,string-uuid>\",\n  \"toDepartmentId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "87734ed9-d052-4d26-840c-93423a692890",
+          "name": "/api/v1/assets/bulk/assign",
+          "request": {
+            "name": "/api/v1/assets/bulk/assign",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "assign"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": [\n    \"<uuid>\",\n    \"<uuid>\"\n  ],\n  \"holderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "4c1b8008-8962-4f8c-8f1e-238eb2ea14ff",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "assign"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": [\n    \"<uuid>\",\n    \"<uuid>\"\n  ],\n  \"holderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "6158de70-743d-4994-8e95-1f3806410cce",
+          "name": "/api/v1/assets/bulk/unassign",
+          "request": {
+            "name": "/api/v1/assets/bulk/unassign",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "unassign"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": null,\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "579c3427-cd00-4d13-a7a0-99076bfa81d0",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "unassign"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": null,\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
               },
               "status": "OK",
               "code": 200,
@@ -6451,7 +6979,7 @@
       "description": "",
       "item": [
         {
-          "id": "3b9a5844-ae80-4f57-8d47-d3b75e466710",
+          "id": "236b103f-6dd8-41b1-8f60-2a295c5251db",
           "name": "/api/v1/loan-requests",
           "request": {
             "name": "/api/v1/loan-requests",
@@ -6488,7 +7016,7 @@
           },
           "response": [
             {
-              "id": "b5dd0211-04ba-480f-9f37-512019fca330",
+              "id": "45669f6a-eef3-4f44-9aa1-73900ba9a86b",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -6534,7 +7062,7 @@
           }
         },
         {
-          "id": "0756f7fb-f307-44a0-ac49-0e44edd53e98",
+          "id": "1549b6bd-b92d-4658-94e0-b0ee31b10c02",
           "name": "/api/v1/loan-requests",
           "request": {
             "name": "/api/v1/loan-requests",
@@ -6565,7 +7093,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -6574,7 +7102,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -6584,7 +7112,7 @@
           },
           "response": [
             {
-              "id": "503c787a-0215-4b75-a8e9-eadb85357503",
+              "id": "d599ad8d-9d58-4a9d-867d-a1613ea01e9c",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -6613,7 +7141,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -6622,7 +7150,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -6643,7 +7171,7 @@
           }
         },
         {
-          "id": "e73bba87-fb90-4432-80a4-59dc30d96806",
+          "id": "f5600279-19ef-45e7-af27-e296adf23565",
           "name": "/api/v1/loan-requests/:id/cancel",
           "request": {
             "name": "/api/v1/loan-requests/:id/cancel",
@@ -6678,7 +7206,7 @@
           },
           "response": [
             {
-              "id": "43044b60-2536-49bc-a543-7be79de28196",
+              "id": "287dfb86-e316-407a-a764-f53269a4e859",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -6711,7 +7239,7 @@
           }
         },
         {
-          "id": "24805756-34dd-47a3-a2a1-02c07d9483e6",
+          "id": "239ddc7a-376d-4c61-9fc6-31df4b9584f2",
           "name": "/api/v1/loan-requests/:id/approve",
           "request": {
             "name": "/api/v1/loan-requests/:id/approve",
@@ -6761,7 +7289,7 @@
           },
           "response": [
             {
-              "id": "38942d1f-1fe9-4147-a1fa-78b888a0c575",
+              "id": "9f0fabea-287c-4049-a5c3-bd6f683f1347",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -6809,7 +7337,7 @@
           }
         },
         {
-          "id": "3f6f8d06-f419-4744-a741-354972289fd3",
+          "id": "68cc8499-884a-4253-bf3a-62d263c9fdbe",
           "name": "/api/v1/loan-requests/:id/reject",
           "request": {
             "name": "/api/v1/loan-requests/:id/reject",
@@ -6859,7 +7387,7 @@
           },
           "response": [
             {
-              "id": "c9ab8a13-69a1-4f4d-ac3d-efe818e5d8be",
+              "id": "66ddba05-06d0-4f85-80fe-f978dc0e1d11",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -6907,7 +7435,7 @@
           }
         },
         {
-          "id": "f04406b1-925f-41ec-a4dd-68f32af2dfa7",
+          "id": "6f4eddde-895c-4277-8b5e-7f8c354cde53",
           "name": "/api/v1/loan-requests/:id/return",
           "request": {
             "name": "/api/v1/loan-requests/:id/return",
@@ -6957,7 +7485,7 @@
           },
           "response": [
             {
-              "id": "c92796a6-509d-47de-947b-d3817d25de69",
+              "id": "4af84b45-cd94-4e56-89f0-301812ecf8f2",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7011,7 +7539,7 @@
       "description": "",
       "item": [
         {
-          "id": "e3821015-2991-4445-95c2-6c03c765c4b1",
+          "id": "3bbca2ae-0510-43e4-88cf-6bb393f50795",
           "name": "/api/v1/assets/:id/depreciation",
           "request": {
             "name": "/api/v1/assets/:id/depreciation",
@@ -7046,7 +7574,7 @@
           },
           "response": [
             {
-              "id": "444a1a60-91bc-49aa-b835-97bd4cf13188",
+              "id": "7a908707-02ba-4eac-b0fe-1e165d38d123",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7085,7 +7613,7 @@
       "description": "",
       "item": [
         {
-          "id": "63aebc0f-6b0d-463b-b826-32a4909e1573",
+          "id": "4ad9c0a0-cf8c-4eee-9323-48a231aa138c",
           "name": "/api/v1/assets/:id/dispose",
           "request": {
             "name": "/api/v1/assets/:id/dispose",
@@ -7124,7 +7652,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"method\": \"<null>\",\n  \"reason\": \"<null,string>\",\n  \"approvalDocNo\": \"<null,string>\",\n  \"disposedAt\": \"<null,string-date>\",\n  \"proceeds\": \"-568220545.186020150\"\n}",
+              "raw": "{\n  \"method\": \"<null>\",\n  \"reason\": \"<null,string>\",\n  \"approvalDocNo\": \"<null,string>\",\n  \"disposedAt\": \"<null,string-date>\",\n  \"proceeds\": \"-0.35958277\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -7135,7 +7663,7 @@
           },
           "response": [
             {
-              "id": "91d69814-e539-48ea-b782-25b1c3f93ef0",
+              "id": "7aa2d707-1604-417a-97ea-62f5b806dc28",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7161,7 +7689,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"method\": \"<null>\",\n  \"reason\": \"<null,string>\",\n  \"approvalDocNo\": \"<null,string>\",\n  \"disposedAt\": \"<null,string-date>\",\n  \"proceeds\": \"-568220545.186020150\"\n}",
+                  "raw": "{\n  \"method\": \"<null>\",\n  \"reason\": \"<null,string>\",\n  \"approvalDocNo\": \"<null,string>\",\n  \"disposedAt\": \"<null,string-date>\",\n  \"proceeds\": \"-0.35958277\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -7183,7 +7711,7 @@
           }
         },
         {
-          "id": "15da7a91-cf64-4335-8cb9-4113b284958a",
+          "id": "7bf284ff-3548-4f09-977b-ec540c09f20e",
           "name": "/api/v1/assets/:id/disposal",
           "request": {
             "name": "/api/v1/assets/:id/disposal",
@@ -7218,7 +7746,7 @@
           },
           "response": [
             {
-              "id": "586d1908-fd12-4a5e-8c8b-afa819d96428",
+              "id": "f200f4be-655e-4258-9414-27d3867ee47b",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7257,7 +7785,7 @@
       "description": "",
       "item": [
         {
-          "id": "c8bb9bcf-5914-4fc5-9956-d2d9fae7bf1a",
+          "id": "44ef34b7-53a4-4048-aefc-17dd0be5cf90",
           "name": "/api/v1/stock-counts",
           "request": {
             "name": "/api/v1/stock-counts",
@@ -7294,7 +7822,7 @@
           },
           "response": [
             {
-              "id": "01518bbb-c4b2-4c41-9dba-770d18affa3e",
+              "id": "3c4f92e7-15c8-4ce3-9121-6fc031e2cd21",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7340,7 +7868,7 @@
           }
         },
         {
-          "id": "4d3eecec-a6bc-4fcd-9121-cea42e46a299",
+          "id": "f79d8cdd-1a6a-4eb6-94ae-fdf7a6197f99",
           "name": "/api/v1/stock-counts",
           "request": {
             "name": "/api/v1/stock-counts",
@@ -7362,7 +7890,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -7371,7 +7899,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -7381,7 +7909,7 @@
           },
           "response": [
             {
-              "id": "cfabde06-57cd-43b8-aea4-58f51c4b3793",
+              "id": "77eb8c06-cf96-4eb1-a6f9-d04e4fe32195",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7401,7 +7929,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -7410,7 +7938,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -7431,7 +7959,7 @@
           }
         },
         {
-          "id": "b5479756-1a40-4571-8150-8ab4419d8657",
+          "id": "78f855dd-6f2f-4129-97e8-497a5aa33dbf",
           "name": "/api/v1/stock-counts/:id",
           "request": {
             "name": "/api/v1/stock-counts/:id",
@@ -7465,7 +7993,7 @@
           },
           "response": [
             {
-              "id": "bffb65f9-45b7-4f64-a7da-c9255045bca9",
+              "id": "3b76f29d-a86d-480c-a1e3-6a6aacdbb43b",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7497,7 +8025,7 @@
           }
         },
         {
-          "id": "da90d88e-f44d-49b1-96a9-4755e8802192",
+          "id": "13d2a1a0-10c1-42fd-973c-79465c5dcd6f",
           "name": "/api/v1/stock-counts/:id/close",
           "request": {
             "name": "/api/v1/stock-counts/:id/close",
@@ -7532,7 +8060,7 @@
           },
           "response": [
             {
-              "id": "07647cad-537e-4026-9f1d-3b4c361fa99e",
+              "id": "a800e8b5-aa20-469e-a77c-5beea71f6d43",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7565,7 +8093,7 @@
           }
         },
         {
-          "id": "d74c6eac-5490-4772-b26c-cd0ed14a8db9",
+          "id": "59951897-738e-4057-9236-0d8cce1e8afc",
           "name": "/api/v1/stock-counts/:id/scans",
           "request": {
             "name": "/api/v1/stock-counts/:id/scans",
@@ -7615,7 +8143,7 @@
           },
           "response": [
             {
-              "id": "3174b3bc-7877-455e-821a-b8fa6da0300e",
+              "id": "b753e32e-f80c-407d-b409-b26adb3f686e",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7663,7 +8191,7 @@
           }
         },
         {
-          "id": "8709dd9c-280f-4d88-b07e-05623a63e7e6",
+          "id": "39a99fb6-b8a1-4136-a3b7-ac70607dd55d",
           "name": "/api/v1/stock-counts/:id/items",
           "request": {
             "name": "/api/v1/stock-counts/:id/items",
@@ -7696,7 +8224,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -7705,7 +8233,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": [
@@ -7726,7 +8254,7 @@
           },
           "response": [
             {
-              "id": "3f66ec35-278f-4bc4-9468-9c50d3594a4b",
+              "id": "2ddf1033-c5d5-4956-aaa0-bd0a6f4dba92",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7757,7 +8285,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -7766,7 +8294,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -7793,7 +8321,7 @@
       "description": "",
       "item": [
         {
-          "id": "49c67a84-31bc-4888-a521-0cab11d77aa3",
+          "id": "0e4fc594-a78f-4077-9449-e6002761d37f",
           "name": "/api/v1/notifications",
           "request": {
             "name": "/api/v1/notifications",
@@ -7824,7 +8352,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "0"
+                  "value": "3941198"
                 },
                 {
                   "disabled": true,
@@ -7833,7 +8361,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "0"
+                  "value": "3941198"
                 }
               ],
               "variable": []
@@ -7843,7 +8371,7 @@
           },
           "response": [
             {
-              "id": "825356cb-89e9-496c-8de6-683ba01ac532",
+              "id": "b8aa0ea9-dac7-468e-b865-f26eeb7693e1",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7872,7 +8400,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "0"
+                      "value": "3941198"
                     },
                     {
                       "disabled": true,
@@ -7881,7 +8409,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "0"
+                      "value": "3941198"
                     }
                   ],
                   "variable": []
@@ -7902,7 +8430,7 @@
           }
         },
         {
-          "id": "3988752e-12e9-47fc-804a-bac9ab29b40f",
+          "id": "9defc11d-a5ce-4a95-b6a3-de7020949426",
           "name": "/api/v1/notifications/unread-count",
           "request": {
             "name": "/api/v1/notifications/unread-count",
@@ -7925,7 +8453,7 @@
           },
           "response": [
             {
-              "id": "eee4cfef-44b7-4b08-bbe1-4162b081bae9",
+              "id": "fe08e6d4-6962-4240-ad91-b07070f4173b",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -7957,7 +8485,7 @@
           }
         },
         {
-          "id": "b7563e7a-4831-4432-b273-e97bce78cc05",
+          "id": "76908bcc-ea9e-4037-bb2c-a13dd68e4bfe",
           "name": "/api/v1/notifications/:id/read",
           "request": {
             "name": "/api/v1/notifications/:id/read",
@@ -7992,7 +8520,7 @@
           },
           "response": [
             {
-              "id": "b79de1fe-7541-41e7-a2c1-0938811c4318",
+              "id": "173cdbac-78c9-4f81-aa77-9ba6d5ccc461",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -8025,7 +8553,7 @@
           }
         },
         {
-          "id": "5068de0c-db03-475d-97ae-71b4e22c6dd9",
+          "id": "2c3f94e2-8288-4c82-b05f-6c1a52a7614d",
           "name": "/api/v1/notifications/read-all",
           "request": {
             "name": "/api/v1/notifications/read-all",
@@ -8048,7 +8576,7 @@
           },
           "response": [
             {
-              "id": "8b2fb14b-4437-4750-be8f-58c4930b74dd",
+              "id": "e1e63b20-6ef3-47df-960c-1929e75cabec",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -8086,7 +8614,7 @@
       "description": "",
       "item": [
         {
-          "id": "e6c3c6f1-df53-4544-a3f6-4fb0be6b86b2",
+          "id": "7b0e5307-8c89-423c-a0b2-ed17b8f4a2ef",
           "name": "/api/v1/settings",
           "request": {
             "name": "/api/v1/settings",
@@ -8108,7 +8636,7 @@
           },
           "response": [
             {
-              "id": "0736d6b3-1b96-4710-b1e4-779bbf914acd",
+              "id": "45796bca-abb4-4a23-ae05-b4a2ee88d7e3",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -8139,7 +8667,7 @@
           }
         },
         {
-          "id": "92b4cf50-fef9-4dff-983b-723df0f14b12",
+          "id": "44f8fd97-e3bc-4e14-9337-7d541222393d",
           "name": "/api/v1/settings",
           "request": {
             "name": "/api/v1/settings",
@@ -8165,7 +8693,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"alertThresholdsDays\": [\n    \"0\",\n    \"297\"\n  ],\n  \"alertDailyRunTime\": \"<null,string>\",\n  \"alertEmailRecipientsRole\": \"<null,string>\"\n}",
+              "raw": "{\n  \"alertThresholdsDays\": [\n    \"-0\",\n    \"-40474809\"\n  ],\n  \"alertDailyRunTime\": \"<null,string>\",\n  \"alertEmailRecipientsRole\": \"<null,string>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -8176,7 +8704,7 @@
           },
           "response": [
             {
-              "id": "0fbef024-6aa2-4574-b8ac-def30971ffd2",
+              "id": "e2359df7-cd90-45ca-bf03-f0c39fbcc8c9",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -8200,7 +8728,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"alertThresholdsDays\": [\n    \"0\",\n    \"297\"\n  ],\n  \"alertDailyRunTime\": \"<null,string>\",\n  \"alertEmailRecipientsRole\": \"<null,string>\"\n}",
+                  "raw": "{\n  \"alertThresholdsDays\": [\n    \"-0\",\n    \"-40474809\"\n  ],\n  \"alertDailyRunTime\": \"<null,string>\",\n  \"alertEmailRecipientsRole\": \"<null,string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -8228,7 +8756,7 @@
       "description": "",
       "item": [
         {
-          "id": "d1b87abb-e90f-438b-bc28-d48938abb84f",
+          "id": "2499a789-0da7-4e1c-af12-130212c455e1",
           "name": "/api/v1/reports",
           "request": {
             "name": "/api/v1/reports",
@@ -8250,7 +8778,7 @@
           },
           "response": [
             {
-              "id": "04c35289-68db-4446-ace8-b99b9a074730",
+              "id": "586c2ff9-7e09-48a6-b71e-668b7a589a9e",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -8281,7 +8809,7 @@
           }
         },
         {
-          "id": "7e31db34-7d3d-47e2-9f78-e5de43e8661a",
+          "id": "a2c03d27-94bf-4d4b-b2a7-70e427c98521",
           "name": "/api/v1/reports/:key",
           "request": {
             "name": "/api/v1/reports/:key",
@@ -8325,7 +8853,7 @@
           },
           "response": [
             {
-              "id": "e5feb1c6-00af-472f-b55c-84c1c4ec1897",
+              "id": "3b8e1136-236f-4965-abc0-8b5e29e1b4e7",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -8373,7 +8901,7 @@
       "description": "",
       "item": [
         {
-          "id": "ce4561a3-0e7d-4ba1-87c6-735e3961c360",
+          "id": "eb858815-96dd-4048-ad32-176f6b57c761",
           "name": "/api/v1/dashboard/summary",
           "request": {
             "name": "/api/v1/dashboard/summary",
@@ -8396,7 +8924,7 @@
           },
           "response": [
             {
-              "id": "753beb84-1de8-4b07-9106-c0490ac1c6fc",
+              "id": "c08fa79a-8f3a-4393-bb99-f9c76a2e5ce6",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -8469,7 +8997,7 @@
   ],
   "variable": [],
   "info": {
-    "_postman_id": "0d7cbd62-dba4-4792-870d-e0f0cbbc44b0",
+    "_postman_id": "c42c81bf-3dbf-4c91-832f-9c3e48c770d6",
     "name": "ItAsset.Api | v1",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {

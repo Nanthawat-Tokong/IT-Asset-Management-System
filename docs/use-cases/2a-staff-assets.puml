@@ -30,6 +30,7 @@ rectangle "ระบบจัดการวัสดุและครุภั
     usecase "UC-S10\nมอบหมาย โอนย้าย\nคืนเข้าคลัง" as S10
     usecase "UC-S11\nจำหน่ายทรัพย์สิน" as S11
     usecase "UC-S12\nดูค่าเสื่อมราคา" as S12
+    usecase "UC-S23\nทำหลายรายการพร้อมกัน\n(ตรวจหน้าสรุปก่อนยืนยัน)" as S23
   }
 }
 
@@ -47,4 +48,5 @@ Staff --> S12
 
 S04 .> S03 : <<extend>>
 S04 .> S05 : <<extend>>
+S23 .> S10 : <<extend>>
 @enduml

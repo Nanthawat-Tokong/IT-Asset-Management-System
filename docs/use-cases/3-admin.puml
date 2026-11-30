@@ -9,7 +9,7 @@ Admin -|> Staff
 
 note top of Staff
   ผู้ดูแลระบบทำได้ทุก use case ของเจ้าหน้าที่
-  (UC-S01 – UC-S22) และของผู้ใช้ทั่วไป
+  (UC-S01 – UC-S23) และของผู้ใช้ทั่วไป
   (UC-U01 – UC-U11)
 end note
 
