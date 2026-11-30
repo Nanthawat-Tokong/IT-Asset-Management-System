@@ -13,7 +13,7 @@ namespace ItAsset.Api.Modules.Movements;
 /// rest go ahead. A preview changes nothing. Execute judges every asset again and saves each one on its own, so
 /// a failure never leaves an asset half-changed and the audit interceptor writes rows per asset.
 /// </summary>
-public sealed class BulkMovementsService(AppDbContext db, StaffGuard guard, TimeProvider timeProvider)
+public sealed class BulkMovementsService(AppDbContext db, StaffGuard guard, TimeProvider timeProvider, ILogger<BulkMovementsService> logger)
 {
     /// <summary>Where an asset is: what an operation changes.</summary>
     private sealed record State(Guid LocationId, Guid? DepartmentId, Guid? HolderId, AssetStatus Status)
@@ -163,6 +163,13 @@ public sealed class BulkMovementsService(AppDbContext db, StaffGuard guard, Time
             {
                 // Someone else changed this asset after it was read: leave it to them and carry on with the rest.
                 outcomes.Add(judged! with { Reason = Messages.ConcurrencyConflict, To = null });
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Earlier assets are already saved, so failing the whole request would hide what was done.
+                // This asset is left as it was (its save rolled back) and the rest go ahead.
+                logger.LogError(ex, "Bulk {Type} could not save asset {AssetId}; skipped", operation.Type, id);
+                outcomes.Add(new Outcome(id, judged?.Asset, Messages.BulkItemFailed, judged?.From, null));
             }
             finally
             {

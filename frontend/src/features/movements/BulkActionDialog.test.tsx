@@ -178,6 +178,18 @@ describe('bulk actions on the asset list', () => {
     expect(screen.getByRole('button', { name: 'โอนย้าย (2)' })).toBeEnabled()
   })
 
+  it('confirm acts only on the assets that passed the summary', async () => {
+    const fetchMock = setup()
+    const user = userEvent.setup()
+    const dialog = await openTransferSummary(user)
+
+    await user.click(within(dialog).getByRole('button', { name: 'ยืนยันดำเนินการ 2 รายการ' }))
+    await within(dialog).findByText('สำเร็จ 1 รายการ · ข้าม 2 รายการ')
+
+    const body = JSON.parse(String(posts(fetchMock, '/api/v1/assets/bulk/transfer')[0][1]?.body))
+    expect(body).toEqual({ assetIds: ['a1', 'a2'], toLocationId: 'l2' })
+  })
+
   it('API errors stay in the dialog', async () => {
     setup((path) => (path.startsWith('/api/v1/assets/bulk/transfer/preview')
       ? problem(400, 'ข้อมูลไม่ถูกต้อง', { toLocationId: ['ไม่พบข้อมูลที่เลือกหรือถูกปิดใช้งาน'] })

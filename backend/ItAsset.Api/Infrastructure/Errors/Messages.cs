@@ -51,4 +51,5 @@ public static class Messages
     public const string BulkEmpty = "กรุณาเลือกทรัพย์สินอย่างน้อย 1 รายการ";
     public const string BulkTooMany = "เลือกได้ไม่เกิน 200 รายการต่อครั้ง";
     public const string BulkTransferTargetRequired = "กรุณาเลือกสถานที่หรือหน่วยงานปลายทาง";
+    public const string BulkItemFailed = "บันทึกรายการนี้ไม่สำเร็จ กรุณาลองใหม่";
 }

@@ -110,8 +110,8 @@ export function BulkActionDialog({ kind, assetIds, onClose, onDone }: Props) {
 
   const ready = kind === 'transfer' ? Boolean(locationId || departmentId) : kind === 'assign' ? Boolean(holderId) : true
 
-  const body = (): BulkBody => ({
-    assetIds,
+  const body = (ids: string[] = assetIds): BulkBody => ({
+    assetIds: ids,
     ...(kind === 'transfer' && { toLocationId: locationId || undefined, toDepartmentId: departmentId || undefined }),
     ...(kind === 'assign' && { holderId }),
     note: note.trim() || undefined,
@@ -126,7 +126,9 @@ export function BulkActionDialog({ kind, assetIds, onClose, onDone }: Props) {
   const confirm = () => {
     if (execute.isPending) return
     setError(null)
-    execute.mutate({ kind, body: body() }, { onSuccess: setResult, onError: (e) => setError(describe(e)) })
+    // Only what the summary listed as passing: an asset shown as skipped must not change, even if it became eligible since.
+    const passingIds = summary?.items.filter((i) => i.ok).map((i) => i.assetId) ?? []
+    execute.mutate({ kind, body: body(passingIds) }, { onSuccess: setResult, onError: (e) => setError(describe(e)) })
   }
 
   const finish = () => {

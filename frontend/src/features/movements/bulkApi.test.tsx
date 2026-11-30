@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { jsonResponse, mockFetch, newQueryClient } from '../../test/helpers'
+import { jsonResponse, mockFetch, newQueryClient, problem } from '../../test/helpers'
 import type { BulkResult } from '../../types/api'
 import { useBulkExecute, useBulkPreview } from './api'
 
@@ -43,6 +43,19 @@ describe('bulk movement hooks', () => {
     })
 
     expect(String(fetchMock.mock.calls[0][0])).toBe('/api/v1/assets/bulk/transfer')
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['assets'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['movements'] })
+  })
+
+  it('execute refreshes assets even when it fails, since earlier assets may already be saved', async () => {
+    const { wrapper, invalidate } = setup()
+    mockFetch(() => problem(500, 'เกิดข้อผิดพลาดภายในระบบ'))
+    const { result: hook } = renderHook(() => useBulkExecute(), { wrapper })
+
+    await act(async () => {
+      await hook.current.mutateAsync({ kind: 'unassign', body: { assetIds: ['a1'] } }).catch(() => undefined)
+    })
+
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['assets'] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['movements'] })
   })

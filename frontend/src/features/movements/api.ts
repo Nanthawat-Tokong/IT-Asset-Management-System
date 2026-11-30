@@ -45,12 +45,13 @@ export function useBulkPreview() {
   })
 }
 
-/** Runs the batch; the server judges every asset again. Lists and movement histories are refetched afterwards. */
+/** Runs the batch; the server judges every asset again. Lists and movement histories are refetched afterwards, even on error. */
 export function useBulkExecute() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ kind, body }: BulkRequest) => apiFetch<BulkResult>(`/assets/bulk/${kind}`, { method: 'POST', json: body }),
-    onSuccess: () => Promise.all([
+    // Settled, not success: assets saved before a failure are already changed, so the lists must refresh either way.
+    onSettled: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: ['assets'] }),
       queryClient.invalidateQueries({ queryKey: [MOVEMENTS_KEY] }),
     ]),

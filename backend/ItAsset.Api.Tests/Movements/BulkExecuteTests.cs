@@ -230,6 +230,40 @@ public class BulkExecuteTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Execute_skips_an_asset_whose_save_fails_for_another_reason_and_carries_on()
+    {
+        var place = await factory.Data.CreateLocationAsync("L2");
+        var first = await factory.Data.CreateAssetAsync();
+        var broken = await factory.Data.CreateAssetAsync();
+        var last = await factory.Data.CreateAssetAsync();
+        var client = await factory.CreateClientAsAsync(UserRole.Staff);
+        // A database error that is not a concurrency conflict, raised only for the middle asset.
+        await factory.ExecuteAsync(async db => await db.Database.ExecuteSqlRawAsync($"""
+            CREATE FUNCTION bulk_test_fail() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'forced failure'; END $$;
+            CREATE TRIGGER bulk_test_fail BEFORE UPDATE ON assets FOR EACH ROW
+            WHEN (OLD.id = '{broken.Id}') EXECUTE FUNCTION bulk_test_fail();
+            """));
+        try
+        {
+            var result = await ExecuteAsync(client, "transfer",
+                new { assetIds = new[] { first.Id, broken.Id, last.Id }, toLocationId = place.Id });
+
+            result.Items.Select(i => (i.Ok, i.Reason)).Should().Equal((true, null), (false, Messages.BulkItemFailed), (true, null));
+            result.Items[1].AssetCode.Should().Be(broken.AssetCode);
+            (await StoredAsync(first.Id)).LocationId.Should().Be(place.Id);
+            (await StoredAsync(last.Id)).LocationId.Should().Be(place.Id);
+            (await StoredAsync(broken.Id)).LocationId.Should().Be(broken.LocationId);
+            (await MovementsOfAsync(broken.Id)).Should().BeEmpty();
+        }
+        finally
+        {
+            await factory.ExecuteAsync(async db => await db.Database.ExecuteSqlRawAsync(
+                "DROP TRIGGER IF EXISTS bulk_test_fail ON assets; DROP FUNCTION IF EXISTS bulk_test_fail();"));
+        }
+    }
+
+    [Fact]
     public async Task Executing_the_same_batch_twice_changes_nothing_the_second_time()
     {
         var place = await factory.Data.CreateLocationAsync("L2");
