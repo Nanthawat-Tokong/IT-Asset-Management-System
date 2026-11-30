@@ -12,6 +12,9 @@ namespace ItAsset.Api.Modules.Movements;
 public static class MovementRules
 {
     public const int MaxNoteLength = 500;
+
+    /// <summary>Most assets one bulk request may name, the same ceiling as one QR label sheet.</summary>
+    public const int MaxBulkAssets = 200;
 }
 
 /// <summary>One change of holder, place or department. Written in the same transaction as the asset change.</summary>
