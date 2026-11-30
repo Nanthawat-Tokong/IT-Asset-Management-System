@@ -46,6 +46,18 @@ public static class MovementsEndpoints
                 Results.Ok(await service.PreviewUnassignAsync(request, ct)))
             .WithValidation<BulkUnassignRequest>();
 
+        bulk.MapPost("/transfer", async (BulkTransferRequest request, BulkMovementsService service, CancellationToken ct) =>
+                Results.Ok(await service.ExecuteTransferAsync(request, ct)))
+            .WithValidation<BulkTransferRequest>();
+
+        bulk.MapPost("/assign", async (BulkAssignRequest request, BulkMovementsService service, CancellationToken ct) =>
+                Results.Ok(await service.ExecuteAssignAsync(request, ct)))
+            .WithValidation<BulkAssignRequest>();
+
+        bulk.MapPost("/unassign", async (BulkUnassignRequest request, BulkMovementsService service, CancellationToken ct) =>
+                Results.Ok(await service.ExecuteUnassignAsync(request, ct)))
+            .WithValidation<BulkUnassignRequest>();
+
         return api;
     }
 }

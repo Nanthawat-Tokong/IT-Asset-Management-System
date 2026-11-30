@@ -24,7 +24,7 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
             throw new ValidationFailedException("holderId", Messages.HolderRequired);
         }
 
-        db.AssetMovements.Add(NewMovement(asset, MovementType.Assign, actor.Id, request.Note, toHolderId: holderId));
+        db.AssetMovements.Add(NewMovement(timeProvider, asset, MovementType.Assign, actor.Id, request.Note, toHolderId: holderId));
         asset.HolderUserId = holderId;
         asset.Status = AssetStatus.InUse;
         await db.SaveChangesAsync(ct);
@@ -38,7 +38,7 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
         // Same order as before: an asset without a holder is refused before the loan is looked up.
         ThrowFor(MovementChecks.ForUnassign(asset, onApprovedLoan: false));
         ThrowFor(MovementChecks.ForUnassign(asset, await IsOnApprovedLoanAsync(assetId, ct)));
-        db.AssetMovements.Add(NewMovement(asset, MovementType.Unassign, actor.Id, request.Note, toHolderId: null));
+        db.AssetMovements.Add(NewMovement(timeProvider, asset, MovementType.Unassign, actor.Id, request.Note, toHolderId: null));
         asset.HolderUserId = null;
         asset.Status = AssetStatus.Spare;
         await db.SaveChangesAsync(ct);
@@ -92,7 +92,7 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
             await RequireNoApprovedLoanAsync(assetId, ct);
         }
 
-        var movement = NewMovement(asset, MovementType.Transfer, actor.Id, request.Note, newHolderId);
+        var movement = NewMovement(timeProvider, asset, MovementType.Transfer, actor.Id, request.Note, newHolderId);
         movement.ToLocationId = newLocationId;
         movement.ToDepartmentId = newDepartmentId;
         db.AssetMovements.Add(movement);
@@ -180,7 +180,8 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
     }
 
     /// <summary>The "from" side is read from the asset as it is now; the caller then changes the asset.</summary>
-    private AssetMovement NewMovement(
+    internal static AssetMovement NewMovement(
+        TimeProvider timeProvider,
         Asset asset,
         MovementType type,
         Guid performedBy,
