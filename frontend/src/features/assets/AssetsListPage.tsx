@@ -6,10 +6,12 @@ import { PageHeader } from '../../components/PageHeader'
 import { Pagination } from '../../components/Pagination'
 import { StatusBadge } from '../../components/StatusBadge'
 import { primaryButton, secondaryButton } from '../../components/styles'
+import { useAuth } from '../../auth/useAuth'
 import { apiFetch } from '../../lib/api'
 import { errorMessage } from '../../lib/forms'
 import { formatThaiDate } from '../../lib/dates'
-import type { AssetListItemDto } from '../../types/api'
+import type { AssetListItemDto, BulkKind } from '../../types/api'
+import { BulkActionDialog } from '../movements/BulkActionDialog'
 import { useAssetList } from './api'
 import { AssetFilters, type AssetFilterName } from './AssetFilters'
 import { todayInBangkok, warrantyTone, warrantyToneClass } from './warranty'
@@ -37,6 +39,13 @@ export function AssetsListPage() {
   const today = todayInBangkok()
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [printing, setPrinting] = useState(false)
+  const [bulk, setBulk] = useState<BulkKind | null>(null)
+  const { user } = useAuth()
+  const canMove = user?.role === 'ADMIN' || user?.role === 'STAFF'
+
+  function keepOnlyNotDone(doneIds: string[]) {
+    setSelected((current) => new Set([...current].filter((id) => !doneIds.includes(id))))
+  }
 
   function toggle(id: string) {
     setSelected((current) => {
@@ -128,6 +137,22 @@ export function AssetsListPage() {
             <button type="button" className={secondaryButton} disabled={selected.size === 0 || printing} onClick={() => void printLabels()}>
               {`พิมพ์ฉลาก QR (${selected.size})`}
             </button>
+            {canMove && (
+              <>
+                <button type="button" className={secondaryButton} disabled={selected.size === 0} onClick={() => setBulk('transfer')}>
+                  {`โอนย้าย (${selected.size})`}
+                </button>
+                <button type="button" className={secondaryButton} disabled={selected.size === 0} onClick={() => setBulk('assign')}>
+                  {`มอบหมาย (${selected.size})`}
+                </button>
+                <button type="button" className={secondaryButton} disabled={selected.size === 0} onClick={() => setBulk('unassign')}>
+                  {`รับคืน (${selected.size})`}
+                </button>
+                <button type="button" className={secondaryButton} disabled={selected.size === 0} onClick={() => setSelected(new Set())}>
+                  ล้างที่เลือก
+                </button>
+              </>
+            )}
             <Link to="/assets/import" className={secondaryButton}>
               นำเข้าจาก Excel
             </Link>
@@ -146,6 +171,9 @@ export function AssetsListPage() {
         error={list.error}
         onRowClick={(row) => navigate(`/assets/${row.id}`)}
       />
+      {bulk && (
+        <BulkActionDialog kind={bulk} assetIds={[...selected]} onClose={() => setBulk(null)} onDone={keepOnlyNotDone} />
+      )}
       {list.data && <Pagination page={list.data.page} pageSize={list.data.pageSize} total={list.data.total} onChange={changePage} />}
     </>
   )
