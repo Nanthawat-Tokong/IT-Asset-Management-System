@@ -6,12 +6,13 @@ import { PageHeader } from '../../components/PageHeader'
 import { Spinner } from '../../components/Spinner'
 import { inputClass, primaryButton } from '../../components/styles'
 import { ApiError, apiFetch } from '../../lib/api'
+import { toChristianYear } from '../../lib/dates'
 import { errorMessage } from '../../lib/forms'
 import { assetStatusLabel } from '../../lib/labels'
 import type { AssetDetailDto, AssetStatus, ReportCatalogItem } from '../../types/api'
 import { ALL_OPTIONS, categoryHooks, departmentHooks, locationHooks } from '../masterdata/hooks'
 
-type ParamKind = 'category' | 'location' | 'department' | 'status' | 'date' | 'number' | 'assetCode' | 'assetCodes'
+type ParamKind = 'category' | 'location' | 'department' | 'status' | 'date' | 'number' | 'fiscalYear' | 'assetCode' | 'assetCodes'
 
 const PARAMS: Record<string, { name: string; label: string; kind: ParamKind; required?: boolean }[]> = {
   'asset-register': [
@@ -22,7 +23,7 @@ const PARAMS: Record<string, { name: string; label: string; kind: ParamKind; req
   ],
   'asset-ledger': [{ name: 'assetId', label: 'รหัสทรัพย์สิน (เช่น IT-000123)', kind: 'assetCode', required: true }],
   'depreciation-summary': [
-    { name: 'fiscalYear', label: 'ปีงบประมาณ (ค.ศ. ที่สิ้นสุดปีงบ เช่น 2026)', kind: 'number', required: true },
+    { name: 'fiscalYear', label: 'ปีงบประมาณ (พ.ศ. เช่น 2569)', kind: 'fiscalYear', required: true },
     { name: 'categoryId', label: 'ประเภท', kind: 'category' },
   ],
   expiring: [{ name: 'days', label: 'ภายในกี่วัน', kind: 'number' }],
@@ -82,6 +83,9 @@ export function ReportsPage() {
         else if (f.kind === 'assetCodes') {
           const codes = raw.split(/[\s,]+/).filter(Boolean)
           query.set(f.name, (await Promise.all(codes.map(resolveAssetId))).join(','))
+        } else if (f.kind === 'fiscalYear' && /^\d+$/.test(raw)) {
+          // The API takes the Christian year; people here type the Buddhist one.
+          query.set(f.name, String(toChristianYear(Number(raw))))
         } else query.set(f.name, raw)
       }
       const blob = await apiFetch<Blob>(`/reports/${key}?${query.toString()}`, { blob: true })
@@ -153,7 +157,7 @@ export function ReportsPage() {
               ) : (
                 <input
                   className={inputClass}
-                  type={f.kind === 'date' ? 'date' : f.kind === 'number' ? 'number' : 'text'}
+                  type={f.kind === 'date' ? 'date' : f.kind === 'number' || f.kind === 'fiscalYear' ? 'number' : 'text'}
                   value={values[f.name] ?? ''}
                   onChange={(e) => set(f.name, e.target.value)}
                 />

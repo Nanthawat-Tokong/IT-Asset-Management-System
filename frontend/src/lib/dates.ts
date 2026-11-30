@@ -30,6 +30,11 @@ export function toBuddhistYear(ceYear: number): number {
   return ceYear + 543
 }
 
+/** A year typed in either era → Christian year. Buddhist years start at 2400 (1857 CE), far above any Christian year in use. */
+export function toChristianYear(year: number): number {
+  return year >= 2400 ? year - 543 : year
+}
+
 /** False for `yyyy-MM-dd` values outside the API's range, such as a Buddhist year typed by mistake. */
 export function hasChristianYear(date: string): boolean {
   const year = Number(/^(\d{4})-/.exec(date)?.[1])
