@@ -39,4 +39,16 @@ public static class Messages
     public const string StockCountClosed = "รอบตรวจนับนี้ปิดแล้ว ไม่สามารถแก้ไขได้";
     public const string StockCountNameRequired = "กรุณาระบุชื่อรอบตรวจนับ";
     public const string ScanLocationRequired = "กรุณาเลือกสถานที่ที่กำลังตรวจ";
+
+    // Bulk movements: why one asset of a batch was skipped, and request-level errors.
+    public const string BulkAssetNotFound = "ไม่พบทรัพย์สินนี้ในระบบ";
+    public const string BulkInRepair = "อยู่ระหว่างซ่อม โอนย้ายไม่ได้";
+    public const string BulkAlreadyThere = "สถานที่และหน่วยงานเป็นค่าเดิมอยู่แล้ว";
+    public const string BulkNotSpare = "มอบหมายได้เฉพาะเครื่องสำรอง (สถานะปัจจุบัน: {0})";
+    public const string BulkHasHolder = "มีผู้ถืออยู่แล้ว";
+    public const string BulkNoHolder = "ไม่ได้มอบหมายให้ใครถืออยู่";
+    public const string BulkOnLoan = "อยู่ระหว่างการยืมตามคำขอยืม ให้รับคืนที่หน้ายืม-คืน";
+    public const string BulkEmpty = "กรุณาเลือกทรัพย์สินอย่างน้อย 1 รายการ";
+    public const string BulkTooMany = "เลือกได้ไม่เกิน 200 รายการต่อครั้ง";
+    public const string BulkTransferTargetRequired = "กรุณาเลือกสถานที่หรือหน่วยงานปลายทาง";
 }

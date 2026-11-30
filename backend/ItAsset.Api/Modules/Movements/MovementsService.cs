@@ -16,10 +16,7 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
     {
         var actor = await guard.RequireAsync(ct);
         var asset = await LoadAsync(assetId, ct);
-        if (asset.Status != AssetStatus.Spare || asset.HolderUserId is not null)
-        {
-            throw new DomainException(Messages.InvalidAssetState);
-        }
+        ThrowFor(MovementChecks.ForAssign(asset));
 
         var holderId = request.HolderId!.Value;
         if (!await db.Users.AnyAsync(u => u.Id == holderId && u.IsActive, ct))
@@ -38,12 +35,9 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
     {
         var actor = await guard.RequireAsync(ct);
         var asset = await LoadAsync(assetId, ct);
-        if (asset.Status != AssetStatus.InUse || asset.HolderUserId is null)
-        {
-            throw new DomainException(Messages.InvalidAssetState);
-        }
-
-        await RequireNoApprovedLoanAsync(assetId, ct);
+        // Same order as before: an asset without a holder is refused before the loan is looked up.
+        ThrowFor(MovementChecks.ForUnassign(asset, onApprovedLoan: false));
+        ThrowFor(MovementChecks.ForUnassign(asset, await IsOnApprovedLoanAsync(assetId, ct)));
         db.AssetMovements.Add(NewMovement(asset, MovementType.Unassign, actor.Id, request.Note, toHolderId: null));
         asset.HolderUserId = null;
         asset.Status = AssetStatus.Spare;
@@ -112,9 +106,30 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
     /// <summary>A loan is closed only by its return, so the holder cannot be taken away from under it.</summary>
     private async Task RequireNoApprovedLoanAsync(Guid assetId, CancellationToken ct)
     {
-        if (await db.LoanRequests.AnyAsync(l => l.AssetId == assetId && l.Status == LoanStatus.Approved, ct))
+        if (await IsOnApprovedLoanAsync(assetId, ct))
         {
             throw new DomainException(Messages.AssetOnLoan);
+        }
+    }
+
+    private Task<bool> IsOnApprovedLoanAsync(Guid assetId, CancellationToken ct) =>
+        db.LoanRequests.AnyAsync(l => l.AssetId == assetId && l.Status == LoanStatus.Approved, ct);
+
+    /// <summary>The errors the single-asset actions have always returned for each problem.</summary>
+    private static void ThrowFor(MovementProblem? problem)
+    {
+        switch (problem)
+        {
+            case null:
+                return;
+            case MovementProblem.Disposed:
+                throw new DomainException(Messages.AssetDisposedLocked);
+            case MovementProblem.OnLoan:
+                throw new DomainException(Messages.AssetOnLoan);
+            case MovementProblem.NothingChanged:
+                throw new DomainException(Messages.NothingChanged);
+            default:
+                throw new DomainException(Messages.InvalidAssetState);
         }
     }
 
