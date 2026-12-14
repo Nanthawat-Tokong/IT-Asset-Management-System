@@ -1,4 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { StrictMode } from 'react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeAuth, jsonResponse, mockFetch, renderRoutes } from '../../test/helpers'
@@ -54,6 +55,102 @@ describe('AttachmentsPanel for staff', () => {
     expect((upload[1]!.body as FormData).get('file')).toBeInstanceOf(File)
   })
 
+  it('explains what the section is for and offers a Thai add button instead of the bare browser input', async () => {
+    render([])
+
+    expect(await screen.findByText(/เก็บรูปเครื่อง ใบเสร็จ ใบรับประกัน/)).toBeInTheDocument()
+    expect(screen.getByText('เพิ่มรูป/เอกสาร')).toBeInTheDocument()
+    expect(screen.getByText(/ลากไฟล์มาวางที่นี่/)).toBeInTheDocument()
+    expect(screen.getByLabelText('แนบไฟล์')).toHaveClass('sr-only')
+  })
+
+  it('uploads files dropped onto the drop zone', async () => {
+    render([manual])
+    await screen.findByText('manual.pdf')
+    const file = new File(['x'], 'front.png', { type: 'image/png' })
+
+    fireEvent.drop(screen.getByTestId('attachment-dropzone'), { dataTransfer: { files: [file] } })
+
+    expect(await screen.findByText('front.png')).toBeInTheDocument()
+  })
+
+  it('says it is uploading while a file is on its way', async () => {
+    let release: (r: Response) => void = () => {}
+    mockFetch((path, init) => {
+      if (init.method === 'POST') return new Promise<Response>((resolve) => (release = resolve))
+      if (path === '/api/v1/assets/a1/attachments') return jsonResponse([])
+      return undefined
+    })
+    renderRoutes([{ path: '/', element: <AttachmentsPanel assetId="a1" /> }], '/', fakeAuth('STAFF'))
+    const user = userEvent.setup()
+    await screen.findByText('เพิ่มรูป/เอกสาร')
+
+    await user.upload(screen.getByLabelText('แนบไฟล์'), new File(['x'], 'front.png', { type: 'image/png' }))
+
+    expect(await screen.findByText('กำลังอัปโหลด…')).toBeInTheDocument()
+    release(jsonResponse(photo, 201))
+  })
+
+  it('opens an image large in a preview instead of downloading it', async () => {
+    render([photo])
+    const user = userEvent.setup()
+    const row = (await screen.findByText('front.png')).closest('li')!
+
+    await user.click(within(row).getByRole('button', { name: 'เปิดดู' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'front.png' })
+    expect(within(dialog).getByRole('img', { name: 'front.png' })).toBeInTheDocument()
+    expect(HTMLAnchorElement.prototype.click).not.toHaveBeenCalled()
+  })
+
+  it('keeps the preview image URL alive under StrictMode when the file is already loaded', async () => {
+    let n = 0
+    const revoked = new Set<string>()
+    vi.mocked(URL.createObjectURL).mockImplementation(() => `blob:${++n}`)
+    vi.mocked(URL.revokeObjectURL).mockImplementation((url: string) => void revoked.add(url))
+    mockFetch((path) => {
+      const base = '/api/v1/assets/a1/attachments'
+      if (path === base) return jsonResponse([photo])
+      if (path === `${base}/p1`) return new Response('bytes', { status: 200 })
+      return undefined
+    })
+    renderRoutes(
+      [{ path: '/', element: <StrictMode><AttachmentsPanel assetId="a1" /></StrictMode> }],
+      '/',
+      fakeAuth('STAFF'),
+    )
+    const user = userEvent.setup()
+    await screen.findByRole('img', { name: 'front.png' })
+
+    await user.click(screen.getByRole('button', { name: 'เปิดดู' }))
+
+    const big = await within(await screen.findByRole('dialog')).findByRole('img', { name: 'front.png' })
+    expect(revoked.has(big.getAttribute('src')!)).toBe(false)
+  })
+
+  it('opens a PDF in a new tab', async () => {
+    const tab = { location: { href: '' }, close: vi.fn() }
+    const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window)
+    render([manual])
+    const user = userEvent.setup()
+    const row = (await screen.findByText('manual.pdf')).closest('li')!
+
+    await user.click(within(row).getByRole('button', { name: 'เปิดดู' }))
+
+    expect(open).toHaveBeenCalledWith('', '_blank')
+    await waitFor(() => expect(tab.location.href).toBe('blob:x'))
+  })
+
+  it('downloads only from the explicit download button', async () => {
+    render([manual])
+    const user = userEvent.setup()
+    const row = (await screen.findByText('manual.pdf')).closest('li')!
+
+    await user.click(within(row).getByRole('button', { name: 'ดาวน์โหลด' }))
+
+    await waitFor(() => expect(HTMLAnchorElement.prototype.click).toHaveBeenCalled())
+  })
+
   it('deletes a file only after confirming', async () => {
     const fetchMock = render([manual])
     const user = userEvent.setup()
@@ -78,12 +175,13 @@ describe('AttachmentsPanel for the holder', () => {
     renderRoutes([{ path: '/', element: <AttachmentsPanel assetCode="IT-000001" readOnly /> }], '/', fakeAuth('USER'))
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: 'manual.pdf' }))
+    await user.click(await screen.findByRole('button', { name: 'ดาวน์โหลด' }))
 
     await waitFor(() =>
       expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/v1/me/assets/by-code/IT-000001/attachments/d1')).toBe(true),
     )
     expect(screen.queryByLabelText('แนบไฟล์')).not.toBeInTheDocument()
+    expect(screen.queryByText(/ลากไฟล์มาวางที่นี่/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'ลบ' })).not.toBeInTheDocument()
   })
 })

@@ -56,7 +56,7 @@ describe('AssetByCodeRedirect', () => {
     expect(screen.queryByLabelText('แนบไฟล์')).not.toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/a/IT-000001')
     // Only the holder's own endpoints: the asset and its attachments, never a staff address.
-    await screen.findByText('ยังไม่มีไฟล์แนบ')
+    await screen.findByText('ยังไม่มีรูปหรือเอกสารของทรัพย์สินชิ้นนี้')
     expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([
       '/api/v1/me/assets/by-code/IT-000001',
       '/api/v1/me/assets/by-code/IT-000001/attachments',

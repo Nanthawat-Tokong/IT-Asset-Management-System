@@ -19,7 +19,7 @@ export function problem(status: number, detail: string, errors?: Record<string, 
   return jsonResponse({ status, title: 'ผิดพลาด', detail, errors, traceId: 'trace-1' }, status)
 }
 
-export type FetchHandler = (path: string, init: RequestInit) => Response | undefined
+export type FetchHandler = (path: string, init: RequestInit) => Response | Promise<Response> | undefined
 
 /** Replaces fetch. The handler gets the path with query string; returning nothing fails the test. */
 export function mockFetch(handler: FetchHandler) {
