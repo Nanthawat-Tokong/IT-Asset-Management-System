@@ -6,20 +6,26 @@ import { NotFoundPage } from '../../components/NotFoundPage'
 import { PageHeader } from '../../components/PageHeader'
 import { Spinner } from '../../components/Spinner'
 import { StatusBadge } from '../../components/StatusBadge'
-import { primaryButton } from '../../components/styles'
+import { primaryButton, secondaryButton } from '../../components/styles'
 import { ApiError } from '../../lib/api'
 import { formatThaiDate } from '../../lib/dates'
 import { errorMessage } from '../../lib/forms'
 import type { AssetDetailDto } from '../../types/api'
 import { useAuditLogs } from '../audit/api'
 import { AuditLogTable } from '../audit/AuditLogTable'
+import { AssetActionDialog, type AssetActionKind } from '../movements/AssetActionDialogs'
+import { MaintenanceTab } from '../maintenance/MaintenanceTab'
+import { AttachmentsPanel } from '../attachments/AttachmentsPanel'
+import { MovementsTab } from '../movements/MovementsTab'
+import { DepreciationTab } from '../lifecycle/DepreciationTab'
+import { DisposeDialog } from '../lifecycle/DisposeDialog'
 import { useAsset } from './api'
 import { LicenseKeyPanel } from './LicenseKeyPanel'
 import { todayInBangkok, warrantyTone, warrantyToneClass } from './warranty'
 
 const HISTORY_PAGE_SIZE = 50
 
-type Tab = 'info' | 'history'
+type Tab = 'info' | 'files' | 'movements' | 'maintenance' | 'depreciation' | 'history'
 
 function formatPrice(price: number | null): string {
   return price === null
@@ -102,6 +108,8 @@ export function AssetDetailPage() {
   const { user } = useAuth()
   const asset = useAsset(id)
   const [tab, setTab] = useState<Tab>('info')
+  const [dialog, setDialog] = useState<AssetActionKind | null>(null)
+  const [disposing, setDisposing] = useState(false)
 
   if (asset.isLoading) return <Spinner />
   if (asset.error instanceof ApiError && asset.error.status === 404) {
@@ -118,12 +126,14 @@ export function AssetDetailPage() {
   const item = asset.data
   // Spec §6: the audit log is for administrators only.
   const canSeeHistory = user?.role === 'ADMIN'
-  const tabs: [Tab, string][] = canSeeHistory
-    ? [
-        ['info', 'ข้อมูล'],
-        ['history', 'ประวัติการแก้ไข'],
-      ]
-    : [['info', 'ข้อมูล']]
+  const tabs: [Tab, string][] = [
+    ['info', 'ข้อมูล'],
+    ['files', 'รูปภาพและเอกสาร'],
+    ['movements', 'ความเคลื่อนไหว'],
+    ['maintenance', 'ซ่อม/บำรุงรักษา'],
+    ['depreciation', 'ค่าเสื่อมราคา'],
+    ...(canSeeHistory ? ([['history', 'ประวัติการแก้ไข']] as [Tab, string][]) : []),
+  ]
 
   return (
     <>
@@ -136,9 +146,29 @@ export function AssetDetailPage() {
         }
         actions={
           item.status !== 'DISPOSED' && (
-            <Link to={`/assets/${item.id}/edit`} className={primaryButton}>
-              แก้ไข
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              {item.status === 'SPARE' && (
+                <button type="button" className={secondaryButton} onClick={() => setDialog('assign')}>
+                  มอบหมาย
+                </button>
+              )}
+              {item.status === 'IN_USE' && (
+                <button type="button" className={secondaryButton} onClick={() => setDialog('unassign')}>
+                  คืนเข้าคลัง
+                </button>
+              )}
+              {item.status !== 'REPAIR' && (
+                <button type="button" className={secondaryButton} onClick={() => setDialog('transfer')}>
+                  โอนย้าย
+                </button>
+              )}
+              <button type="button" className={secondaryButton} onClick={() => setDisposing(true)}>
+                จำหน่าย
+              </button>
+              <Link to={`/assets/${item.id}/edit`} className={primaryButton}>
+                แก้ไข
+              </Link>
+            </div>
           )
         }
       />
@@ -158,7 +188,18 @@ export function AssetDetailPage() {
         ))}
       </div>
 
-      {tab === 'history' && canSeeHistory ? (
+      {disposing && <DisposeDialog asset={item} onClose={() => setDisposing(false)} />}
+      {dialog && <AssetActionDialog asset={item} kind={dialog} onClose={() => setDialog(null)} />}
+
+      {tab === 'files' ? (
+        <AttachmentsPanel assetId={item.id} />
+      ) : tab === 'movements' ? (
+        <MovementsTab assetId={item.id} />
+      ) : tab === 'maintenance' ? (
+        <MaintenanceTab asset={item} />
+      ) : tab === 'depreciation' ? (
+        <DepreciationTab assetId={item.id} />
+      ) : tab === 'history' && canSeeHistory ? (
         <AssetHistory assetId={item.id} />
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[1fr_auto]">

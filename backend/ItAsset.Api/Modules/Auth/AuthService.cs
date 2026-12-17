@@ -5,6 +5,7 @@ using ItAsset.Api.Infrastructure.Audit;
 using ItAsset.Api.Infrastructure.Auth;
 using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Persistence;
+using ItAsset.Api.Modules.Auth.Ldap;
 using ItAsset.Api.Modules.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -22,6 +23,7 @@ public sealed class AuthService(
     JwtTokenService tokens,
     IAuditWriter audit,
     IOptions<JwtOptions> jwtOptions,
+    IOptions<LdapOptions> ldapOptions,
     IConfiguration configuration,
     TimeProvider timeProvider)
 {
@@ -105,6 +107,11 @@ public sealed class AuthService(
     public async Task<AuthOutcome> ChangePasswordAsync(Guid userId, ChangePasswordRequest request, HttpResponse response, CancellationToken ct)
     {
         var snapshot = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId, ct) ?? throw new NotFoundException();
+        if (snapshot.AuthProvider != User.LocalProvider)
+        {
+            throw new DomainException(Messages.DirectoryPasswordElsewhere);
+        }
+
         string? newHash = null;
         if (snapshot.IsActive)
         {
@@ -204,7 +211,18 @@ public sealed class AuthService(
             return SessionRejected;
         }
 
-        var (replacement, plainText) = NewRefreshToken(user);
+        // A directory account must sign in again every few hours, so the directory decides again whether it may
+        // still use the app and with which role. Local accounts keep the sliding refresh.
+        var sessionStartedAt = stored.SessionStartedAt ?? stored.CreatedAt;
+        if (user.AuthProvider != User.LocalProvider && sessionStartedAt.AddHours(ldapOptions.Value.SessionHours) <= now)
+        {
+            stored.RevokedAt = now;
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+            return SessionRejected;
+        }
+
+        var (replacement, plainText) = NewRefreshToken(user, sessionStartedAt);
         stored.RevokedAt = now;
         stored.ReplacedById = replacement.Id;
         var session = await SaveSessionAsync(user, replacement, plainText, response, ct);
@@ -233,7 +251,7 @@ public sealed class AuthService(
         return SaveSessionAsync(user, token, plainText, response, ct);
     }
 
-    private (RefreshToken Token, string PlainText) NewRefreshToken(User user)
+    private (RefreshToken Token, string PlainText) NewRefreshToken(User user, DateTimeOffset? sessionStartedAt = null)
     {
         var plainText = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(RefreshTokenBytes));
         var token = new RefreshToken
@@ -241,6 +259,7 @@ public sealed class AuthService(
             UserId = user.Id,
             TokenHash = HashToken(plainText),
             ExpiresAt = timeProvider.GetUtcNow().AddDays(jwtOptions.Value.RefreshTokenDays),
+            SessionStartedAt = sessionStartedAt ?? timeProvider.GetUtcNow(),
         };
         return (token, plainText);
     }

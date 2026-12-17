@@ -3,6 +3,8 @@ using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Persistence;
 using ItAsset.Api.Modules.Assets;
+using ItAsset.Api.Modules.Loans;
+using ItAsset.Api.Modules.Maintenance;
 using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Modules.Me;
@@ -29,11 +31,11 @@ public static class MeEndpoints
 
         group.MapGet("/assets", async (
                 [AsParameters] PageQuery page,
-                ICurrentUser currentUser,
+                StaffGuard guard,
                 AppDbContext db,
                 CancellationToken ct) =>
             {
-                var userId = currentUser.UserId ?? throw new NotFoundException();
+                var userId = (await guard.RequireActiveUserAsync(ct)).Id;
                 var assets = await db.Assets.AsNoTracking()
                     .Where(a => a.HolderUserId == userId && a.Status != AssetStatus.Disposed)
                     .OrderBy(a => a.AssetCode)
@@ -42,15 +44,27 @@ public static class MeEndpoints
                 return Results.Ok(assets);
             });
 
+        group.MapGet("/requests", async (
+                [AsParameters] PageQuery page,
+                LoansService loans,
+                CancellationToken ct) =>
+            Results.Ok(await loans.ListMineAsync(page, ct)));
+
+        group.MapGet("/maintenance", async (
+                [AsParameters] PageQuery page,
+                MaintenanceService maintenance,
+                CancellationToken ct) =>
+            Results.Ok(await maintenance.ListMineAsync(page, ct)));
+
         // The answer is the same 404 for someone else's asset and for a code that does not exist,
         // so asset codes cannot be probed through this address.
         group.MapGet("/assets/by-code/{assetCode}", async (
                 string assetCode,
-                ICurrentUser currentUser,
+                StaffGuard guard,
                 AppDbContext db,
                 CancellationToken ct) =>
             {
-                var userId = currentUser.UserId ?? throw new NotFoundException();
+                var userId = (await guard.RequireActiveUserAsync(ct)).Id;
                 var code = assetCode.Trim().ToUpperInvariant();
                 var asset = await db.Assets.AsNoTracking()
                     .Where(a => a.AssetCode == code && a.HolderUserId == userId && a.Status != AssetStatus.Disposed)

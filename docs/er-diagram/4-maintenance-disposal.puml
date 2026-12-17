@@ -1,0 +1,79 @@
+@startuml 4-maintenance-disposal
+!include style.iuml
+title ER Diagram ภาพที่ 4: งานซ่อม การจำหน่าย ไฟล์แนบ และค่าเสื่อมราคา
+left to right direction
+
+' Tables drawn in full in diagram 2 appear here with their key only.
+entity "users\nผู้ใช้" as users #F5F5F5;line.dashed {
+  * id : uuid <<PK>>
+}
+
+entity "assets\nทรัพย์สิน" as assets #F5F5F5;line.dashed {
+  * id : uuid <<PK>>
+}
+
+entity "maintenance_records\nงานซ่อมและบำรุงรักษา" as maintenance_records {
+  * id : uuid <<PK>>
+  --
+  * asset_id : uuid <<FK>>
+  * kind : varchar(40)
+  * symptom : varchar(1000)
+  * status : varchar(40)
+  * reported_by : uuid <<FK>>
+  assigned_to : uuid <<FK>>
+  vendor_ticket_no : varchar(100)
+  cost : numeric(14,2)
+  resolution : varchar(1000)
+  * reported_at : timestamptz
+  resolved_at : timestamptz
+}
+
+entity "disposals\nการจำหน่าย" as disposals {
+  * id : uuid <<PK>>
+  --
+  * asset_id : uuid <<FK>> <<UK>>
+  * method : varchar(40)
+  * reason : varchar(1000)
+  * approval_doc_no : varchar(100)
+  * disposed_at : date
+  proceeds : numeric(14,2)
+  book_value_at_disposal : numeric(14,2)
+  * performed_by : uuid <<FK>>
+}
+
+entity "asset_attachments\nไฟล์แนบทรัพย์สิน" as asset_attachments {
+  * id : uuid <<PK>>
+  --
+  * asset_id : uuid <<FK>>
+  * file_name : varchar(200)
+  * content_type : varchar(100)
+  * size_bytes : bigint
+  * storage_key : varchar(200) <<UK>>
+}
+
+entity "v_asset_depreciation\nค่าเสื่อมราคารายปี" as v_asset_depreciation <<view>> {
+  * asset_id : uuid
+  * fiscal_year : integer
+  --
+  * period_start : date
+  * period_end : date
+  * amount : numeric
+  * accumulated_end : numeric
+  * book_value_end : numeric
+}
+
+assets ||--o{ maintenance_records : "asset_id"
+users ||--o{ maintenance_records : "reported_by"
+users |o--o{ maintenance_records : "assigned_to"
+assets ||--o| disposals : "asset_id"
+users ||--o{ disposals : "performed_by"
+assets ||--o{ asset_attachments : "asset_id"
+assets ||..o{ v_asset_depreciation : "asset_id"
+
+legend bottom left
+  * = ห้ามว่าง (NOT NULL)   PK = คีย์หลัก   FK = คีย์นอก   UK = ค่าห้ามซ้ำ
+  กล่องสีเทาเส้นประ = ตารางที่แสดงรายละเอียดในภาพที่ 2
+  เส้นประ = view ที่คำนวณจากตาราง assets, asset_categories และ disposals ไม่ได้เก็บข้อมูลเอง
+  ทุกตารางมีคอลัมน์ created_at, updated_at, created_by, updated_by ด้วย (ไม่แสดงในภาพ) ยกเว้น view
+endlegend
+@enduml

@@ -1,0 +1,18 @@
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /build
+COPY pom.xml .
+RUN mvn -q -B dependency:go-offline
+COPY src ./src
+# Tests need Docker (Testcontainers) and run in CI / locally, not inside the image build.
+RUN mvn -q -B -DskipTests package
+
+FROM eclipse-temurin:21-jre
+# JasperReports lays text out through AWT, which needs fontconfig and FreeType even in headless mode.
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig libfreetype6 && rm -rf /var/lib/apt/lists/*
+RUN useradd --system --no-create-home reports
+WORKDIR /app
+COPY --from=build /build/target/report-service-*.jar app.jar
+USER reports
+ENV JAVA_TOOL_OPTIONS="-Djava.awt.headless=true"
+# No EXPOSE and no published port: only the API, on the Docker network, can reach this service.
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

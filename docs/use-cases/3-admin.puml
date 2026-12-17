@@ -1,0 +1,35 @@
+@startuml 3-admin
+!include style.iuml
+title Use Case Diagram: ผู้ดูแลระบบ
+left to right direction
+
+actor "เจ้าหน้าที่" as Staff
+actor "ผู้ดูแลระบบ" as Admin
+Admin -|> Staff
+
+note top of Staff
+  ผู้ดูแลระบบทำได้ทุก use case ของเจ้าหน้าที่
+  (UC-S01 – UC-S23) และของผู้ใช้ทั่วไป
+  (UC-U01 – UC-U11)
+end note
+
+rectangle "ระบบจัดการวัสดุและครุภัณฑ์ไอที" {
+  package "ผู้ใช้งาน" {
+    usecase "UC-A01\nจัดการบัญชีผู้ใช้\n(เพิ่ม แก้ไขบทบาท ปิดใช้งาน)" as A01
+    usecase "UC-A02\nรีเซ็ตรหัสผ่านผู้ใช้" as A02
+  }
+  package "ตรวจสอบย้อนหลัง" {
+    usecase "UC-A03\nดูประวัติการใช้งานระบบ\n(Audit Log)" as A03
+    usecase "UC-A04\nดูประวัติการแก้ไข\nทรัพย์สิน" as A04
+  }
+  package "ตั้งค่าระบบ" {
+    usecase "UC-A05\nตั้งค่าการแจ้งเตือน\n(เกณฑ์วัน เวลา ผู้รับ)" as A05
+  }
+}
+
+Admin --> A01
+Admin --> A02
+Admin --> A03
+Admin --> A04
+Admin --> A05
+@enduml

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Modules.Users;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -50,8 +51,10 @@ public static class AuthSetup
             });
 
         services.AddAuthorizationBuilder()
-            .AddPolicy(Policies.Admin, policy => policy.RequireRole(UpperSnake.Name(UserRole.Admin)))
-            .AddPolicy(Policies.Staff, policy => policy.RequireRole(UpperSnake.Name(UserRole.Admin), UpperSnake.Name(UserRole.Staff)));
+            .AddPolicy(Policies.Admin, policy => policy.RequireRole(UpperSnake.Name(UserRole.Admin)).AddRequirements(new CurrentRightsRequirement(UserRole.Admin)))
+            .AddPolicy(Policies.Staff, policy => policy.RequireRole(UpperSnake.Name(UserRole.Admin), UpperSnake.Name(UserRole.Staff)).AddRequirements(new CurrentRightsRequirement(UserRole.Admin, UserRole.Staff)));
+
+        services.AddScoped<IAuthorizationHandler, CurrentRightsHandler>();
 
         return services;
     }

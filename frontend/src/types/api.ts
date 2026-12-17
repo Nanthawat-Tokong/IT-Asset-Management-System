@@ -93,6 +93,8 @@ export interface UserDto {
   mustChangePassword: boolean
   lockedUntil: string | null
   createdAt: string
+  /** Signs in with the organisation directory; its password is changed and reset there. */
+  isDirectoryAccount: boolean
 }
 
 export interface CreateUserRequest {
@@ -288,4 +290,194 @@ export interface ProblemDetails {
   errors?: Record<string, string[]>
   traceId?: string
   code?: string
+}
+
+export type MovementType = 'ASSIGN' | 'UNASSIGN' | 'TRANSFER' | 'LOAN_OUT' | 'LOAN_RETURN'
+
+export interface MovementDto {
+  id: string
+  type: MovementType
+  fromHolderName: string | null
+  toHolderName: string | null
+  fromLocationName: string | null
+  toLocationName: string | null
+  fromDepartmentName: string | null
+  toDepartmentName: string | null
+  loanRequestId: string | null
+  performedByName: string
+  performedAt: string
+  note: string | null
+}
+
+export type BulkKind = 'transfer' | 'assign' | 'unassign'
+
+/** Where an asset is, by name, before or after a bulk action. */
+export interface BulkPlace {
+  location: string
+  department: string | null
+  holder: string | null
+  status: AssetStatus
+}
+
+/** One asset of a batch: ok means it passes (preview) or was changed (execute); otherwise reason says why not. */
+export interface BulkItemResult {
+  assetId: string
+  assetCode: string | null
+  description: string | null
+  ok: boolean
+  reason: string | null
+  from: BulkPlace | null
+  to: BulkPlace | null
+}
+
+export interface BulkResult {
+  items: BulkItemResult[]
+  succeeded: number
+  skipped: number
+}
+
+export interface BulkBody {
+  assetIds: string[]
+  note?: string
+  toLocationId?: string
+  toDepartmentId?: string
+  holderId?: string
+}
+
+export type LoanStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED'
+
+export interface LoanRequestDto {
+  id: string
+  requesterName: string
+  categoryId: string
+  categoryName: string
+  assetCode: string | null
+  purpose: string
+  startDate: string
+  dueDate: string
+  status: LoanStatus
+  decisionNote: string | null
+  decidedAt: string | null
+  returnedAt: string | null
+  createdAt: string
+}
+
+export type MaintenanceStatus = 'OPEN' | 'IN_PROGRESS' | 'SENT_TO_VENDOR' | 'RESOLVED' | 'CANCELLED'
+
+export interface MaintenanceDto {
+  id: string
+  assetId: string
+  assetCode: string
+  assetName: string
+  kind: 'REPAIR' | 'PREVENTIVE'
+  symptom: string
+  status: MaintenanceStatus
+  reportedByName: string
+  assignedToName: string | null
+  vendorTicketNo: string | null
+  cost: number | null
+  resolution: string | null
+  reportedAt: string
+  resolvedAt: string | null
+  warrantyEnd: string | null
+  serviceDeskPhone: string | null
+  contractNo: string | null
+}
+
+export type DisposalMethod = 'SALE' | 'AUCTION' | 'EXCHANGE' | 'TRANSFER_OUT' | 'DESTROY'
+
+export interface DepreciationRowDto {
+  fiscalYear: number
+  fiscalYearBe: number
+  periodStart: string
+  periodEnd: string
+  amount: number
+  accumulatedEnd: number
+  bookValueEnd: number
+}
+
+export interface DepreciationDto {
+  assetId: string
+  purchasePrice: number | null
+  asOf: string
+  accumulatedDepreciation: number
+  bookValue: number | null
+  schedule: DepreciationRowDto[]
+}
+
+export type NotificationType =
+  | 'WARRANTY_EXPIRING'
+  | 'LICENSE_EXPIRING'
+  | 'MAINTENANCE_DUE'
+  | 'LOAN_OVERDUE'
+  | 'LOAN_REQUESTED'
+  | 'REPAIR_REPORTED'
+  | 'REQUEST_DECIDED'
+
+export interface NotificationDto {
+  id: string
+  type: NotificationType
+  assetId: string | null
+  message: string
+  link: string | null
+  isRead: boolean
+  createdAt: string
+}
+
+export interface DashboardSummaryDto {
+  byStatus: { status: AssetStatus; count: number }[]
+  byCategory: { name: string; count: number }[]
+  byDepartment: { name: string; count: number }[]
+  totalPurchaseValue: number
+  totalBookValue: number
+  warrantyExpiring30: number
+  openRepairs: number
+  pendingLoans: number
+}
+
+export interface ReportCatalogItem {
+  key: string
+  title: string
+  pdfOnly: boolean
+}
+
+export type StockCountStatus = 'OPEN' | 'CLOSED'
+export type StockCountResult = 'PENDING' | 'FOUND' | 'MISPLACED' | 'MISSING'
+export type ScanOutcome = 'FOUND' | 'MISPLACED' | 'ALREADY_SCANNED' | 'NOT_IN_COUNT' | 'NOT_FOUND'
+
+export interface StockCountDto {
+  id: string
+  name: string
+  fiscalYear: number
+  status: StockCountStatus
+  openedBy: string
+  openedAt: string
+  closedAt: string | null
+  total: number
+  pending: number
+  found: number
+  misplaced: number
+  missing: number
+}
+
+export interface StockCountItemDto {
+  assetId: string
+  assetCode: string
+  brand: string | null
+  model: string | null
+  serialNumber: string | null
+  expectedLocationId: string
+  expectedLocationName: string
+  result: StockCountResult
+  foundLocationId: string | null
+  foundLocationName: string | null
+  scannedAt: string | null
+}
+
+export interface ScanResultDto {
+  outcome: ScanOutcome
+  assetId: string | null
+  assetCode: string | null
+  assetName: string | null
+  rawText: string
 }

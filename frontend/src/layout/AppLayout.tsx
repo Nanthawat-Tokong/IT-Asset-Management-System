@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { secondaryButton } from '../components/styles'
 import { roleLabel } from '../lib/labels'
+import { useUnreadCount } from '../features/notifications/api'
 import { visibleNav, type NavItem } from './nav'
 
 function groupItems(items: NavItem[]): [string | undefined, NavItem[]][] {
@@ -15,6 +16,7 @@ function groupItems(items: NavItem[]): [string | undefined, NavItem[]][] {
 
 export function AppLayout() {
   const { user, logout } = useAuth()
+  const unread = useUnreadCount()
   const [menuOpen, setMenuOpen] = useState(false)
   if (!user) return null
 
@@ -56,6 +58,12 @@ export function AppLayout() {
             เมนู
           </button>
           <div className="ml-auto flex items-center gap-3">
+            <Link to="/notifications" className={secondaryButton} aria-label={`การแจ้งเตือน (ยังไม่อ่าน ${unread.data?.count ?? 0})`}>
+              แจ้งเตือน
+              {(unread.data?.count ?? 0) > 0 && (
+                <span className="ml-1 rounded-full bg-red-600 px-1.5 text-xs text-white">{unread.data?.count}</span>
+              )}
+            </Link>
             <div className="text-right text-sm">
               <p className="font-semibold">{user.fullName}</p>
               <p className="text-xs text-slate-500">{roleLabel[user.role]}</p>

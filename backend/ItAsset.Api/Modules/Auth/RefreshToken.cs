@@ -13,6 +13,9 @@ public class RefreshToken : Entity
     public DateTimeOffset ExpiresAt { get; set; }
     public DateTimeOffset? RevokedAt { get; set; }
     public Guid? ReplacedById { get; set; }
+
+    /// <summary>When the password sign-in that began this chain of tokens happened; carried to each replacement.</summary>
+    public DateTimeOffset? SessionStartedAt { get; set; }
 }
 
 public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { DataTable, type Column } from '../../components/DataTable'
@@ -54,11 +54,10 @@ export function CrudTablePage<TItem extends { id: string }, TSave>({
   const update = hooks.useUpdate()
   const remove = hooks.useRemove()
 
-  // Deleting the only row of the last page would otherwise leave an empty page.
+  // Deleting the only row of the last page would otherwise leave an empty page. Adjusted during render (the
+  // pattern React recommends over an effect); the guard turns false as soon as the page changes.
   const isPastEnd = page > 1 && list.data?.items.length === 0 && !list.isPlaceholderData
-  useEffect(() => {
-    if (isPastEnd) setPage((current) => current - 1)
-  }, [isPastEnd])
+  if (isPastEnd) setPage(page - 1)
 
   async function save(body: TSave) {
     if (editor?.item) await update.mutateAsync({ id: editor.item.id, body })

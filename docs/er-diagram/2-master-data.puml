@@ -1,0 +1,116 @@
+@startuml 2-master-data
+!include style.iuml
+title ER Diagram ภาพที่ 2: ข้อมูลหลักและทะเบียนทรัพย์สิน
+left to right direction
+
+entity "departments\nหน่วยงาน" as departments {
+  * id : uuid <<PK>>
+  --
+  * code : varchar(50) <<UK>>
+  * name : varchar(200)
+  * is_active : boolean
+}
+
+entity "users\nผู้ใช้" as users {
+  * id : uuid <<PK>>
+  --
+  * username : varchar(100) <<UK>>
+  * password_hash : varchar(100)
+  * full_name : varchar(200)
+  email : varchar(200)
+  * role : varchar(40)
+  department_id : uuid <<FK>>
+  * is_active : boolean
+  * must_change_password : boolean
+  * failed_login_count : integer
+  locked_until : timestamptz
+  * auth_provider : varchar(20)
+  external_id : varchar(200)
+}
+
+entity "locations\nสถานที่" as locations {
+  * id : uuid <<PK>>
+  --
+  * code : varchar(20) <<UK>>
+  * name : varchar(200)
+  building : varchar(100)
+  floor : varchar(100)
+  room : varchar(100)
+  * is_active : boolean
+}
+
+entity "asset_categories\nประเภททรัพย์สิน" as asset_categories {
+  * id : uuid <<PK>>
+  --
+  * code : varchar(20) <<UK>>
+  * name : varchar(200)
+  * kind : varchar(40)
+  gov_code_prefix : varchar(20)
+  * useful_life_years : integer
+  maintenance_interval_months : integer
+  * is_active : boolean
+}
+
+entity "vendors\nผู้ขาย" as vendors {
+  * id : uuid <<PK>>
+  --
+  * name : varchar(200) <<UK>>
+  vendor_code : varchar(50) <<UK>>
+  service_desk_phone : varchar(100)
+  email : varchar(200)
+  contact_note : varchar(1000)
+}
+
+entity "contracts\nสัญญา" as contracts {
+  * id : uuid <<PK>>
+  --
+  * contract_no : varchar(100) <<UK>>
+  * vendor_id : uuid <<FK>>
+  * start_date : date
+  * end_date : date
+  description : varchar(1000)
+}
+
+entity "assets\nทรัพย์สิน" as assets {
+  * id : uuid <<PK>>
+  --
+  * asset_code : varchar(20) <<UK>>
+  gov_asset_no : varchar(50) <<UK>>
+  * category_id : uuid <<FK>>
+  * brand : varchar(100)
+  * model : varchar(100)
+  spec : varchar(2000)
+  serial_number : varchar(100) <<UK>>
+  purchase_date : date
+  purchase_price : numeric(14,2)
+  vendor_id : uuid <<FK>>
+  contract_id : uuid <<FK>>
+  warranty_start : date
+  warranty_end : date
+  license_key : varchar(500)
+  license_key_encrypted : text
+  license_expiry : date
+  * location_id : uuid <<FK>>
+  department_id : uuid <<FK>>
+  holder_user_id : uuid <<FK>>
+  * status : varchar(40)
+  status_before_repair : varchar(40)
+  next_maintenance_date : date
+  qr_raw : varchar(4000)
+  notes : varchar(2000)
+}
+
+departments |o--o{ users : "department_id"
+departments |o--o{ assets : "department_id"
+users |o--o{ assets : "holder_user_id"
+locations ||--o{ assets : "location_id"
+asset_categories ||--o{ assets : "category_id"
+vendors ||--o{ contracts : "vendor_id"
+vendors |o--o{ assets : "vendor_id"
+contracts |o--o{ assets : "contract_id"
+
+legend bottom left
+  * = ห้ามว่าง (NOT NULL)   PK = คีย์หลัก   FK = คีย์นอก   UK = ค่าห้ามซ้ำ
+  ทุกตารางมีคอลัมน์ created_at, updated_at, created_by, updated_by ด้วย (ไม่แสดงในภาพ)
+endlegend
+@enduml

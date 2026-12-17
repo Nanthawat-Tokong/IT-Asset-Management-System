@@ -5,7 +5,8 @@ import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { useAuth } from '../../auth/useAuth'
 import { Field } from '../../components/Field'
-import { inputClass, primaryButton, secondaryButton } from '../../components/styles'
+import { PasswordInput } from '../../components/PasswordInput'
+import { primaryButton, secondaryButton } from '../../components/styles'
 import { homePathFor } from '../../layout/nav'
 import { ApiError } from '../../lib/api'
 
@@ -59,13 +60,13 @@ export function ChangePasswordPage() {
           </p>
         )}
         <Field label="รหัสผ่านปัจจุบัน" error={errors.currentPassword?.message}>
-          <input className={inputClass} type="password" autoComplete="current-password" {...register('currentPassword')} />
+          <PasswordInput autoComplete="current-password" {...register('currentPassword')} />
         </Field>
         <Field label="รหัสผ่านใหม่" error={errors.newPassword?.message}>
-          <input className={inputClass} type="password" autoComplete="new-password" {...register('newPassword')} />
+          <PasswordInput autoComplete="new-password" {...register('newPassword')} />
         </Field>
         <Field label="ยืนยันรหัสผ่านใหม่" error={errors.confirmPassword?.message}>
-          <input className={inputClass} type="password" autoComplete="new-password" {...register('confirmPassword')} />
+          <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />
         </Field>
         <div className="flex gap-2">
           <button type="submit" className={`${primaryButton} flex-1`} disabled={isSubmitting}>

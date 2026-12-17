@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="stock-count-result" pageWidth="842" pageHeight="595" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="AllSectionsNoDetail">
+  <parameter name="stockCountId" class="java.lang.String"/>
+  <queryString><![CDATA[SELECT sc.name AS count_name, sc.fiscal_year, sc.status AS count_status,
+ a.asset_code, a.brand || ' ' || a.model AS model, a.serial_number,
+ el.name AS expected_location, fl.name AS found_location, i.result,
+ CASE i.result WHEN 'FOUND' THEN 'พบ' WHEN 'MISPLACED' THEN 'ผิดที่' WHEN 'MISSING' THEN 'ไม่พบ' ELSE 'ยังไม่ตรวจ' END AS result_th
+FROM stock_count_items i
+JOIN stock_counts sc ON sc.id = i.stock_count_id
+JOIN assets a ON a.id = i.asset_id
+JOIN locations el ON el.id = i.expected_location_id
+LEFT JOIN locations fl ON fl.id = i.found_location_id
+WHERE i.stock_count_id = CAST($P{stockCountId} AS uuid)
+ORDER BY i.result, a.asset_code]]></queryString>
+  <field name="count_name" class="java.lang.String"/>
+  <field name="fiscal_year" class="java.lang.Integer"/>
+  <field name="count_status" class="java.lang.String"/>
+  <field name="asset_code" class="java.lang.String"/>
+  <field name="model" class="java.lang.String"/>
+  <field name="serial_number" class="java.lang.String"/>
+  <field name="expected_location" class="java.lang.String"/>
+  <field name="found_location" class="java.lang.String"/>
+  <field name="result" class="java.lang.String"/>
+  <field name="result_th" class="java.lang.String"/>
+  <variable name="found" class="java.lang.Integer" calculation="Sum"><variableExpression><![CDATA[$F{result} != null && $F{result}.equals("FOUND") ? 1 : 0]]></variableExpression><initialValueExpression><![CDATA[0]]></initialValueExpression></variable>
+  <variable name="misplaced" class="java.lang.Integer" calculation="Sum"><variableExpression><![CDATA[$F{result} != null && $F{result}.equals("MISPLACED") ? 1 : 0]]></variableExpression><initialValueExpression><![CDATA[0]]></initialValueExpression></variable>
+  <variable name="missing" class="java.lang.Integer" calculation="Sum"><variableExpression><![CDATA[$F{result} != null && $F{result}.equals("MISSING") ? 1 : 0]]></variableExpression><initialValueExpression><![CDATA[0]]></initialValueExpression></variable>
+  <variable name="pending" class="java.lang.Integer" calculation="Sum"><variableExpression><![CDATA[$F{result} != null && $F{result}.equals("PENDING") ? 1 : 0]]></variableExpression><initialValueExpression><![CDATA[0]]></initialValueExpression></variable>
+  <title><band height="50">
+    <staticText><reportElement x="0" y="0" width="802" height="28"/><textElement><font fontName="Sarabun" size="18" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[ผลการตรวจนับทรัพย์สิน]]></text></staticText>
+    <textField isBlankWhenNull="true"><reportElement x="0" y="28" width="802" height="20"/><textElement><font fontName="Sarabun" size="11" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{count_name} + " (ปีงบประมาณ " + $F{fiscal_year} + ")"]]></textFieldExpression></textField>
+  </band></title>
+  <columnHeader><band height="22">
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="0" y="0" width="80" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[รหัส]]></text></staticText>
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="80" y="0" width="170" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[ยี่ห้อ/รุ่น]]></text></staticText>
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="250" y="0" width="120" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[Serial]]></text></staticText>
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="370" y="0" width="160" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[สถานที่ที่ควรอยู่]]></text></staticText>
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="530" y="0" width="80" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[ผล]]></text></staticText>
+    <staticText><reportElement mode="Opaque" backcolor="#E5E7EB" x="610" y="0" width="192" height="22"/><box padding="2"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="10" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><text><![CDATA[พบที่]]></text></staticText>
+  </band></columnHeader>
+  <detail><band height="20"><printWhenExpression><![CDATA[$F{result} != null && ($F{result}.equals("MISSING") || $F{result}.equals("MISPLACED"))]]></printWhenExpression>
+    <textField isBlankWhenNull="true" isStretchWithOverflow="true"><reportElement x="0" y="0" width="80" height="20"></reportElement><box padding="2"><pen lineWidth="0.25"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{asset_code}]]></textFieldExpression></textField>
+    <textField isBlankWhenNull="true" isStretchWithOverflow="true"><reportElement x="80" y="0" width="170" height="20"></reportElement><box padding="2"><pen lineWidth="0.25"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{model}]]></textFieldExpression></textField>
+    <textField isBlankWhenNull="true" isStretchWithOverflow="true"><reportElement x="250" y="0" width="120" height="20"></reportElement><box padding="2"><pen lineWidth="0.25"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{serial_number}]]></textFieldExpression></textField>
+    <textField isBlankWhenNull="true" isStretchWithOverflow="true"><reportElement x="370" y="0" width="160" height="20"></reportElement><box padding="2"><pen lineWidth="0.25"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{expected_location}]]></textFieldExpression></textField>
+    <textField isBlankWhenNull="true" isStretchWithOverflow="true"><reportElement x="530" y="0" width="80" height="20"></reportElement><box padding="2"><pen lineWidth="0.25"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{result_th}]]></textFieldExpression></textField>
+    <textField isBlankWhenNull="true" isStretchWithOverflow="true"><reportElement x="610" y="0" width="192" height="20"></reportElement><box padding="2"><pen lineWidth="0.25"/></box><textElement verticalAlignment="Middle"><font fontName="Sarabun" size="9" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{found_location}]]></textFieldExpression></textField>
+  </band></detail>
+  <pageFooter><band height="18"><textField><reportElement x="682" y="0" width="120" height="16"/><textElement textAlignment="Right"><font fontName="Sarabun" size="8" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA["หน้า " + $V{PAGE_NUMBER}]]></textFieldExpression></textField></band></pageFooter>
+  <summary><band height="30"><textField><reportElement x="0" y="6" width="802" height="20"/><textElement><font fontName="Sarabun" size="11" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA["สรุป: พบ " + $V{found} + " | ผิดที่ " + $V{misplaced} + " | ไม่พบ " + $V{missing} + " | ยังไม่ตรวจ " + $V{pending}]]></textFieldExpression></textField></band></summary>
+</jasperReport>

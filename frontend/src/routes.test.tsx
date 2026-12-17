@@ -15,7 +15,9 @@ describe.each([
     renderRoutes(routes, path, fakeAuth('USER'))
 
     expect(await screen.findByText(FORBIDDEN)).toBeInTheDocument()
-    expect(fetchMock).not.toHaveBeenCalled()
+    // Only the header's unread-notification badge may call the API; the refused page itself must not.
+    const pageCalls = fetchMock.mock.calls.filter(([url]) => !String(url).startsWith('/api/v1/notifications'))
+    expect(pageCalls).toHaveLength(0)
   })
 
   it.each(['ADMIN', 'STAFF'] as const)('opens for %s', async (role) => {

@@ -1,11 +1,19 @@
 using ItAsset.Api.Infrastructure.Audit;
+using ItAsset.Api.Modules.Alerts;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Auth;
+using ItAsset.Api.Modules.Depreciation;
+using ItAsset.Api.Modules.Disposals;
+using ItAsset.Api.Modules.Loans;
 using ItAsset.Api.Modules.MasterData.Categories;
 using ItAsset.Api.Modules.MasterData.Contracts;
 using ItAsset.Api.Modules.MasterData.Departments;
 using ItAsset.Api.Modules.MasterData.Locations;
 using ItAsset.Api.Modules.MasterData.Vendors;
+using ItAsset.Api.Modules.Maintenance;
+using ItAsset.Api.Modules.Movements;
+using ItAsset.Api.Modules.Notifications;
+using ItAsset.Api.Modules.StockCounts;
 using ItAsset.Api.Modules.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +30,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Vendor> Vendors => Set<Vendor>();
     public DbSet<Contract> Contracts => Set<Contract>();
     public DbSet<Asset> Assets => Set<Asset>();
+    public DbSet<ItAsset.Api.Modules.Attachments.AssetAttachment> AssetAttachments => Set<ItAsset.Api.Modules.Attachments.AssetAttachment>();
+    public DbSet<AssetMovement> AssetMovements => Set<AssetMovement>();
+    public DbSet<LoanRequest> LoanRequests => Set<LoanRequest>();
+    public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
+    public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Disposal> Disposals => Set<Disposal>();
+    public DbSet<StockCount> StockCounts => Set<StockCount>();
+    public DbSet<StockCountItem> StockCountItems => Set<StockCountItem>();
+    public DbSet<DepreciationRow> DepreciationRows => Set<DepreciationRow>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
@@ -31,6 +49,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         StoreAsUpperSnake<AuditAction>(configurationBuilder);
         StoreAsUpperSnake<CategoryKind>(configurationBuilder);
         StoreAsUpperSnake<AssetStatus>(configurationBuilder);
+        StoreAsUpperSnake<MovementType>(configurationBuilder);
+        StoreAsUpperSnake<LoanStatus>(configurationBuilder);
+        StoreAsUpperSnake<MaintenanceKind>(configurationBuilder);
+        StoreAsUpperSnake<MaintenanceStatus>(configurationBuilder);
+        StoreAsUpperSnake<DisposalMethod>(configurationBuilder);
+        StoreAsUpperSnake<NotificationType>(configurationBuilder);
+        StoreAsUpperSnake<StockCountStatus>(configurationBuilder);
+        StoreAsUpperSnake<StockCountResult>(configurationBuilder);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

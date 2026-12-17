@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatThaiDate, formatThaiDateTime, hasChristianYear, startOfBangkokDay, startOfNextBangkokDay, toBuddhistYear } from './dates'
+import { formatThaiDate, formatThaiDateTime, hasChristianYear, startOfBangkokDay, startOfNextBangkokDay, toBuddhistYear, toChristianYear } from './dates'
 
 describe('hasChristianYear', () => {
   it.each(['2025-04-01', '1950-01-01', '2200-12-31'])('accepts %s', (date) => {
@@ -46,6 +46,16 @@ describe('formatThaiDateTime', () => {
 describe('toBuddhistYear', () => {
   it('adds 543 years', () => {
     expect(toBuddhistYear(2025)).toBe(2568)
+  })
+})
+
+describe('toChristianYear', () => {
+  it('turns a Buddhist year into the Christian year', () => {
+    expect(toChristianYear(2569)).toBe(2026)
+  })
+
+  it('keeps a year already typed in the Christian era', () => {
+    expect(toChristianYear(2026)).toBe(2026)
   })
 })
 

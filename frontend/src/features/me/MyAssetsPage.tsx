@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { linkButton, primaryButton } from '../../components/styles'
 import { PageHeader } from '../../components/PageHeader'
 import { Pagination } from '../../components/Pagination'
 import { Spinner } from '../../components/Spinner'
@@ -6,6 +7,8 @@ import { StatusBadge } from '../../components/StatusBadge'
 import { formatThaiDate } from '../../lib/dates'
 import { errorMessage } from '../../lib/forms'
 import { useMyAssets } from '../assets/api'
+import { LoanRequestDialog, RepairDialog } from './MyActionDialogs'
+import { MyRequestsPanel } from './MyRequestsPanel'
 import { todayInBangkok, warrantyTone, warrantyToneClass } from '../assets/warranty'
 
 const PAGE_SIZE = 20
@@ -14,10 +17,19 @@ export function MyAssetsPage() {
   const [page, setPage] = useState(1)
   const assets = useMyAssets({ page, pageSize: PAGE_SIZE })
   const today = todayInBangkok()
+  const [loanOpen, setLoanOpen] = useState(false)
+  const [repair, setRepair] = useState<{ id: string; code: string } | null>(null)
 
   return (
     <>
-      <PageHeader title="ทรัพย์สินของฉัน" />
+      <PageHeader
+        title="ทรัพย์สินของฉัน"
+        actions={
+          <button type="button" className={primaryButton} onClick={() => setLoanOpen(true)}>
+            ขอยืมอุปกรณ์
+          </button>
+        }
+      />
 
       {assets.isLoading && <Spinner />}
       {assets.error && !assets.data && (
@@ -47,6 +59,9 @@ export function MyAssetsPage() {
               <dt className="text-slate-500">หมดประกัน</dt>
               <dd className={warrantyToneClass[warrantyTone(asset.warrantyEnd, today)]}>{formatThaiDate(asset.warrantyEnd)}</dd>
             </dl>
+            <button type="button" className={`${linkButton} mt-3`} onClick={() => setRepair({ id: asset.id, code: asset.assetCode })}>
+              แจ้งซ่อม
+            </button>
           </li>
         ))}
       </ul>
@@ -54,6 +69,10 @@ export function MyAssetsPage() {
       {assets.data && assets.data.total > 0 && (
         <Pagination page={assets.data.page} pageSize={assets.data.pageSize} total={assets.data.total} onChange={setPage} />
       )}
+
+      <MyRequestsPanel />
+      {loanOpen && <LoanRequestDialog onClose={() => setLoanOpen(false)} />}
+      {repair && <RepairDialog assetId={repair.id} assetCode={repair.code} onClose={() => setRepair(null)} />}
     </>
   )
 }

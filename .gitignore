@@ -19,3 +19,14 @@ coverage/
 
 # Database backups
 backups/
+
+# Local dev runner state (logs, pids)
+.dev/
+
+# Production secrets, certificates and backups (deploy/)
+deploy/.env
+deploy/certs/*
+!deploy/certs/.gitkeep
+deploy/backups/*
+!deploy/backups/.gitkeep
+deploy/tls.d/*.caddy

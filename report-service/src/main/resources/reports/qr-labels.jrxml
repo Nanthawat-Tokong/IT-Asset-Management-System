@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="qr-labels" columnCount="3" pageWidth="595" pageHeight="842" columnWidth="185" columnSpacing="0" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="AllSectionsNoDetail">
+  <parameter name="assetIds" class="java.lang.String"/>
+  <parameter name="baseUrl" class="java.lang.String"/>
+  <queryString><![CDATA[SELECT a.asset_code, a.brand || ' ' || a.model AS model, COALESCE(l.name,'') AS location
+FROM assets a LEFT JOIN locations l ON l.id = a.location_id
+WHERE CAST($P{assetIds} AS text) IS NOT NULL AND a.id = ANY (string_to_array($P{assetIds}, ',')::uuid[]) AND a.status <> 'DISPOSED'
+ORDER BY a.asset_code]]></queryString>
+  <field name="asset_code" class="java.lang.String"/>
+  <field name="model" class="java.lang.String"/>
+  <field name="location" class="java.lang.String"/>
+  <detail><band height="100">
+    <image><reportElement x="4" y="4" width="80" height="80"/><imageExpression><![CDATA[th.itasset.report.QrImages.qr($P{baseUrl} + "/a/" + $F{asset_code})]]></imageExpression></image>
+    <textField><reportElement x="88" y="8" width="94" height="20"/><textElement><font fontName="Sarabun" size="12" isBold="true" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{asset_code}]]></textFieldExpression></textField>
+    <textField isStretchWithOverflow="false"><reportElement x="88" y="30" width="94" height="30"/><textElement><font fontName="Sarabun" size="8" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{model}]]></textFieldExpression></textField>
+    <textField><reportElement x="88" y="62" width="94" height="22"/><textElement><font fontName="Sarabun" size="8" isBold="false" pdfFontName="Sarabun" isPdfEmbedded="true" pdfEncoding="Identity-H"/></textElement><textFieldExpression><![CDATA[$F{location}]]></textFieldExpression></textField>
+    <rectangle><reportElement mode="Transparent" x="0" y="0" width="185" height="100"/><graphicElement><pen lineWidth="0.25" lineStyle="Dashed"/></graphicElement></rectangle>
+  </band></detail>
+</jasperReport>

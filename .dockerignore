@@ -1,0 +1,12 @@
+# Build contexts are the repository root (API, web) and report-service: keep them small and free of secrets.
+.git
+.dev
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/target
+deploy/.env
+deploy/backups
+deploy/certs
+docs

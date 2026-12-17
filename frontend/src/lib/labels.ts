@@ -28,12 +28,72 @@ export const auditActionLabel = {
   LICENSE_KEY_MIGRATION: 'ย้าย License Key',
 } as const
 
+// Every entity type the API records in the audit log (also the choices of the audit log's filter).
 export const entityTypeLabel: Record<string, string> = {
   Asset: 'ทรัพย์สิน',
+  AssetMovement: 'ความเคลื่อนไหว',
+  AssetAttachment: 'ไฟล์แนบ',
+  LoanRequest: 'คำขอยืม',
+  MaintenanceRecord: 'งานซ่อม/บำรุงรักษา',
+  Disposal: 'การจำหน่าย',
+  StockCount: 'รอบตรวจนับ',
+  StockCountItem: 'รายการตรวจนับ',
+  Report: 'รายงาน',
+  Notification: 'การแจ้งเตือน',
   User: 'ผู้ใช้งาน',
   Department: 'หน่วยงาน',
   Location: 'สถานที่',
   AssetCategory: 'ประเภททรัพย์สิน',
   Vendor: 'ผู้ขาย',
   Contract: 'สัญญา',
+  SystemSetting: 'การตั้งค่าระบบ',
 }
+
+export const movementTypeLabel = {
+  ASSIGN: 'มอบหมาย',
+  UNASSIGN: 'คืนเข้าคลัง',
+  TRANSFER: 'โอนย้าย',
+  LOAN_OUT: 'ให้ยืม',
+  LOAN_RETURN: 'รับคืน',
+} as const
+
+export const loanStatusLabel = {
+  PENDING: 'รออนุมัติ',
+  APPROVED: 'อนุมัติแล้ว (กำลังยืม)',
+  REJECTED: 'ไม่อนุมัติ',
+  RETURNED: 'คืนแล้ว',
+  CANCELLED: 'ยกเลิก',
+} as const
+
+export const maintenanceStatusLabel = {
+  OPEN: 'รอรับงาน',
+  IN_PROGRESS: 'กำลังซ่อม',
+  SENT_TO_VENDOR: 'ส่งผู้ขายแล้ว',
+  RESOLVED: 'เสร็จสิ้น',
+  CANCELLED: 'ยกเลิก',
+} as const
+
+export const disposalMethodLabel = {
+  SALE: 'ขาย',
+  AUCTION: 'ขายทอดตลาด',
+  EXCHANGE: 'แลกเปลี่ยน',
+  TRANSFER_OUT: 'โอนให้หน่วยงานอื่น',
+  DESTROY: 'ทำลาย',
+} as const
+
+export const stockCountResultLabel = {
+  PENDING: 'ยังไม่ตรวจ',
+  FOUND: 'พบ',
+  MISPLACED: 'ผิดที่',
+  MISSING: 'ไม่พบ',
+} as const
+
+export const stockCountStatusLabel = { OPEN: 'กำลังตรวจนับ', CLOSED: 'ปิดรอบแล้ว' } as const
+
+export const scanOutcomeLabel = {
+  FOUND: 'พบ — ตรงสถานที่',
+  MISPLACED: 'พบ — แต่อยู่ผิดที่',
+  ALREADY_SCANNED: 'สแกนแล้ว',
+  NOT_IN_COUNT: 'ไม่อยู่ในรอบนี้',
+  NOT_FOUND: 'ไม่พบในระบบ',
+} as const

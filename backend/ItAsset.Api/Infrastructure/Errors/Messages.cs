@@ -5,6 +5,7 @@ public static class Messages
 {
     public const string InvalidCredentials = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
     public const string AccountLocked = "บัญชีถูกล็อกชั่วคราว กรุณาลองใหม่ภายหลัง";
+    public const string DirectoryPasswordElsewhere = "บัญชีนี้ใช้รหัสผ่านขององค์กร กรุณาเปลี่ยนหรือรีเซ็ตรหัสผ่านที่ระบบบัญชีขององค์กร";
     public const string Unauthenticated = "กรุณาเข้าสู่ระบบ";
     public const string Forbidden = "คุณไม่มีสิทธิ์ดำเนินการนี้";
     public const string PasswordChangeRequired = "กรุณาเปลี่ยนรหัสผ่านก่อนใช้งาน";
@@ -18,4 +19,37 @@ public static class Messages
     public const string AssetDisposedLocked = "ทรัพย์สินถูกจำหน่ายแล้ว ไม่สามารถแก้ไขได้";
     public const string CannotChangeSelf = "ไม่สามารถเปลี่ยนบทบาทหรือปิดใช้งานบัญชีของตนเองได้";
     public const string ChristianYearRequired = "กรุณาระบุปีเป็น ค.ศ. เช่น 2025";
+    public const string InvalidAssetState = "สถานะของทรัพย์สินไม่อนุญาตให้ทำรายการนี้";
+    public const string InvalidRequestState = "สถานะของรายการนี้ไม่อนุญาตให้ทำรายการนี้";
+    public const string HolderRequired = "กรุณาเลือกผู้ถือ";
+    public const string NothingChanged = "ไม่มีการเปลี่ยนแปลง";
+    public const string AssetNotAvailable = "ทรัพย์สินที่เลือกไม่พร้อมให้ยืม (ต้องเป็นสถานะสำรองและตรงประเภทที่ขอ)";
+    public const string TargetNotFound = "ไม่พบข้อมูลที่เลือกหรือถูกปิดใช้งาน";
+    public const string NotInWarranty = "ทรัพย์สินนี้อยู่นอกระยะประกัน ไม่สามารถส่งผู้ขายได้";
+    public const string DisposalDateBeforePurchase = "วันที่จำหน่ายต้องไม่ก่อนวันที่ซื้อ";
+    public const string DisposalDateInFuture = "วันที่จำหน่ายต้องไม่เกินวันนี้";
+    public const string AssetOnLoan = "ทรัพย์สินอยู่ระหว่างการยืม ให้รับคืนตามคำขอยืมก่อน";
+    public const string LoanClosedByDisposal = "ปิดคำขอเนื่องจากทรัพย์สินถูกจำหน่าย";
+    public const string ReportServiceUnavailable = "ระบบรายงานไม่พร้อมใช้งาน";
+    public const string ReportParamRequired = "กรุณาระบุค่านี้";
+    public const string ReportParamInvalid = "ค่าไม่ถูกต้อง";
+    public const string ReportDateRange = "วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น";
+    public const string ReportFormatInvalid = "รูปแบบไฟล์ไม่ถูกต้องหรือรายงานนี้ไม่รองรับ";
+    public const string StockCountAlreadyOpen = "มีรอบตรวจนับที่เปิดอยู่แล้ว กรุณาปิดรอบนั้นก่อนเปิดรอบใหม่";
+    public const string StockCountClosed = "รอบตรวจนับนี้ปิดแล้ว ไม่สามารถแก้ไขได้";
+    public const string StockCountNameRequired = "กรุณาระบุชื่อรอบตรวจนับ";
+    public const string ScanLocationRequired = "กรุณาเลือกสถานที่ที่กำลังตรวจ";
+
+    // Bulk movements: why one asset of a batch was skipped, and request-level errors.
+    public const string BulkAssetNotFound = "ไม่พบทรัพย์สินนี้ในระบบ";
+    public const string BulkInRepair = "อยู่ระหว่างซ่อม โอนย้ายไม่ได้";
+    public const string BulkAlreadyThere = "สถานที่และหน่วยงานเป็นค่าเดิมอยู่แล้ว";
+    public const string BulkNotSpare = "มอบหมายได้เฉพาะเครื่องสำรอง (สถานะปัจจุบัน: {0})";
+    public const string BulkHasHolder = "มีผู้ถืออยู่แล้ว";
+    public const string BulkNoHolder = "ไม่ได้มอบหมายให้ใครถืออยู่";
+    public const string BulkOnLoan = "อยู่ระหว่างการยืมตามคำขอยืม ให้รับคืนที่หน้ายืม-คืน";
+    public const string BulkEmpty = "กรุณาเลือกทรัพย์สินอย่างน้อย 1 รายการ";
+    public const string BulkTooMany = "เลือกได้ไม่เกิน 200 รายการต่อครั้ง";
+    public const string BulkTransferTargetRequired = "กรุณาเลือกสถานที่หรือหน่วยงานปลายทาง";
+    public const string BulkItemFailed = "บันทึกรายการนี้ไม่สำเร็จ กรุณาลองใหม่";
 }

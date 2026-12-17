@@ -13,7 +13,9 @@ public sealed record UserDto(
     bool IsActive,
     bool MustChangePassword,
     DateTimeOffset? LockedUntil,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    // Signs in with the organisation directory: its password is changed and reset there, not here.
+    bool IsDirectoryAccount);
 
 // JsonRequired: without it an omitted role would silently become Admin, the enum's default value.
 public sealed record CreateUserRequest(

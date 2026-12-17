@@ -35,8 +35,11 @@ public sealed class LocalAuthProvider(AppDbContext db, IPasswordHasher hasher, T
         return new AuthResult(AuthStatus.Success, user);
     }
 
-    /// <summary>Counts in the database, so parallel guesses cannot overwrite each other's count.</summary>
-    private Task RecordFailureAsync(Guid userId, DateTimeOffset now, CancellationToken ct)
+    /// <summary>
+    /// Counts in the database, so parallel guesses cannot overwrite each other's count. Also used for directory
+    /// accounts, so a wrong organisation password locks the account here in the same way.
+    /// </summary>
+    public Task RecordFailureAsync(Guid userId, DateTimeOffset now, CancellationToken ct)
     {
         DateTimeOffset? lockedUntil = now + LockDuration;
         return db.Users

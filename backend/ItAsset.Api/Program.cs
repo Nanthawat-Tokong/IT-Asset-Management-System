@@ -9,9 +9,20 @@ using ItAsset.Api.Infrastructure.Seeding;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Audit;
 using ItAsset.Api.Modules.Auth;
+using ItAsset.Api.Modules.Attachments;
+using ItAsset.Api.Modules.Dashboard;
+using ItAsset.Api.Modules.Depreciation;
+using ItAsset.Api.Modules.Disposals;
+using ItAsset.Api.Modules.StockCounts;
 using ItAsset.Api.Modules.Health;
+using ItAsset.Api.Modules.Loans;
+using ItAsset.Api.Modules.Maintenance;
 using ItAsset.Api.Modules.MasterData;
 using ItAsset.Api.Modules.Me;
+using ItAsset.Api.Modules.Movements;
+using ItAsset.Api.Modules.Notifications;
+using ItAsset.Api.Modules.Settings;
+using ItAsset.Api.Modules.Reports;
 using ItAsset.Api.Modules.Users;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +55,17 @@ builder.Services.AddOpenApi();
 builder.Services.AddAuthModule();
 builder.Services.AddUsersModule();
 builder.Services.AddAssetsModule();
+builder.Services.AddMovementsModule();
+builder.Services.AddLoansModule();
+builder.Services.AddMaintenanceModule();
+builder.Services.AddDepreciationModule();
+builder.Services.AddDisposalsModule();
+builder.Services.AddStockCountsModule();
+builder.Services.AddNotificationsModule();
+builder.Services.AddSettingsModule();
+builder.Services.AddReportsModule();
+builder.Services.AddDashboardModule();
+builder.Services.AddAttachmentsModule();
 builder.Services.AddScoped<DevSeeder>();
 
 var app = builder.Build();
@@ -69,6 +91,8 @@ if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Seed:De
 
 await AdminBootstrapper.RunAsync(app.Services);
 
+// First, so the request log, the login limit and the audit log all see the real client address.
+app.UseTrustedForwardedHeaders();
 app.UseApiRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -91,6 +115,17 @@ api.MapAuthEndpoints();
 api.MapUsersEndpoints();
 api.MapMasterDataEndpoints();
 api.MapAssetsEndpoints();
+api.MapAttachmentsEndpoints();
+api.MapMovementsEndpoints();
+api.MapLoansEndpoints();
+api.MapMaintenanceEndpoints();
+api.MapDepreciationEndpoints();
+api.MapDisposalEndpoints();
+api.MapStockCountsEndpoints();
+api.MapNotificationEndpoints();
+api.MapSettingsEndpoints();
+api.MapReportsEndpoints();
+api.MapDashboardEndpoints();
 api.MapMeEndpoints();
 api.MapAuditEndpoints();
 

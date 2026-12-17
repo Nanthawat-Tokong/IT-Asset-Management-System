@@ -13,17 +13,22 @@ describe('visibleNav', () => {
     expect(paths).not.toContain('/admin/audit')
     expect(paths).toContain('/assets')
     expect(paths).toContain('/master/vendors')
+    expect(paths).toContain('/loans')
+    expect(paths).toContain('/maintenance')
+    expect(paths).toContain('/dashboard')
+    expect(paths).toContain('/reports')
+    expect(paths).toContain('/stock-counts')
   })
 
-  it('shows all nine pages to an admin', () => {
-    expect(visibleNav('ADMIN')).toHaveLength(9)
+  it('shows all fifteen pages to an admin (adds the settings page)', () => {
+    expect(visibleNav('ADMIN')).toHaveLength(15)
   })
 })
 
 describe('homePathFor', () => {
   it('sends each role to its start page', () => {
     expect(homePathFor('USER')).toBe('/me')
-    expect(homePathFor('STAFF')).toBe('/assets')
-    expect(homePathFor('ADMIN')).toBe('/assets')
+    expect(homePathFor('STAFF')).toBe('/dashboard')
+    expect(homePathFor('ADMIN')).toBe('/dashboard')
   })
 })

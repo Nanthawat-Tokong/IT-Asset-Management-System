@@ -5,7 +5,7 @@
       "description": "",
       "item": [
         {
-          "id": "9b12809e-c33e-4f35-91cc-a44da2b6dfb4",
+          "id": "dcdba256-72d5-4302-8532-5aa2cf46c44e",
           "name": "/api/v1/health",
           "request": {
             "name": "/api/v1/health",
@@ -33,7 +33,7 @@
           },
           "response": [
             {
-              "id": "b0419cd6-85e4-4739-8dda-3248b0b9515a",
+              "id": "b14a8fa0-5770-4c29-a889-040feb99af15",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -82,7 +82,7 @@
       "description": "",
       "item": [
         {
-          "id": "7f47da49-4e8c-487b-a1a9-f49e080c4ed1",
+          "id": "792d223d-99e1-432e-8952-e6cb70b70bec",
           "name": "/api/v1/users/lookup",
           "request": {
             "name": "/api/v1/users/lookup",
@@ -115,7 +115,7 @@
           },
           "response": [
             {
-              "id": "6efe75b7-d8ea-48e0-a6f1-bd14541dd6a1",
+              "id": "108c26fc-8305-42d4-a8d9-c65fb18242d6",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -157,7 +157,7 @@
           }
         },
         {
-          "id": "8f97afac-bb11-429b-b6ae-8dcc22f818ae",
+          "id": "c6e8fd61-5ca5-4fb4-9cca-c92bf6d42aad",
           "name": "/api/v1/users",
           "request": {
             "name": "/api/v1/users",
@@ -206,7 +206,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "-42"
+                  "value": "0"
                 },
                 {
                   "disabled": true,
@@ -215,7 +215,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "-42"
+                  "value": "0"
                 }
               ],
               "variable": []
@@ -225,7 +225,7 @@
           },
           "response": [
             {
-              "id": "35eaf293-a580-4a75-b28a-665bda7f4315",
+              "id": "7508ef9e-7c16-4df4-b89c-6cbf4d1d5a4f",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -272,7 +272,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "-42"
+                      "value": "0"
                     },
                     {
                       "disabled": true,
@@ -281,7 +281,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "-42"
+                      "value": "0"
                     }
                   ],
                   "variable": []
@@ -302,7 +302,7 @@
           }
         },
         {
-          "id": "21026ccd-bc01-4366-87f7-4ae68281f8bf",
+          "id": "c4f048ca-58b5-425d-9b87-8e3270f6d4bc",
           "name": "/api/v1/users",
           "request": {
             "name": "/api/v1/users",
@@ -328,7 +328,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"<string>\",\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"ADMIN\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"initialPassword\": \"<string>\"\n}",
+              "raw": "{\n  \"username\": \"<string>\",\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"STAFF\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"initialPassword\": \"<string>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -339,7 +339,7 @@
           },
           "response": [
             {
-              "id": "24af7e3a-d9fe-4f22-b015-68195a0c4624",
+              "id": "6ff5f6fe-3e08-4c14-94fd-2be08b087149",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -363,7 +363,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"<string>\",\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"ADMIN\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"initialPassword\": \"<string>\"\n}",
+                  "raw": "{\n  \"username\": \"<string>\",\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"STAFF\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"initialPassword\": \"<string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -385,7 +385,7 @@
           }
         },
         {
-          "id": "9308dddd-df5f-4d07-b8ee-2237976d0ae4",
+          "id": "8e5a74c3-2fa3-49cf-9f33-59acec331a92",
           "name": "/api/v1/users/:id",
           "request": {
             "name": "/api/v1/users/:id",
@@ -419,7 +419,7 @@
           },
           "response": [
             {
-              "id": "2528875d-4c53-4aaf-86bf-23c06573e3c3",
+              "id": "a653498b-c516-440e-bc69-2cfce5c37e76",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -451,7 +451,7 @@
           }
         },
         {
-          "id": "60d5ea10-e057-426c-ba1a-be50887f28d4",
+          "id": "a986bc24-195c-4a52-b8cb-72e4280adfab",
           "name": "/api/v1/users/:id",
           "request": {
             "name": "/api/v1/users/:id",
@@ -489,7 +489,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"STAFF\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"isActive\": \"<boolean>\"\n}",
+              "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"ADMIN\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"isActive\": \"<boolean>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -500,7 +500,7 @@
           },
           "response": [
             {
-              "id": "5df3b86b-6a9c-4f4d-bf5c-7d3b4cdf7fb0",
+              "id": "ccbafd67-d4ea-4c5c-963d-238a0d9edcbd",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -525,7 +525,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"STAFF\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"isActive\": \"<boolean>\"\n}",
+                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"email\": \"<null,string>\",\n  \"role\": \"ADMIN\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"isActive\": \"<boolean>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -547,7 +547,7 @@
           }
         },
         {
-          "id": "32825096-9446-4698-92d3-a93152e2f1db",
+          "id": "35190e0f-ef29-4ce0-9c00-411365b41c6a",
           "name": "/api/v1/users/:id/reset-password",
           "request": {
             "name": "/api/v1/users/:id/reset-password",
@@ -597,7 +597,7 @@
           },
           "response": [
             {
-              "id": "18c12a47-8e4c-4d21-8d48-317ebc854888",
+              "id": "5d597313-4a15-4a98-b27c-83c102689022",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -647,11 +647,762 @@
       ]
     },
     {
+      "name": "Maintenance",
+      "description": "",
+      "item": [
+        {
+          "id": "1bab5382-f11f-4585-b3a6-969cf7961700",
+          "name": "/api/v1/assets/:id/maintenance",
+          "request": {
+            "name": "/api/v1/assets/:id/maintenance",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":id",
+                "maintenance"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Page",
+                  "value": "0"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "PageSize",
+                  "value": "0"
+                }
+              ],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "a02a864d-9a4c-4fc7-b57f-326eafcaf563",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":id",
+                    "maintenance"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Page",
+                      "value": "0"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "PageSize",
+                      "value": "0"
+                    }
+                  ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "aed97722-5287-4295-a589-f7c4a13c8ce9",
+          "name": "/api/v1/maintenance",
+          "request": {
+            "name": "/api/v1/maintenance",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "maintenance"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetId\": \"<uuid>\",\n  \"symptom\": \"<string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "3d6a8d33-61ea-4e09-905f-14a73df2a800",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "maintenance"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetId\": \"<uuid>\",\n  \"symptom\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "0a15e778-d3f2-4ad7-b56f-892a65725d4e",
+          "name": "/api/v1/maintenance",
+          "request": {
+            "name": "/api/v1/maintenance",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "maintenance"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Status",
+                  "value": "<string>"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Page",
+                  "value": "0"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "PageSize",
+                  "value": "0"
+                }
+              ],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "4dd0c973-2325-4c6c-b78c-3b2622e42266",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "maintenance"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Status",
+                      "value": "<string>"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Page",
+                      "value": "0"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "PageSize",
+                      "value": "0"
+                    }
+                  ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "0abc8558-cecd-4fca-b91a-2a083fb04654",
+          "name": "/api/v1/maintenance/preventive",
+          "request": {
+            "name": "/api/v1/maintenance/preventive",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                "preventive"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetId\": \"<uuid>\",\n  \"performedOn\": \"<date>\",\n  \"note\": \"<null,string>\",\n  \"cost\": \"-0.398092862\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "33033319-b48e-4841-958d-fe2b6268d4b1",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "maintenance",
+                    "preventive"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetId\": \"<uuid>\",\n  \"performedOn\": \"<date>\",\n  \"note\": \"<null,string>\",\n  \"cost\": \"-0.398092862\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "b4baefb3-82b6-4ebc-93ab-ef8025d72424",
+          "name": "/api/v1/maintenance/:id/start",
+          "request": {
+            "name": "/api/v1/maintenance/:id/start",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                ":id",
+                "start"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "ad4b62a4-10ce-4f32-ac4a-c9d42274499b",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "maintenance",
+                    ":id",
+                    "start"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "POST",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "07020a2f-5971-4a62-a731-6aacf7edf4ba",
+          "name": "/api/v1/maintenance/:id/send-to-vendor",
+          "request": {
+            "name": "/api/v1/maintenance/:id/send-to-vendor",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                ":id",
+                "send-to-vendor"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendorTicketNo\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "2324aee6-33e4-4c71-bbef-4973ec92afe0",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "maintenance",
+                    ":id",
+                    "send-to-vendor"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"vendorTicketNo\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "67926487-5d13-4130-83a0-592788d78291",
+          "name": "/api/v1/maintenance/:id/resolve",
+          "request": {
+            "name": "/api/v1/maintenance/:id/resolve",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                ":id",
+                "resolve"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"<null,string>\",\n  \"cost\": \"-3418\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "c5a79fff-ad1c-4fc7-ac95-a3bddac7fef9",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "maintenance",
+                    ":id",
+                    "resolve"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resolution\": \"<null,string>\",\n  \"cost\": \"-3418\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "c9a9afc2-e64d-45a0-8b91-a4ab6c78670e",
+          "name": "/api/v1/maintenance/:id/cancel",
+          "request": {
+            "name": "/api/v1/maintenance/:id/cancel",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                ":id",
+                "cancel"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "35aea1c6-1900-4db1-ad02-283ee6cef927",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "maintenance",
+                    ":id",
+                    "cancel"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
       "name": "Audit",
       "description": "",
       "item": [
         {
-          "id": "5f981644-c8fe-4f8f-9af3-d6fea8ea7fdd",
+          "id": "09565ce4-6a37-4c8f-b5e2-a48f2cbbdc1e",
           "name": "/api/v1/audit-logs",
           "request": {
             "name": "/api/v1/audit-logs",
@@ -727,7 +1478,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "-42"
+                  "value": "0"
                 },
                 {
                   "disabled": true,
@@ -736,7 +1487,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "-42"
+                  "value": "0"
                 }
               ],
               "variable": []
@@ -746,7 +1497,7 @@
           },
           "response": [
             {
-              "id": "66322fa8-3dfd-47b6-99ab-36420ba2dde4",
+              "id": "c6c564f9-e213-46ae-b406-4636047d885f",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -820,7 +1571,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "-42"
+                      "value": "0"
                     },
                     {
                       "disabled": true,
@@ -829,7 +1580,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "-42"
+                      "value": "0"
                     }
                   ],
                   "variable": []
@@ -856,7 +1607,7 @@
       "description": "",
       "item": [
         {
-          "id": "85dbcb47-fca5-4a2d-ae5a-1733b49e7c38",
+          "id": "968b4c84-9364-41fd-b4f0-6e43a7c73bc4",
           "name": "/api/v1/auth/login",
           "request": {
             "name": "/api/v1/auth/login",
@@ -894,7 +1645,7 @@
           },
           "response": [
             {
-              "id": "783172d4-3ae9-4c3c-b439-b97da948366a",
+              "id": "9a5ea549-056b-4e45-bca8-2dabc32effed",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -941,7 +1692,7 @@
           }
         },
         {
-          "id": "e2a9b9c7-f4e2-4f96-a9ee-9d622db215f3",
+          "id": "2f42bc43-09ed-4c2f-b835-d2c1809da9ef",
           "name": "/api/v1/auth/refresh",
           "request": {
             "name": "/api/v1/auth/refresh",
@@ -964,7 +1715,7 @@
           },
           "response": [
             {
-              "id": "b986cf27-659e-41c9-92fb-f1596387c56b",
+              "id": "c37be291-9a32-40b1-acce-6a924a937ceb",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -996,7 +1747,7 @@
           }
         },
         {
-          "id": "f625ed87-faf6-48f7-b64e-bccfc8211292",
+          "id": "b6068a5a-968a-442d-a0a1-336a619ae4dc",
           "name": "/api/v1/auth/logout",
           "request": {
             "name": "/api/v1/auth/logout",
@@ -1019,7 +1770,7 @@
           },
           "response": [
             {
-              "id": "e7e8ce69-e54c-4abf-b6ce-9230bc6e861d",
+              "id": "052bd742-cfc5-4eb4-b66b-a7660dcfa115",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1051,7 +1802,7 @@
           }
         },
         {
-          "id": "bdce4bd5-55d7-4bcf-91c1-3cb47fe0965b",
+          "id": "f77a30aa-05ae-455b-8da2-7430a1ca8708",
           "name": "/api/v1/auth/change-password",
           "request": {
             "name": "/api/v1/auth/change-password",
@@ -1089,7 +1840,7 @@
           },
           "response": [
             {
-              "id": "e97c6ed5-8251-4e1f-970f-8498f8f37cd3",
+              "id": "d66c09fb-befa-4631-b1a3-ee691e849558",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1136,7 +1887,7 @@
           }
         },
         {
-          "id": "cc57bcf4-f623-4e9b-9225-42cd5c533f05",
+          "id": "f9db9561-cdae-46ab-868c-f46c36d05fb3",
           "name": "/api/v1/auth/me",
           "request": {
             "name": "/api/v1/auth/me",
@@ -1159,7 +1910,7 @@
           },
           "response": [
             {
-              "id": "7dbb66fe-30ec-46c7-9bf6-0120f43f31a8",
+              "id": "79df0afb-cd02-467d-9dcc-cf2057ad3f41",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1197,7 +1948,7 @@
       "description": "",
       "item": [
         {
-          "id": "e3151535-a38d-40b8-b101-ecd2cb53dcdb",
+          "id": "468365ce-ffbd-4df0-b07c-9a404ee6e15f",
           "name": "/api/v1/departments",
           "request": {
             "name": "/api/v1/departments",
@@ -1237,7 +1988,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "-42"
+                  "value": "0"
                 },
                 {
                   "disabled": true,
@@ -1246,7 +1997,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "-42"
+                  "value": "0"
                 }
               ],
               "variable": []
@@ -1256,7 +2007,7 @@
           },
           "response": [
             {
-              "id": "915acfb9-22f8-4b9c-8405-11a770f44c45",
+              "id": "ca85171d-37d6-4d57-9e4d-5ea4a88049ff",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1294,7 +2045,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "-42"
+                      "value": "0"
                     },
                     {
                       "disabled": true,
@@ -1303,7 +2054,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "-42"
+                      "value": "0"
                     }
                   ],
                   "variable": []
@@ -1324,7 +2075,7 @@
           }
         },
         {
-          "id": "0267f14e-c559-4761-805e-305cac9df15c",
+          "id": "ac839f25-de67-462f-a775-e1f6ce241754",
           "name": "/api/v1/departments",
           "request": {
             "name": "/api/v1/departments",
@@ -1361,7 +2112,7 @@
           },
           "response": [
             {
-              "id": "6249839f-8f7e-4a22-9dec-121578725ef9",
+              "id": "c3a530f4-147e-4af5-99a1-d1343122279e",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1407,7 +2158,7 @@
           }
         },
         {
-          "id": "3fbc83b7-dff9-4786-888c-292c98426aef",
+          "id": "fede782f-55ff-4f78-80f2-e239337eac90",
           "name": "/api/v1/departments/:id",
           "request": {
             "name": "/api/v1/departments/:id",
@@ -1441,7 +2192,7 @@
           },
           "response": [
             {
-              "id": "1e97f8c0-ede9-4bcb-8a29-12bb71a9a42e",
+              "id": "f952fb36-c3ad-4d21-aa40-57f55b17f3b5",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1473,7 +2224,7 @@
           }
         },
         {
-          "id": "a7ac5d21-d90b-4fc7-bbbe-480564bbecae",
+          "id": "f9609e06-b25b-471f-ad89-1fb61d03ad89",
           "name": "/api/v1/departments/:id",
           "request": {
             "name": "/api/v1/departments/:id",
@@ -1522,7 +2273,7 @@
           },
           "response": [
             {
-              "id": "dfaa5316-1178-427d-a23d-b7667e27c130",
+              "id": "10e1c39a-386a-4995-be01-ee696365274e",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1569,7 +2320,7 @@
           }
         },
         {
-          "id": "e7f5b4cd-60cc-4301-9f70-bdf8e197c0a3",
+          "id": "db3d82d5-13c4-406d-b8e2-d92a42ce8f80",
           "name": "/api/v1/departments/:id",
           "request": {
             "name": "/api/v1/departments/:id",
@@ -1603,7 +2354,7 @@
           },
           "response": [
             {
-              "id": "f3416643-5151-426a-9164-6ee451da8313",
+              "id": "2c785529-2948-4b38-8ff0-2171f83ddfb0",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1635,7 +2386,7 @@
           }
         },
         {
-          "id": "43ae59e2-acea-435f-a296-413b7303e117",
+          "id": "0fac03cf-ca4d-4463-a49f-e68c9fd16f34",
           "name": "/api/v1/locations",
           "request": {
             "name": "/api/v1/locations",
@@ -1675,7 +2426,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "-42"
+                  "value": "0"
                 },
                 {
                   "disabled": true,
@@ -1684,7 +2435,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "-42"
+                  "value": "0"
                 }
               ],
               "variable": []
@@ -1694,7 +2445,7 @@
           },
           "response": [
             {
-              "id": "7e85a670-70eb-4e5e-92e8-da9196d573b0",
+              "id": "4c725d5b-0ed6-4089-8292-32ac4e5ca972",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1732,7 +2483,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "-42"
+                      "value": "0"
                     },
                     {
                       "disabled": true,
@@ -1741,7 +2492,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "-42"
+                      "value": "0"
                     }
                   ],
                   "variable": []
@@ -1762,7 +2513,7 @@
           }
         },
         {
-          "id": "38939d73-c32c-4dfc-b3c7-78d14ed21e3e",
+          "id": "20ca309f-1d95-4853-a692-4c2b86edb261",
           "name": "/api/v1/locations",
           "request": {
             "name": "/api/v1/locations",
@@ -1799,7 +2550,7 @@
           },
           "response": [
             {
-              "id": "64f48695-f675-42ef-8d39-8ffdf2dab743",
+              "id": "93168aa3-bcca-4cc7-a354-d749128abbc0",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1845,7 +2596,7 @@
           }
         },
         {
-          "id": "3fd176f2-5898-4a95-b122-b301abf87888",
+          "id": "5fc46e7d-14f5-4d99-9542-c18eb9e422c4",
           "name": "/api/v1/locations/:id",
           "request": {
             "name": "/api/v1/locations/:id",
@@ -1879,7 +2630,7 @@
           },
           "response": [
             {
-              "id": "8c929404-4bd1-4682-80e7-47d8ead0562c",
+              "id": "3e69c78f-b5a2-46fc-b146-7a83cadb79a3",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -1911,7 +2662,7 @@
           }
         },
         {
-          "id": "b71dd862-e8de-4fab-8576-42ff022d4cc8",
+          "id": "77dcae4a-e74c-4705-b499-c1050a0191bd",
           "name": "/api/v1/locations/:id",
           "request": {
             "name": "/api/v1/locations/:id",
@@ -1960,7 +2711,7 @@
           },
           "response": [
             {
-              "id": "2e661139-bee6-47a5-a1f5-b93eb3c8c87d",
+              "id": "3c1bc62e-4d50-41ce-8fc0-098143f1c2a4",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2007,7 +2758,7 @@
           }
         },
         {
-          "id": "fbe3170f-ffa4-4a6b-87b0-567f2c3264a9",
+          "id": "c2c672ed-0e0d-4492-b657-d18a76f2849d",
           "name": "/api/v1/locations/:id",
           "request": {
             "name": "/api/v1/locations/:id",
@@ -2041,7 +2792,7 @@
           },
           "response": [
             {
-              "id": "be2191eb-c467-4127-9d8c-e2f53e12dffe",
+              "id": "8bac5a2a-bb75-47d2-a92e-0cb88a9a6e1c",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2073,7 +2824,7 @@
           }
         },
         {
-          "id": "4ccf6564-c487-49b1-8145-b7375af787b1",
+          "id": "c0f62f08-7a6c-4e2d-884a-06cf21bf819a",
           "name": "/api/v1/categories",
           "request": {
             "name": "/api/v1/categories",
@@ -2113,7 +2864,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "-42"
+                  "value": "0"
                 },
                 {
                   "disabled": true,
@@ -2122,7 +2873,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "-42"
+                  "value": "0"
                 }
               ],
               "variable": []
@@ -2132,7 +2883,7 @@
           },
           "response": [
             {
-              "id": "992aec61-e2e2-4665-b17c-6c743f5ca762",
+              "id": "7a3bb3ea-2100-4d30-8c18-a6da6fd873f1",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2170,7 +2921,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "-42"
+                      "value": "0"
                     },
                     {
                       "disabled": true,
@@ -2179,7 +2930,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "-42"
+                      "value": "0"
                     }
                   ],
                   "variable": []
@@ -2200,7 +2951,7 @@
           }
         },
         {
-          "id": "ac688a06-251a-49b8-8f8d-259129e978f6",
+          "id": "0e986b4a-c0aa-4b6e-a728-26f5a15f3376",
           "name": "/api/v1/categories",
           "request": {
             "name": "/api/v1/categories",
@@ -2226,7 +2977,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-0\",\n  \"maintenanceIntervalMonths\": \"0\",\n  \"isActive\": \"<boolean>\"\n}",
+              "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-372044085\",\n  \"maintenanceIntervalMonths\": \"-0\",\n  \"isActive\": \"<boolean>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -2237,7 +2988,7 @@
           },
           "response": [
             {
-              "id": "303ef02f-7f85-4cea-9c7d-f1db3db79e08",
+              "id": "0246fc4f-0b90-4db6-93e3-97cb3b652d94",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2261,7 +3012,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-0\",\n  \"maintenanceIntervalMonths\": \"0\",\n  \"isActive\": \"<boolean>\"\n}",
+                  "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-372044085\",\n  \"maintenanceIntervalMonths\": \"-0\",\n  \"isActive\": \"<boolean>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -2283,7 +3034,7 @@
           }
         },
         {
-          "id": "6391c7ff-375b-4b43-b469-17d2eca08c4c",
+          "id": "a82d1314-8e63-4bc0-b689-55ef0320c984",
           "name": "/api/v1/categories/:id",
           "request": {
             "name": "/api/v1/categories/:id",
@@ -2317,7 +3068,7 @@
           },
           "response": [
             {
-              "id": "9121fcdb-6fe0-4ea7-8b0a-eb8f3013256f",
+              "id": "3b9a4f50-68b2-4549-97a3-491bf354aba6",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2349,7 +3100,7 @@
           }
         },
         {
-          "id": "49daf11a-5d07-4c2b-a1f7-a45bd682f442",
+          "id": "97263e98-1e49-4288-8402-030b6a7a619e",
           "name": "/api/v1/categories/:id",
           "request": {
             "name": "/api/v1/categories/:id",
@@ -2387,7 +3138,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-0\",\n  \"maintenanceIntervalMonths\": \"0\",\n  \"isActive\": \"<boolean>\"\n}",
+              "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-372044085\",\n  \"maintenanceIntervalMonths\": \"-0\",\n  \"isActive\": \"<boolean>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -2398,7 +3149,7 @@
           },
           "response": [
             {
-              "id": "3052c363-7349-4bc1-9452-66acd68ea426",
+              "id": "70b4eb1d-7137-4757-a314-8d8cb8c3bb0a",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2423,7 +3174,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-0\",\n  \"maintenanceIntervalMonths\": \"0\",\n  \"isActive\": \"<boolean>\"\n}",
+                  "raw": "{\n  \"code\": \"<string>\",\n  \"name\": \"<string>\",\n  \"kind\": \"HARDWARE\",\n  \"govCodePrefix\": \"<null,string>\",\n  \"usefulLifeYears\": \"-372044085\",\n  \"maintenanceIntervalMonths\": \"-0\",\n  \"isActive\": \"<boolean>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -2445,7 +3196,7 @@
           }
         },
         {
-          "id": "314723d3-209b-43a2-8a0b-6cef9316d599",
+          "id": "691cd775-6931-4e46-bb08-0317342720ce",
           "name": "/api/v1/categories/:id",
           "request": {
             "name": "/api/v1/categories/:id",
@@ -2479,7 +3230,7 @@
           },
           "response": [
             {
-              "id": "6fa22857-1e70-44f0-ab19-47c30c49d77f",
+              "id": "84fd0394-be11-46a7-9a2b-caaa134066c3",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2511,7 +3262,7 @@
           }
         },
         {
-          "id": "45b8f0fa-8127-49dd-b154-07518398a27e",
+          "id": "6749da44-b093-4a54-9236-e64379b46066",
           "name": "/api/v1/vendors",
           "request": {
             "name": "/api/v1/vendors",
@@ -2542,7 +3293,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "-42"
+                  "value": "0"
                 },
                 {
                   "disabled": true,
@@ -2551,7 +3302,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "-42"
+                  "value": "0"
                 }
               ],
               "variable": []
@@ -2561,7 +3312,7 @@
           },
           "response": [
             {
-              "id": "baf47327-717b-4f8f-ba8d-d3ceaa3f2183",
+              "id": "de9adb67-eaf4-4728-a69f-36ec1047c6dc",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2590,7 +3341,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "-42"
+                      "value": "0"
                     },
                     {
                       "disabled": true,
@@ -2599,7 +3350,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "-42"
+                      "value": "0"
                     }
                   ],
                   "variable": []
@@ -2620,7 +3371,7 @@
           }
         },
         {
-          "id": "37677026-98a9-4574-9347-ef0685d0dc1c",
+          "id": "29505efb-a025-4626-9364-66f5d9765f33",
           "name": "/api/v1/vendors",
           "request": {
             "name": "/api/v1/vendors",
@@ -2657,7 +3408,7 @@
           },
           "response": [
             {
-              "id": "651d6a39-12f0-41fe-a8fe-87bf7695db11",
+              "id": "184a6e66-48b6-48d5-9a81-a7fcfe09b733",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2703,7 +3454,7 @@
           }
         },
         {
-          "id": "4492dad0-ae7a-433f-a19b-58c7a4ee15c2",
+          "id": "bd47970b-1709-460c-a5b7-f1773c713020",
           "name": "/api/v1/vendors/:id",
           "request": {
             "name": "/api/v1/vendors/:id",
@@ -2737,7 +3488,7 @@
           },
           "response": [
             {
-              "id": "69ba13e0-2040-4b4c-85f4-cbcd4dc5d501",
+              "id": "c8629da7-d595-4e17-8d58-b2f577bbc9d6",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2769,7 +3520,7 @@
           }
         },
         {
-          "id": "06344776-e904-473a-9980-9f8d8e245a89",
+          "id": "da84ef72-8fd3-47da-b5be-c7bb3a93f494",
           "name": "/api/v1/vendors/:id",
           "request": {
             "name": "/api/v1/vendors/:id",
@@ -2818,7 +3569,7 @@
           },
           "response": [
             {
-              "id": "2022b9fa-16bf-4ef5-bbdb-1bdab9590a4d",
+              "id": "ab9ea700-d11b-4b63-8f72-f132c1055cb9",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2865,7 +3616,7 @@
           }
         },
         {
-          "id": "3c8d56ab-ed56-46a0-a6ce-29521d4da12f",
+          "id": "07f2577b-3120-468a-8d6f-921cef30968d",
           "name": "/api/v1/vendors/:id",
           "request": {
             "name": "/api/v1/vendors/:id",
@@ -2899,7 +3650,7 @@
           },
           "response": [
             {
-              "id": "44e4fb7f-adec-469e-9bfc-a2eb62905c53",
+              "id": "028a3954-8678-4a10-a56b-57369bcbca11",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -2931,7 +3682,7 @@
           }
         },
         {
-          "id": "6e4d57d8-4e8d-47bc-a17d-59080eb23524",
+          "id": "5aa372a4-2f0b-45fe-80ae-cde5c4bcbe8a",
           "name": "/api/v1/contracts",
           "request": {
             "name": "/api/v1/contracts",
@@ -2971,7 +3722,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "-42"
+                  "value": "0"
                 },
                 {
                   "disabled": true,
@@ -2980,7 +3731,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "-42"
+                  "value": "0"
                 }
               ],
               "variable": []
@@ -2990,7 +3741,7 @@
           },
           "response": [
             {
-              "id": "432d5443-eede-4706-95e7-2afeb8c10bd9",
+              "id": "046ec222-a7fc-431d-88bc-0f9795862251",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3028,7 +3779,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "-42"
+                      "value": "0"
                     },
                     {
                       "disabled": true,
@@ -3037,7 +3788,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "-42"
+                      "value": "0"
                     }
                   ],
                   "variable": []
@@ -3058,7 +3809,7 @@
           }
         },
         {
-          "id": "5f86aeac-9d94-4e61-a4d3-faedc347853d",
+          "id": "9f893a0d-b7c8-4e2e-9113-228d553610f6",
           "name": "/api/v1/contracts",
           "request": {
             "name": "/api/v1/contracts",
@@ -3095,7 +3846,7 @@
           },
           "response": [
             {
-              "id": "85cf1837-ea24-4be5-b299-2e618553ba2a",
+              "id": "acbe428d-0208-4a46-bcb2-2dec846d6e56",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3141,7 +3892,7 @@
           }
         },
         {
-          "id": "9a01942e-b35d-4412-984b-4d094dcace61",
+          "id": "10ef3a42-819c-4bbc-89e3-bbc91c52854a",
           "name": "/api/v1/contracts/:id",
           "request": {
             "name": "/api/v1/contracts/:id",
@@ -3175,7 +3926,7 @@
           },
           "response": [
             {
-              "id": "4fe5436b-6040-411f-b61f-e7f7d10ae68a",
+              "id": "0a7be27b-f4f7-4c96-a843-899ee3cd9cc5",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3207,7 +3958,7 @@
           }
         },
         {
-          "id": "47582f9c-c1a3-434a-9b4d-ef2cbfc669d7",
+          "id": "11f8bcdd-08b8-4f95-801f-3a33afba6710",
           "name": "/api/v1/contracts/:id",
           "request": {
             "name": "/api/v1/contracts/:id",
@@ -3256,7 +4007,7 @@
           },
           "response": [
             {
-              "id": "000fadc8-090a-4671-a964-694cbfbcf292",
+              "id": "718fff2c-1142-4033-b1ce-d600e410cc57",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3303,7 +4054,7 @@
           }
         },
         {
-          "id": "67844222-b103-453c-95de-370f18451613",
+          "id": "06106bb6-2cde-4599-8b7f-7fa374a1c301",
           "name": "/api/v1/contracts/:id",
           "request": {
             "name": "/api/v1/contracts/:id",
@@ -3337,7 +4088,7 @@
           },
           "response": [
             {
-              "id": "fc39523e-27f3-4392-9388-2aba61534585",
+              "id": "d99f0a0b-d5ab-4314-a8f4-5c3a932e5b94",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3375,7 +4126,7 @@
       "description": "",
       "item": [
         {
-          "id": "614a1f2a-ce3c-4262-8859-7efa0aa758d3",
+          "id": "f2b89cda-97fd-4019-94a5-97eb618d5283",
           "name": "/api/v1/assets",
           "request": {
             "name": "/api/v1/assets",
@@ -3469,7 +4220,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "-42"
+                  "value": "0"
                 },
                 {
                   "disabled": true,
@@ -3478,7 +4229,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "-42"
+                  "value": "0"
                 }
               ],
               "variable": []
@@ -3488,7 +4239,7 @@
           },
           "response": [
             {
-              "id": "fda3ba00-014d-45d4-9738-bfcc3bd84c3d",
+              "id": "4cc0bba5-2206-4a21-923b-f81357648742",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3580,7 +4331,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "-42"
+                      "value": "0"
                     },
                     {
                       "disabled": true,
@@ -3589,7 +4340,7 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "-42"
+                      "value": "0"
                     }
                   ],
                   "variable": []
@@ -3610,7 +4361,7 @@
           }
         },
         {
-          "id": "e9dd794c-b44f-4e0b-bf27-ed89a04b36dd",
+          "id": "b96d6783-a6e9-4d63-abe3-0ff3b8e98d81",
           "name": "/api/v1/assets",
           "request": {
             "name": "/api/v1/assets",
@@ -3636,7 +4387,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"-25007.811\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseKey\": \"<null,string>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"locationId\": \"<uuid>\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"holderUserId\": \"<null,string-uuid>\",\n  \"status\": \"DISPOSED\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\"\n}",
+              "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"-218359678.12172\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseKey\": \"<null,string>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"locationId\": \"<uuid>\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"holderUserId\": \"<null,string-uuid>\",\n  \"status\": \"DISPOSED\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -3647,7 +4398,7 @@
           },
           "response": [
             {
-              "id": "fed17a1b-e5b5-4dcd-ae65-e2c7d6a77e75",
+              "id": "55ef955b-d7f1-4dfb-86e2-76b57b867a85",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3671,7 +4422,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"-25007.811\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseKey\": \"<null,string>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"locationId\": \"<uuid>\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"holderUserId\": \"<null,string-uuid>\",\n  \"status\": \"DISPOSED\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\"\n}",
+                  "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"-218359678.12172\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseKey\": \"<null,string>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"locationId\": \"<uuid>\",\n  \"departmentId\": \"<null,string-uuid>\",\n  \"holderUserId\": \"<null,string-uuid>\",\n  \"status\": \"DISPOSED\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -3693,7 +4444,7 @@
           }
         },
         {
-          "id": "6a30a99c-cfa0-4b84-b1f7-ca15f3821a82",
+          "id": "7a07aeb1-d5d4-4965-b583-78e6e2fa76ab",
           "name": "/api/v1/assets/gov-asset-no/next",
           "request": {
             "name": "/api/v1/assets/gov-asset-no/next",
@@ -3736,7 +4487,7 @@
           },
           "response": [
             {
-              "id": "6fcad18d-013b-40fd-bbb4-4a66f0882a10",
+              "id": "05404695-8463-400f-83d0-fcf64c080680",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3788,7 +4539,7 @@
           }
         },
         {
-          "id": "c9673332-245a-449b-b2f8-a2545c2560c6",
+          "id": "6b748c70-25b5-4f6c-ac89-11b4a3ccb604",
           "name": "/api/v1/assets/parse-qr",
           "request": {
             "name": "/api/v1/assets/parse-qr",
@@ -3826,7 +4577,7 @@
           },
           "response": [
             {
-              "id": "641c4142-652d-48af-8485-e09dfc81faaf",
+              "id": "b812f401-98ad-4e58-a988-6fef106cb135",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3873,7 +4624,175 @@
           }
         },
         {
-          "id": "c5e25ecc-4b1b-4d19-aaa6-747121d42952",
+          "id": "6422cedf-8af6-46ef-9af5-2b92a8a5439e",
+          "name": "/api/v1/assets/import/template",
+          "request": {
+            "name": "/api/v1/assets/import/template",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "import",
+                "template"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "f829edcc-3c5c-47d6-aa2e-93871fe78da6",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "import",
+                    "template"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "f30444f8-68f7-4b21-aed4-b91dc35f34da",
+          "name": "/api/v1/assets/import",
+          "request": {
+            "name": "/api/v1/assets/import",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "import"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "dryRun",
+                  "value": "<boolean>"
+                }
+              ],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "file",
+                  "type": "file"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "id": "69c5a398-32cf-41d4-aa42-51b8c90e1cb4",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "import"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "dryRun",
+                      "value": "<boolean>"
+                    }
+                  ],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "file",
+                      "type": "file"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "0314ee09-38eb-4073-bf33-b7431afc82ea",
           "name": "/api/v1/assets/:id",
           "request": {
             "name": "/api/v1/assets/:id",
@@ -3907,7 +4826,7 @@
           },
           "response": [
             {
-              "id": "8ad7b2db-cc68-449c-a7c1-0b1d49121c7a",
+              "id": "b1335c16-bcc1-4cb8-924a-320ee91b22aa",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -3939,7 +4858,7 @@
           }
         },
         {
-          "id": "47faceec-30df-4d1d-b006-c9132ea1b742",
+          "id": "f1fd3650-05fc-45e1-b25f-2e832f826cb1",
           "name": "/api/v1/assets/:id",
           "request": {
             "name": "/api/v1/assets/:id",
@@ -3977,7 +4896,7 @@
             "method": "PUT",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"676283.722\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseKey\": \"<null,string>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\",\n  \"rowVersion\": \"-0\"\n}",
+              "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"0\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\",\n  \"rowVersion\": \"-0\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -3988,7 +4907,7 @@
           },
           "response": [
             {
-              "id": "9dedeb7a-d59f-4e7e-9adf-a80282453e49",
+              "id": "50c11551-16a6-404e-b8b4-e33f80e3f9f4",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4013,7 +4932,7 @@
                 "method": "PUT",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"676283.722\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseKey\": \"<null,string>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\",\n  \"rowVersion\": \"-0\"\n}",
+                  "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"brand\": \"<string>\",\n  \"model\": \"<string>\",\n  \"spec\": \"<null,string>\",\n  \"serialNumber\": \"<null,string>\",\n  \"govAssetNo\": \"<null,string>\",\n  \"purchaseDate\": \"<null,string-date>\",\n  \"purchasePrice\": \"0\",\n  \"vendorId\": \"<null,string-uuid>\",\n  \"contractId\": \"<null,string-uuid>\",\n  \"warrantyStart\": \"<null,string-date>\",\n  \"warrantyEnd\": \"<null,string-date>\",\n  \"licenseExpiry\": \"<null,string-date>\",\n  \"nextMaintenanceDate\": \"<null,string-date>\",\n  \"qrRaw\": \"<null,string>\",\n  \"notes\": \"<null,string>\",\n  \"rowVersion\": \"-0\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -4035,7 +4954,7 @@
           }
         },
         {
-          "id": "de6e8832-7055-45a1-b558-41f51a5bb2f8",
+          "id": "4b0912f6-bcf9-420c-aef1-a4644e929cae",
           "name": "/api/v1/assets/by-code/:assetCode",
           "request": {
             "name": "/api/v1/assets/by-code/:assetCode",
@@ -4070,7 +4989,7 @@
           },
           "response": [
             {
-              "id": "1ceecc7f-4b5e-45e0-9fbc-246083b6f93c",
+              "id": "469022fd-acb3-4f8a-a7b0-6d270af6739f",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4101,6 +5020,512 @@
           "protocolProfileBehavior": {
             "disableBodyPruning": true
           }
+        },
+        {
+          "id": "ee11aeb1-bc08-4120-8fee-d1d6ebee8e67",
+          "name": "/api/v1/assets/:id/license-key/reveal",
+          "request": {
+            "name": "/api/v1/assets/:id/license-key/reveal",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":id",
+                "license-key",
+                "reveal"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "813a57d2-5940-4035-887a-f2f369cebbf1",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":id",
+                    "license-key",
+                    "reveal"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "POST",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "da7473a0-95ec-46b7-9b85-0dac161a897f",
+          "name": "/api/v1/assets/:id/license-key",
+          "request": {
+            "name": "/api/v1/assets/:id/license-key",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":id",
+                "license-key"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"licenseKey\": \"<null,string>\",\n  \"rowVersion\": \"-74897534\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "ec3e097c-5e45-428d-ae57-677708838ff9",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":id",
+                    "license-key"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"licenseKey\": \"<null,string>\",\n  \"rowVersion\": \"-74897534\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attachments",
+      "description": "",
+      "item": [
+        {
+          "id": "6c33adf9-881c-4588-bf5d-c72a2b90251d",
+          "name": "/api/v1/assets/:assetId/attachments",
+          "request": {
+            "name": "/api/v1/assets/:assetId/attachments",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":assetId",
+                "attachments"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "assetId",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "51ef7420-f993-45c8-b354-1aec3a46e5c3",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":assetId",
+                    "attachments"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "4e362bfd-b6b1-4c54-8119-d59f8afd9d97",
+          "name": "/api/v1/assets/:assetId/attachments",
+          "request": {
+            "name": "/api/v1/assets/:assetId/attachments",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":assetId",
+                "attachments"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "assetId",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "file",
+                  "type": "file"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "id": "236f789f-e346-4113-a6b3-707733dd11c4",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":assetId",
+                    "attachments"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "file",
+                      "type": "file"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "c04b620c-edf3-45c5-81f4-6bc9278c8328",
+          "name": "/api/v1/assets/:assetId/attachments/:attachmentId",
+          "request": {
+            "name": "/api/v1/assets/:assetId/attachments/:attachmentId",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":assetId",
+                "attachments",
+                ":attachmentId"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "assetId",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                },
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "attachmentId",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "2b541c82-2b6c-475f-9822-c6c182b6db97",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":assetId",
+                    "attachments",
+                    ":attachmentId"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "7a7b4b46-d51f-4f3e-a542-b03a38985c55",
+          "name": "/api/v1/assets/:assetId/attachments/:attachmentId",
+          "request": {
+            "name": "/api/v1/assets/:assetId/attachments/:attachmentId",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":assetId",
+                "attachments",
+                ":attachmentId"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "assetId",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                },
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "attachmentId",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "DELETE",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "228819a5-166b-44cc-9b30-7cd900080956",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":assetId",
+                    "attachments",
+                    ":attachmentId"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "DELETE",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
         }
       ]
     },
@@ -4109,7 +5534,163 @@
       "description": "",
       "item": [
         {
-          "id": "3cbb1a0c-fe83-4514-9c67-891dc605d33c",
+          "id": "8445d913-3686-4d8b-9a35-81f3a93597bd",
+          "name": "/api/v1/me/assets/by-code/:assetCode/attachments",
+          "request": {
+            "name": "/api/v1/me/assets/by-code/:assetCode/attachments",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "assets",
+                "by-code",
+                ":assetCode",
+                "attachments"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<string>",
+                  "key": "assetCode",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "d9792a7c-e04a-4b67-879a-c35414b1174f",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "me",
+                    "assets",
+                    "by-code",
+                    ":assetCode",
+                    "attachments"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "83cb093c-0d24-4acc-b614-a464bd193812",
+          "name": "/api/v1/me/assets/by-code/:assetCode/attachments/:attachmentId",
+          "request": {
+            "name": "/api/v1/me/assets/by-code/:assetCode/attachments/:attachmentId",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "assets",
+                "by-code",
+                ":assetCode",
+                "attachments",
+                ":attachmentId"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<string>",
+                  "key": "assetCode",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                },
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "attachmentId",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "eaebed96-1ffc-49eb-ac1e-6635867e8036",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "me",
+                    "assets",
+                    "by-code",
+                    ":assetCode",
+                    "attachments",
+                    ":attachmentId"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "69ee7219-3135-4e5d-98cd-6001bb726a9a",
           "name": "/api/v1/me/assets",
           "request": {
             "name": "/api/v1/me/assets",
@@ -4132,7 +5713,7 @@
                     "type": "text/plain"
                   },
                   "key": "Page",
-                  "value": "-42"
+                  "value": "0"
                 },
                 {
                   "disabled": true,
@@ -4141,7 +5722,7 @@
                     "type": "text/plain"
                   },
                   "key": "PageSize",
-                  "value": "-42"
+                  "value": "0"
                 }
               ],
               "variable": []
@@ -4151,7 +5732,7 @@
           },
           "response": [
             {
-              "id": "c5771c02-ff90-4b14-a1df-f22c654b1620",
+              "id": "39bd1039-8463-4052-a03f-b6a0cbe3aa80",
               "name": "OK",
               "originalRequest": {
                 "url": {
@@ -4172,7 +5753,7 @@
                         "type": "text/plain"
                       },
                       "key": "Page",
-                      "value": "-42"
+                      "value": "0"
                     },
                     {
                       "disabled": true,
@@ -4181,9 +5762,3182 @@
                         "type": "text/plain"
                       },
                       "key": "PageSize",
-                      "value": "-42"
+                      "value": "0"
                     }
                   ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "667fc256-7236-494a-8d9e-7bc990cabcbf",
+          "name": "/api/v1/me/requests",
+          "request": {
+            "name": "/api/v1/me/requests",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "requests"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Page",
+                  "value": "0"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "PageSize",
+                  "value": "0"
+                }
+              ],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "f314cd64-aeff-4442-a02b-da00aa52dc1c",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "me",
+                    "requests"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Page",
+                      "value": "0"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "PageSize",
+                      "value": "0"
+                    }
+                  ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "9697ea57-54cc-41d8-95f2-5c27ed18b858",
+          "name": "/api/v1/me/maintenance",
+          "request": {
+            "name": "/api/v1/me/maintenance",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "maintenance"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Page",
+                  "value": "0"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "PageSize",
+                  "value": "0"
+                }
+              ],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "49f0bb9f-4101-4e47-87da-6ef5a00055ef",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "me",
+                    "maintenance"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Page",
+                      "value": "0"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "PageSize",
+                      "value": "0"
+                    }
+                  ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "48ac7443-58ff-4b06-942b-755e995863c9",
+          "name": "/api/v1/me/assets/by-code/:assetCode",
+          "request": {
+            "name": "/api/v1/me/assets/by-code/:assetCode",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "assets",
+                "by-code",
+                ":assetCode"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<string>",
+                  "key": "assetCode",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "7b6cbef5-4d6f-41d0-81bc-90e9825a80f8",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "me",
+                    "assets",
+                    "by-code",
+                    ":assetCode"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Movements",
+      "description": "",
+      "item": [
+        {
+          "id": "5f5b6c79-d90e-4fe3-bd3b-ffea78ff0bcf",
+          "name": "/api/v1/assets/:id/assign",
+          "request": {
+            "name": "/api/v1/assets/:id/assign",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":id",
+                "assign"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"holderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "61177229-231c-427e-815a-d836f1756374",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":id",
+                    "assign"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"holderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "0fe599bc-48aa-4cd6-95e9-1424be83524e",
+          "name": "/api/v1/assets/:id/unassign",
+          "request": {
+            "name": "/api/v1/assets/:id/unassign",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":id",
+                "unassign"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "87dc0ca8-5448-47c2-b659-3e7a4b9aeeda",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":id",
+                    "unassign"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "c79003d8-6523-4ad1-ab1b-9691d5a09bff",
+          "name": "/api/v1/assets/:id/transfer",
+          "request": {
+            "name": "/api/v1/assets/:id/transfer",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":id",
+                "transfer"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toLocationId\": \"<null,string-uuid>\",\n  \"toDepartmentId\": \"<null,string-uuid>\",\n  \"toHolderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "979264a1-bc2a-4d81-9756-9ec272153d44",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":id",
+                    "transfer"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"toLocationId\": \"<null,string-uuid>\",\n  \"toDepartmentId\": \"<null,string-uuid>\",\n  \"toHolderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "7d30da6a-bb51-49cd-9a0b-e7cc1fdfe035",
+          "name": "/api/v1/assets/:id/movements",
+          "request": {
+            "name": "/api/v1/assets/:id/movements",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":id",
+                "movements"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Page",
+                  "value": "0"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "PageSize",
+                  "value": "0"
+                }
+              ],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "8318aac0-8c12-4ac4-b227-f64bbc1e74e0",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":id",
+                    "movements"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Page",
+                      "value": "0"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "PageSize",
+                      "value": "0"
+                    }
+                  ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "87f0b3f4-eab8-4708-936f-0c1c65ccf2e9",
+          "name": "/api/v1/assets/bulk/transfer/preview",
+          "request": {
+            "name": "/api/v1/assets/bulk/transfer/preview",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "transfer",
+                "preview"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": null,\n  \"toLocationId\": \"<null,string-uuid>\",\n  \"toDepartmentId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "bc943ee3-44b7-4ae6-b9ff-c84157b56b1b",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "transfer",
+                    "preview"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": null,\n  \"toLocationId\": \"<null,string-uuid>\",\n  \"toDepartmentId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "b90f495c-a3d4-4437-a173-16dd699eb07d",
+          "name": "/api/v1/assets/bulk/assign/preview",
+          "request": {
+            "name": "/api/v1/assets/bulk/assign/preview",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "assign",
+                "preview"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": [\n    \"<uuid>\",\n    \"<uuid>\"\n  ],\n  \"holderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "1f01887f-0cf7-4f22-9f06-1c7e3a98dede",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "assign",
+                    "preview"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": [\n    \"<uuid>\",\n    \"<uuid>\"\n  ],\n  \"holderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "fc2960e9-0a0c-4b04-a612-c2722aac95ae",
+          "name": "/api/v1/assets/bulk/unassign/preview",
+          "request": {
+            "name": "/api/v1/assets/bulk/unassign/preview",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "unassign",
+                "preview"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": null,\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "dfd14c46-59bb-40cf-9fbe-6f756d93c230",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "unassign",
+                    "preview"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": null,\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "9ffe2ce0-9bd3-466c-bf8a-717c2421b864",
+          "name": "/api/v1/assets/bulk/transfer",
+          "request": {
+            "name": "/api/v1/assets/bulk/transfer",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "transfer"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": null,\n  \"toLocationId\": \"<null,string-uuid>\",\n  \"toDepartmentId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "1e38d260-5030-4c82-99db-cd9d1da2c8c4",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "transfer"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": null,\n  \"toLocationId\": \"<null,string-uuid>\",\n  \"toDepartmentId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "87734ed9-d052-4d26-840c-93423a692890",
+          "name": "/api/v1/assets/bulk/assign",
+          "request": {
+            "name": "/api/v1/assets/bulk/assign",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "assign"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": [\n    \"<uuid>\",\n    \"<uuid>\"\n  ],\n  \"holderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "4c1b8008-8962-4f8c-8f1e-238eb2ea14ff",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "assign"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": [\n    \"<uuid>\",\n    \"<uuid>\"\n  ],\n  \"holderId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "6158de70-743d-4994-8e95-1f3806410cce",
+          "name": "/api/v1/assets/bulk/unassign",
+          "request": {
+            "name": "/api/v1/assets/bulk/unassign",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                "bulk",
+                "unassign"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetIds\": null,\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "579c3427-cd00-4d13-a7a0-99076bfa81d0",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    "bulk",
+                    "unassign"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetIds\": null,\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loans",
+      "description": "",
+      "item": [
+        {
+          "id": "3b9a5844-ae80-4f57-8d47-d3b75e466710",
+          "name": "/api/v1/loan-requests",
+          "request": {
+            "name": "/api/v1/loan-requests",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"purpose\": \"<string>\",\n  \"startDate\": \"<date>\",\n  \"dueDate\": \"<date>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "b5dd0211-04ba-480f-9f37-512019fca330",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "loan-requests"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"categoryId\": \"<uuid>\",\n  \"purpose\": \"<string>\",\n  \"startDate\": \"<date>\",\n  \"dueDate\": \"<date>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "0756f7fb-f307-44a0-ac49-0e44edd53e98",
+          "name": "/api/v1/loan-requests",
+          "request": {
+            "name": "/api/v1/loan-requests",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Status",
+                  "value": "<string>"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Page",
+                  "value": "0"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "PageSize",
+                  "value": "0"
+                }
+              ],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "503c787a-0215-4b75-a8e9-eadb85357503",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "loan-requests"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Status",
+                      "value": "<string>"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Page",
+                      "value": "0"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "PageSize",
+                      "value": "0"
+                    }
+                  ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "e73bba87-fb90-4432-80a4-59dc30d96806",
+          "name": "/api/v1/loan-requests/:id/cancel",
+          "request": {
+            "name": "/api/v1/loan-requests/:id/cancel",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests",
+                ":id",
+                "cancel"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "43044b60-2536-49bc-a543-7be79de28196",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "loan-requests",
+                    ":id",
+                    "cancel"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "POST",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "24805756-34dd-47a3-a2a1-02c07d9483e6",
+          "name": "/api/v1/loan-requests/:id/approve",
+          "request": {
+            "name": "/api/v1/loan-requests/:id/approve",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests",
+                ":id",
+                "approve"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assetId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "38942d1f-1fe9-4147-a1fa-78b888a0c575",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "loan-requests",
+                    ":id",
+                    "approve"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assetId\": \"<null,string-uuid>\",\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "3f6f8d06-f419-4744-a741-354972289fd3",
+          "name": "/api/v1/loan-requests/:id/reject",
+          "request": {
+            "name": "/api/v1/loan-requests/:id/reject",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests",
+                ":id",
+                "reject"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "c9ab8a13-69a1-4f4d-ac3d-efe818e5d8be",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "loan-requests",
+                    ":id",
+                    "reject"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "f04406b1-925f-41ec-a4dd-68f32af2dfa7",
+          "name": "/api/v1/loan-requests/:id/return",
+          "request": {
+            "name": "/api/v1/loan-requests/:id/return",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests",
+                ":id",
+                "return"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "c92796a6-509d-47de-947b-d3817d25de69",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "loan-requests",
+                    ":id",
+                    "return"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Depreciation",
+      "description": "",
+      "item": [
+        {
+          "id": "e3821015-2991-4445-95c2-6c03c765c4b1",
+          "name": "/api/v1/assets/:id/depreciation",
+          "request": {
+            "name": "/api/v1/assets/:id/depreciation",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":id",
+                "depreciation"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "444a1a60-91bc-49aa-b835-97bd4cf13188",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":id",
+                    "depreciation"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Disposals",
+      "description": "",
+      "item": [
+        {
+          "id": "63aebc0f-6b0d-463b-b826-32a4909e1573",
+          "name": "/api/v1/assets/:id/dispose",
+          "request": {
+            "name": "/api/v1/assets/:id/dispose",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":id",
+                "dispose"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"<null>\",\n  \"reason\": \"<null,string>\",\n  \"approvalDocNo\": \"<null,string>\",\n  \"disposedAt\": \"<null,string-date>\",\n  \"proceeds\": \"-568220545.186020150\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "91d69814-e539-48ea-b782-25b1c3f93ef0",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":id",
+                    "dispose"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"<null>\",\n  \"reason\": \"<null,string>\",\n  \"approvalDocNo\": \"<null,string>\",\n  \"disposedAt\": \"<null,string-date>\",\n  \"proceeds\": \"-568220545.186020150\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "15da7a91-cf64-4335-8cb9-4113b284958a",
+          "name": "/api/v1/assets/:id/disposal",
+          "request": {
+            "name": "/api/v1/assets/:id/disposal",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "assets",
+                ":id",
+                "disposal"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "586d1908-fd12-4a5e-8c8b-afa819d96428",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "assets",
+                    ":id",
+                    "disposal"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StockCounts",
+      "description": "",
+      "item": [
+        {
+          "id": "c8bb9bcf-5914-4fc5-9956-d2d9fae7bf1a",
+          "name": "/api/v1/stock-counts",
+          "request": {
+            "name": "/api/v1/stock-counts",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "stock-counts"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "01518bbb-c4b2-4c41-9dba-770d18affa3e",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "stock-counts"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "4d3eecec-a6bc-4fcd-9121-cea42e46a299",
+          "name": "/api/v1/stock-counts",
+          "request": {
+            "name": "/api/v1/stock-counts",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "stock-counts"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Page",
+                  "value": "0"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "PageSize",
+                  "value": "0"
+                }
+              ],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "cfabde06-57cd-43b8-aea4-58f51c4b3793",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "stock-counts"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Page",
+                      "value": "0"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "PageSize",
+                      "value": "0"
+                    }
+                  ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "b5479756-1a40-4571-8150-8ab4419d8657",
+          "name": "/api/v1/stock-counts/:id",
+          "request": {
+            "name": "/api/v1/stock-counts/:id",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "stock-counts",
+                ":id"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "bffb65f9-45b7-4f64-a7da-c9255045bca9",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "stock-counts",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "da90d88e-f44d-49b1-96a9-4755e8802192",
+          "name": "/api/v1/stock-counts/:id/close",
+          "request": {
+            "name": "/api/v1/stock-counts/:id/close",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "stock-counts",
+                ":id",
+                "close"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "07647cad-537e-4026-9f1d-3b4c361fa99e",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "stock-counts",
+                    ":id",
+                    "close"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "POST",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "d74c6eac-5490-4772-b26c-cd0ed14a8db9",
+          "name": "/api/v1/stock-counts/:id/scans",
+          "request": {
+            "name": "/api/v1/stock-counts/:id/scans",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "stock-counts",
+                ":id",
+                "scans"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"<null,string>\",\n  \"locationId\": \"<null,string-uuid>\",\n  \"scannedAt\": \"<null,string-date-time>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "3174b3bc-7877-455e-821a-b8fa6da0300e",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "stock-counts",
+                    ":id",
+                    "scans"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"text\": \"<null,string>\",\n  \"locationId\": \"<null,string-uuid>\",\n  \"scannedAt\": \"<null,string-date-time>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "8709dd9c-280f-4d88-b07e-05623a63e7e6",
+          "name": "/api/v1/stock-counts/:id/items",
+          "request": {
+            "name": "/api/v1/stock-counts/:id/items",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "stock-counts",
+                ":id",
+                "items"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Result",
+                  "value": "<string>"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Page",
+                  "value": "0"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "PageSize",
+                  "value": "0"
+                }
+              ],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "3f66ec35-278f-4bc4-9468-9c50d3594a4b",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "stock-counts",
+                    ":id",
+                    "items"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Result",
+                      "value": "<string>"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Page",
+                      "value": "0"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "PageSize",
+                      "value": "0"
+                    }
+                  ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "description": "",
+      "item": [
+        {
+          "id": "49c67a84-31bc-4888-a521-0cab11d77aa3",
+          "name": "/api/v1/notifications",
+          "request": {
+            "name": "/api/v1/notifications",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "unreadOnly",
+                  "value": "<boolean>"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "Page",
+                  "value": "0"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "PageSize",
+                  "value": "0"
+                }
+              ],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "825356cb-89e9-496c-8de6-683ba01ac532",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "notifications"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "unreadOnly",
+                      "value": "<boolean>"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "Page",
+                      "value": "0"
+                    },
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "PageSize",
+                      "value": "0"
+                    }
+                  ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "3988752e-12e9-47fc-804a-bac9ab29b40f",
+          "name": "/api/v1/notifications/unread-count",
+          "request": {
+            "name": "/api/v1/notifications/unread-count",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "unread-count"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "eee4cfef-44b7-4b08-bbe1-4162b081bae9",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "notifications",
+                    "unread-count"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "b7563e7a-4831-4432-b273-e97bce78cc05",
+          "name": "/api/v1/notifications/:id/read",
+          "request": {
+            "name": "/api/v1/notifications/:id/read",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                ":id",
+                "read"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "b79de1fe-7541-41e7-a2c1-0938811c4318",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "notifications",
+                    ":id",
+                    "read"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "POST",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "5068de0c-db03-475d-97ae-71b4e22c6dd9",
+          "name": "/api/v1/notifications/read-all",
+          "request": {
+            "name": "/api/v1/notifications/read-all",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "read-all"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "POST",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "8b2fb14b-4437-4750-be8f-58c4930b74dd",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "notifications",
+                    "read-all"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "POST",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "description": "",
+      "item": [
+        {
+          "id": "e6c3c6f1-df53-4544-a3f6-4fb0be6b86b2",
+          "name": "/api/v1/settings",
+          "request": {
+            "name": "/api/v1/settings",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "settings"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "0736d6b3-1b96-4710-b1e4-779bbf914acd",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "settings"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "92b4cf50-fef9-4dff-983b-723df0f14b12",
+          "name": "/api/v1/settings",
+          "request": {
+            "name": "/api/v1/settings",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "settings"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alertThresholdsDays\": [\n    \"0\",\n    \"297\"\n  ],\n  \"alertDailyRunTime\": \"<null,string>\",\n  \"alertEmailRecipientsRole\": \"<null,string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "0fbef024-6aa2-4574-b8ac-def30971ffd2",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "settings"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "PUT",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"alertThresholdsDays\": [\n    \"0\",\n    \"297\"\n  ],\n  \"alertDailyRunTime\": \"<null,string>\",\n  \"alertEmailRecipientsRole\": \"<null,string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "description": "",
+      "item": [
+        {
+          "id": "d1b87abb-e90f-438b-bc28-d48938abb84f",
+          "name": "/api/v1/reports",
+          "request": {
+            "name": "/api/v1/reports",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "reports"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "04c35289-68db-4446-ace8-b99b9a074730",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "reports"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "7e31db34-7d3d-47e2-9f78-e5de43e8661a",
+          "name": "/api/v1/reports/:key",
+          "request": {
+            "name": "/api/v1/reports/:key",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                ":key"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
+                  "key": "format",
+                  "value": "<string>"
+                }
+              ],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<string>",
+                  "key": "key",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "e5feb1c6-00af-472f-b55c-84c1c4ec1897",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "reports",
+                    ":key"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [
+                    {
+                      "disabled": true,
+                      "description": {
+                        "content": "",
+                        "type": "text/plain"
+                      },
+                      "key": "format",
+                      "value": "<string>"
+                    }
+                  ],
+                  "variable": []
+                },
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "",
+      "item": [
+        {
+          "id": "ce4561a3-0e7d-4ba1-87c6-735e3961c360",
+          "name": "/api/v1/dashboard/summary",
+          "request": {
+            "name": "/api/v1/dashboard/summary",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "dashboard",
+                "summary"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [
+            {
+              "id": "753beb84-1de8-4b07-9106-c0490ac1c6fc",
+              "name": "OK",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "dashboard",
+                    "summary"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
                   "variable": []
                 },
                 "method": "GET",
@@ -4243,7 +8997,7 @@
   ],
   "variable": [],
   "info": {
-    "_postman_id": "cf46c761-58e0-4c35-8435-76221e6b0c05",
+    "_postman_id": "0d7cbd62-dba4-4792-870d-e0f0cbbc44b0",
     "name": "ItAsset.Api | v1",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {

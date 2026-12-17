@@ -3,6 +3,7 @@ using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Users;
 using ItAsset.Api.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 
 namespace ItAsset.Api.Tests.Me;
 
@@ -40,5 +41,22 @@ public class MyAssetsTests(ApiFactory factory) : IAsyncLifetime
     public async Task Requires_sign_in()
     {
         (await factory.CreateApiClient().GetAsync("/api/v1/me/assets")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task A_deactivated_user_with_a_live_token_is_refused()
+    {
+        var me = await factory.CreateUserAsync(UserRole.User);
+        var asset = await CreateHeldAsync(me.Id);
+        var client = await factory.CreateClientForAsync(me);
+        await factory.ExecuteAsync(async db =>
+        {
+            var row = await db.Users.SingleAsync(u => u.Id == me.Id);
+            row.IsActive = false;
+            await db.SaveChangesAsync();
+        });
+
+        (await client.GetAsync("/api/v1/me/assets")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await client.GetAsync($"/api/v1/me/assets/by-code/{asset.AssetCode}")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 }

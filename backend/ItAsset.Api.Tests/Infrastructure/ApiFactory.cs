@@ -33,9 +33,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public TestClock Clock { get; } = new();
 
+    public FakeReportHandler ReportService { get; } = new();
+
+    public RecordingEmailSender Mail => Services.GetRequiredService<RecordingEmailSender>();
+
     public TestData Data => new(this);
 
     public string ConnectionString => _database.GetConnectionString();
+
+    /// <summary>Where uploaded attachments are written during the run; removed afterwards.</summary>
+    public string AttachmentsRoot { get; } = Path.Combine(Path.GetTempPath(), $"itasset-attachments-{Guid.NewGuid():N}");
 
     public Task InitializeAsync() => _database.StartAsync();
 
@@ -43,6 +50,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await base.DisposeAsync();
         await _database.DisposeAsync();
+        if (Directory.Exists(AttachmentsRoot))
+        {
+            Directory.Delete(AttachmentsRoot, recursive: true);
+        }
     }
 
     /// <summary>Empties every table and resets the clock. Each test class calls this before each test.</summary>
@@ -65,6 +76,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await command.ExecuteNonQueryAsync();
 
         Clock.Reset();
+        Mail.Reset();
+        ReportService.Reset();
     }
 
     /// <summary>Client on https://localhost so Secure cookies (refresh token) round-trip like in a browser.</summary>
@@ -172,7 +185,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             createdb -U {builder.Username} {databaseName}
             pg_dump -U {builder.Username} -Fc {builder.Database} | pg_restore -U {builder.Username} -d {databaseName} --no-owner
             """;
-        var result = await _database.ExecAsync(["sh", "-c", script]);
+        // A Windows checkout (core.autocrlf) gives this file CRLF endings; the shell in the container reads "\r" as part of each command.
+        var result = await _database.ExecAsync(["/bin/sh", "-c", script.ReplaceLineEndings("\n")]);
         if (result.ExitCode != 0)
         {
             throw new InvalidOperationException($"Backup and restore failed: {result.Stderr}");
@@ -196,11 +210,20 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Logging:LokiUrl", "");
         builder.UseSetting("Jwt:SigningKey", "test-signing-key-that-is-long-enough-0123456789");
         builder.UseSetting("RateLimit:LoginPermitPerMinute", "1000");
+        builder.UseSetting("Alerts:WorkerEnabled", "false");
+        builder.UseSetting("ReportService:BaseUrl", "http://report.test");
+        builder.UseSetting("ReportService:Token", "test-report-token");
+        builder.UseSetting("ReportService:QrBaseUrl", "https://assets.example.test");
         builder.UseSetting("LicenseKeys:ActiveKeyId", "1");
         builder.UseSetting("LicenseKeys:Keys:1", LicenseEncryptionKey);
+        builder.UseSetting("Attachments:Root", AttachmentsRoot);
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<ItAsset.Api.Modules.Alerts.IEmailSender>();
+            services.AddSingleton<RecordingEmailSender>();
+            services.AddSingleton<ItAsset.Api.Modules.Alerts.IEmailSender>(sp => sp.GetRequiredService<RecordingEmailSender>());
+            services.AddHttpClient(ItAsset.Api.Modules.Reports.ReportClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => ReportService);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
 

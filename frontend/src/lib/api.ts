@@ -27,6 +27,10 @@ export interface ApiFetchOptions {
   method?: string
   json?: unknown
   signal?: AbortSignal
+  /** Return the body as a file instead of JSON (report downloads). */
+  blob?: boolean
+  /** A multipart body (file uploads); the browser sets its Content-Type with the boundary. */
+  form?: FormData
 }
 
 // The access token lives only in memory; the refresh token is an HttpOnly cookie.
@@ -90,7 +94,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     throw await toApiError(response)
   }
 
-  return (await readBody(response)) as T
+  return (options.blob ? await response.blob() : await readBody(response)) as T
 }
 
 function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
@@ -124,7 +128,7 @@ async function requestRefresh(): Promise<AuthResponse | null> {
   return session
 }
 
-function send(path: string, { method = 'GET', json, signal }: ApiFetchOptions): Promise<Response> {
+function send(path: string, { method = 'GET', json, form, signal }: ApiFetchOptions): Promise<Response> {
   const headers: Record<string, string> = {}
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   if (json !== undefined) headers['Content-Type'] = 'application/json'
@@ -134,7 +138,7 @@ function send(path: string, { method = 'GET', json, signal }: ApiFetchOptions): 
     headers,
     credentials: 'include',
     signal,
-    body: json === undefined ? undefined : JSON.stringify(json),
+    body: form ?? (json === undefined ? undefined : JSON.stringify(json)),
   })
 }
 

@@ -1,16 +1,24 @@
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { toast } from 'sonner'
 import { DataTable, type Column } from '../../components/DataTable'
 import { PageHeader } from '../../components/PageHeader'
 import { Pagination } from '../../components/Pagination'
 import { StatusBadge } from '../../components/StatusBadge'
-import { primaryButton } from '../../components/styles'
+import { primaryButton, secondaryButton } from '../../components/styles'
+import { useAuth } from '../../auth/useAuth'
+import { apiFetch } from '../../lib/api'
+import { errorMessage } from '../../lib/forms'
 import { formatThaiDate } from '../../lib/dates'
-import type { AssetListItemDto } from '../../types/api'
+import type { AssetListItemDto, BulkKind } from '../../types/api'
+import { BulkActionDialog } from '../movements/BulkActionDialog'
 import { useAssetList } from './api'
 import { AssetFilters, type AssetFilterName } from './AssetFilters'
 import { todayInBangkok, warrantyTone, warrantyToneClass } from './warranty'
 
 const PAGE_SIZE = 20
+// The report API accepts at most this many assets per label sheet.
+const MAX_LABELS = 200
 
 export function AssetsListPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -29,6 +37,43 @@ export function AssetsListPage() {
 
   const list = useAssetList({ ...filters, page, pageSize: PAGE_SIZE })
   const today = todayInBangkok()
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [printing, setPrinting] = useState(false)
+  const [bulk, setBulk] = useState<BulkKind | null>(null)
+  const { user } = useAuth()
+  const canMove = user?.role === 'ADMIN' || user?.role === 'STAFF'
+
+  function keepOnlyNotDone(doneIds: string[]) {
+    setSelected((current) => new Set([...current].filter((id) => !doneIds.includes(id))))
+  }
+
+  function toggle(id: string) {
+    setSelected((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else if (next.size < MAX_LABELS) next.add(id)
+      return next
+    })
+  }
+
+  async function printLabels() {
+    setPrinting(true)
+    try {
+      const query = new URLSearchParams({ format: 'pdf', assetIds: [...selected].join(',') })
+      const blob = await apiFetch<Blob>(`/reports/qr-labels?${query.toString()}`, { blob: true })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'qr-labels.pdf'
+      link.click()
+      URL.revokeObjectURL(url)
+      toast.success('ดาวน์โหลดฉลาก QR แล้ว')
+    } catch (error) {
+      toast.error(errorMessage(error))
+    } finally {
+      setPrinting(false)
+    }
+  }
 
   function changeFilter(name: AssetFilterName, value: string) {
     const next = new URLSearchParams(searchParams)
@@ -46,6 +91,18 @@ export function AssetsListPage() {
   }
 
   const columns: Column<AssetListItemDto>[] = [
+    {
+      header: '',
+      cell: (row) => (
+        <input
+          type="checkbox"
+          aria-label={`เลือก ${row.assetCode}`}
+          checked={selected.has(row.id)}
+          onChange={() => toggle(row.id)}
+          onClick={(event) => event.stopPropagation()}
+        />
+      ),
+    },
     {
       header: 'รหัส',
       className: 'whitespace-nowrap',
@@ -76,9 +133,33 @@ export function AssetsListPage() {
       <PageHeader
         title="ทรัพย์สิน"
         actions={
-          <Link to="/assets/new" className={primaryButton}>
-            เพิ่มทรัพย์สิน
-          </Link>
+          <>
+            <button type="button" className={secondaryButton} disabled={selected.size === 0 || printing} onClick={() => void printLabels()}>
+              {`พิมพ์ฉลาก QR (${selected.size})`}
+            </button>
+            {canMove && (
+              <>
+                <button type="button" className={secondaryButton} disabled={selected.size === 0} onClick={() => setBulk('transfer')}>
+                  {`โอนย้าย (${selected.size})`}
+                </button>
+                <button type="button" className={secondaryButton} disabled={selected.size === 0} onClick={() => setBulk('assign')}>
+                  {`มอบหมาย (${selected.size})`}
+                </button>
+                <button type="button" className={secondaryButton} disabled={selected.size === 0} onClick={() => setBulk('unassign')}>
+                  {`รับคืน (${selected.size})`}
+                </button>
+                <button type="button" className={secondaryButton} disabled={selected.size === 0} onClick={() => setSelected(new Set())}>
+                  ล้างที่เลือก
+                </button>
+              </>
+            )}
+            <Link to="/assets/import" className={secondaryButton}>
+              นำเข้าจาก Excel
+            </Link>
+            <Link to="/assets/new" className={primaryButton}>
+              เพิ่มทรัพย์สิน
+            </Link>
+          </>
         }
       />
       <AssetFilters values={filters} onChange={changeFilter} />
@@ -90,6 +171,9 @@ export function AssetsListPage() {
         error={list.error}
         onRowClick={(row) => navigate(`/assets/${row.id}`)}
       />
+      {bulk && (
+        <BulkActionDialog kind={bulk} assetIds={[...selected]} onClose={() => setBulk(null)} onDone={keepOnlyNotDone} />
+      )}
       {list.data && <Pagination page={list.data.page} pageSize={list.data.pageSize} total={list.data.total} onChange={changePage} />}
     </>
   )

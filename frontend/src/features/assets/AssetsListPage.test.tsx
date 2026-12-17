@@ -107,4 +107,29 @@ describe('AssetsListPage', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/assets/new'))
   })
+
+  it('prints QR labels for the selected rows without opening the asset', async () => {
+    const fetchMock = mockFetch((path) =>
+      path.startsWith('/api/v1/reports/qr-labels')
+        ? new Response(new Blob(['%PDF']), { status: 200 })
+        : path.startsWith('/api/v1/assets')
+          ? jsonResponse({ items: [asset], page: 1, pageSize: 20, total: 1 })
+          : jsonResponse({ items: [], page: 1, pageSize: 500, total: 0 }),
+    )
+    URL.createObjectURL = () => 'blob:x'
+    URL.revokeObjectURL = () => {}
+    const user = userEvent.setup()
+
+    renderRoutes(routes, '/assets')
+    await screen.findByText('IT-000001')
+    expect(screen.getByRole('button', { name: /พิมพ์ฉลาก QR/ })).toBeDisabled()
+
+    await user.click(screen.getByRole('checkbox', { name: 'เลือก IT-000001' }))
+    expect(screen.queryByText('หน้ารายละเอียด')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'พิมพ์ฉลาก QR (1)' }))
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).startsWith('/api/v1/reports/qr-labels?format=pdf&assetIds=a1'))).toBe(true),
+    )
+  })
 })

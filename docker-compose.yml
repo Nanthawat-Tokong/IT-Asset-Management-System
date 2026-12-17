@@ -10,11 +10,35 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U itasset -d itasset"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # Catches every email the system sends in development; nothing is delivered to a real address.
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  # Reachable only from the API over the Docker network: deliberately no `ports:`.
+  report-service:
+    build: ./report-service
+    environment:
+      REPORT_TOKEN: dev-report-token-change-me
+      SPRING_PROFILES_ACTIVE: loki
+      LOKI_URL: http://loki:3100/loki/api/v1/push
+      REPORT_DB_URL: jdbc:postgresql://postgres:5432/itasset
+      REPORT_DB_USER: report_ro
+      REPORT_DB_PASSWORD: report_ro_dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+      loki:
+        condition: service_started
 
   loki:
     image: grafana/loki:3.4.2
@@ -32,6 +56,7 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - ./docker/grafana/provisioning:/etc/grafana/provisioning
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards
     depends_on:
       - loki
 

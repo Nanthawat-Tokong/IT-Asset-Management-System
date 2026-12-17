@@ -81,6 +81,34 @@ describe('DepartmentsPage', () => {
     expect(await screen.findByText('ชื่อใหม่')).toBeInTheDocument()
   })
 
+  it('goes back a page after deleting the only row of the last page', async () => {
+    const firstPage = Array.from({ length: 20 }, (_, i) => ({ ...department, id: `d${i}`, code: `C${i}` }))
+    let deleted = false
+    const fetchMock = mockFetch((path, init) => {
+      if (init.method === 'DELETE') {
+        deleted = true
+        return jsonResponse()
+      }
+      if (path.includes('page=2')) {
+        return jsonResponse({ items: deleted ? [] : [{ ...department, id: 'last', code: 'LAST' }], page: 2, pageSize: 20, total: deleted ? 20 : 21 })
+      }
+      return jsonResponse({ items: firstPage, page: 1, pageSize: 20, total: deleted ? 20 : 21 })
+    })
+    const user = userEvent.setup()
+    renderPage(<DepartmentsPage />, '/', fakeAuth('STAFF'))
+    await screen.findByText('C0')
+    await user.click(screen.getByRole('button', { name: 'ถัดไป' }))
+    await screen.findByText('LAST')
+
+    await user.click(screen.getByRole('button', { name: 'ลบ' }))
+    await user.click(screen.getByRole('button', { name: 'ยืนยันการลบ' }))
+
+    expect(await screen.findByText('C0')).toBeInTheDocument()
+    expect(screen.queryByText('LAST')).not.toBeInTheDocument()
+    const lastList = fetchMock.mock.calls.filter(([, init]) => !init?.method || init.method === 'GET').at(-1)
+    expect(String(lastList?.[0])).toContain('page=1')
+  })
+
   it('shows conflict toast when delete is refused', async () => {
     mockFetch((_path, init) => (init.method === 'DELETE' ? problem(409, IN_USE) : jsonResponse(page)))
     const user = userEvent.setup()
