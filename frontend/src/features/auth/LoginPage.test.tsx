@@ -60,6 +60,19 @@ describe('LoginPage', () => {
     expect(screen.getByText('กรุณากรอกรหัสผ่าน')).toBeInTheDocument()
   })
 
+  it('lets the user see the password they typed', async () => {
+    mockFetch(() => problem(401, 'กรุณาเข้าสู่ระบบ'))
+    renderLogin()
+    const user = userEvent.setup()
+    const password = await screen.findByLabelText('รหัสผ่าน')
+    await user.type(password, 'P@ssw0rd!')
+
+    await user.click(screen.getByRole('button', { name: 'แสดงรหัสผ่าน' }))
+
+    expect(password).toHaveAttribute('type', 'text')
+    expect(password).toHaveValue('P@ssw0rd!')
+  })
+
   it('goes to the requested page after signing in', async () => {
     mockFetch((path) => (path.endsWith('/auth/refresh') ? problem(401, 'x') : jsonResponse(session)))
     const router = renderLogin('/login?next=%2Fmaster%2Fvendors')

@@ -5,6 +5,7 @@ import { Navigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
 import { useAuth } from '../../auth/useAuth'
 import { Field } from '../../components/Field'
+import { PasswordInput } from '../../components/PasswordInput'
 import { Spinner } from '../../components/Spinner'
 import { inputClass, primaryButton } from '../../components/styles'
 import { homePathFor } from '../../layout/nav'
@@ -58,7 +59,7 @@ export function LoginPage() {
           <input className={inputClass} autoComplete="username" autoFocus {...register('username')} />
         </Field>
         <Field label="รหัสผ่าน" error={errors.password?.message}>
-          <input className={inputClass} type="password" autoComplete="current-password" {...register('password')} />
+          <PasswordInput autoComplete="current-password" {...register('password')} />
         </Field>
         <button type="submit" className={`${primaryButton} w-full`} disabled={isSubmitting}>
           เข้าสู่ระบบ
