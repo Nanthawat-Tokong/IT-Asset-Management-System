@@ -1,20 +1,168 @@
 # ระบบจัดการวัสดุและครุภัณฑ์ไอที (IT Asset Management System)
 
-ระบบทะเบียนทรัพย์สินไอทีแบบรวมศูนย์ผ่านเว็บ สำหรับหน่วยงานที่ต้องคุมครุภัณฑ์ตามระเบียบพัสดุ
+ระบบเว็บสำหรับเก็บทะเบียนครุภัณฑ์ไอทีของหน่วยงานไว้ที่เดียว ใช้ติดตามว่าเครื่องไหนอยู่ที่ใคร ยืม-คืน ส่งซ่อม ตรวจนับประจำปี และออกรายงานตามระเบียบพัสดุ
 
-| โมดูล | ทำอะไรได้ |
+**อ่านอะไรก่อนดี**
+
+| ถ้าคุณอยากจะ... | ไปที่ |
 |---|---|
-| เข้าสู่ระบบและสิทธิ์ | 3 บทบาท (ผู้ดูแลระบบ เจ้าหน้าที่ ผู้ใช้ทั่วไป), บังคับเปลี่ยนรหัสผ่าน, จำกัดการเข้าสู่ระบบถี่เกินไป, เข้าสู่ระบบด้วยบัญชีขององค์กร (LDAP / Active Directory) ได้ถ้าเปิดใช้ |
+| เปิดระบบในเครื่องตัวเอง | [เริ่มใช้งานใน 3 ขั้นตอน](#เริ่มใช้งานใน-3-ขั้นตอน) ด้านล่าง |
+| รู้วิธีใช้หน้าเว็บ (มีภาพหน้าจอ) | [คู่มือการใช้งาน](docs/manual/README.md) |
+| ทดสอบระบบ | [วิธีทดสอบ](#วิธีทดสอบ) ด้านล่าง |
+| ติดตั้งบนเซิร์ฟเวอร์จริง | [docs/DEPLOY.md](docs/DEPLOY.md) |
+
+## ระบบทำอะไรได้บ้าง
+
+| ส่วนของระบบ | ทำอะไรได้ |
+|---|---|
+| เข้าสู่ระบบและสิทธิ์ | แบ่งผู้ใช้ 3 บทบาท (ผู้ดูแลระบบ เจ้าหน้าที่ ผู้ใช้ทั่วไป), บังคับเปลี่ยนรหัสผ่านครั้งแรก, กันการเดารหัสผ่าน, ใช้บัญชีขององค์กร (LDAP / Active Directory) ได้ถ้าเปิดใช้ |
 | ข้อมูลหลัก | หมวดหมู่ สถานที่ หน่วยงาน ผู้ขาย สัญญา |
-| ทะเบียนทรัพย์สิน | เลขครุภัณฑ์ภาครัฐ, อ่าน QR ของผู้ขาย (อ่านไม่ได้จะแสดงข้อความดิบให้จับคู่เอง), License Key เข้ารหัสและซ่อนไว้, นำเข้าทะเบียนเดิมจาก Excel, แนบรูปภาพและเอกสาร |
-| การเคลื่อนไหว | มอบหมาย ย้าย คืน, ประวัติการเคลื่อนไหว |
-| ยืม-คืน | ผู้ใช้ขอยืม เจ้าหน้าที่อนุมัติ/ปฏิเสธ/รับคืน |
+| ทะเบียนทรัพย์สิน | เลขครุภัณฑ์ภาครัฐ, อ่าน QR ที่ติดมากับเครื่อง (อ่านไม่ออกจะแสดงข้อความดิบให้จับคู่เอง), เก็บ License Key แบบเข้ารหัส, นำเข้าทะเบียนเดิมจาก Excel, แนบรูปและเอกสาร |
+| การเคลื่อนไหว | มอบให้ผู้ใช้ ย้ายสถานที่ รับคืน และดูประวัติย้อนหลัง |
+| ยืม-คืน | ผู้ใช้ขอยืม เจ้าหน้าที่อนุมัติหรือปฏิเสธ แล้วรับคืน |
 | ซ่อมบำรุง | แจ้งซ่อม ส่งผู้ขาย ปิดงาน และงานบำรุงรักษาตามรอบ |
-| จำหน่ายและค่าเสื่อม | จำหน่ายทรัพย์สิน, ค่าเสื่อมราคารายปีงบประมาณ |
-| แจ้งเตือน | แจ้งเตือนในระบบ และสรุปรายวันทางอีเมล (ประกัน/ไลเซนส์ใกล้หมด, ค้างคืน, ถึงรอบบำรุงรักษา) |
-| รายงาน | 8 รายงาน PDF/Excel ผ่าน report-service (JasperReports) และหน้า Dashboard |
-| ตรวจนับ | เปิดรอบตรวจนับ สแกน QR ด้วยกล้องมือถือ (สแกนตอนไม่มีสัญญาณได้ แล้วส่งเองเมื่อกลับมาออนไลน์) ปิดรอบ และรายงานผล |
-| Audit Log | บันทึกทุกการแก้ไข โดยไม่เก็บ License Key |
+| จำหน่ายและค่าเสื่อม | จำหน่ายทรัพย์สิน และคิดค่าเสื่อมราคารายปีงบประมาณ |
+| แจ้งเตือน | แจ้งในระบบ และส่งอีเมลสรุปทุกวัน (ประกันหรือไลเซนส์ใกล้หมด, ยืมเกินกำหนด, ถึงรอบบำรุงรักษา) |
+| รายงาน | 8 รายงานเป็น PDF/Excel และหน้า Dashboard |
+| ตรวจนับ | เปิดรอบตรวจนับ สแกน QR ด้วยกล้องมือถือ (ไม่มีสัญญาณก็สแกนได้ ระบบส่งให้เองเมื่อกลับมาออนไลน์) ปิดรอบ และออกรายงานผล |
+| ประวัติการแก้ไข (Audit Log) | บันทึกว่าใครแก้อะไรเมื่อไร ยกเว้น License Key ที่ไม่ถูกบันทึก |
+
+## เริ่มใช้งานใน 3 ขั้นตอน
+
+### 1. ติดตั้งโปรแกรม (ทำครั้งเดียว)
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ใช้ Linux containers)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) ตามเวอร์ชันใน `global.json`
+- [Node.js 22](https://nodejs.org/)
+
+ถ้าติดตั้งแล้วพิมพ์ `dotnet` ไม่เจอ ให้ปิดแล้วเปิด VS Code หรือ terminal ใหม่
+
+### 2. เปิด Docker Desktop
+
+เปิดโปรแกรม Docker Desktop แล้วรอจนขึ้นว่าพร้อมใช้งาน ถ้าไม่เปิด ขั้นที่ 3 จะขึ้น error
+
+### 3. สั่งเปิดระบบ
+
+เปิด terminal ที่โฟลเดอร์โปรเจกต์ แล้วพิมพ์
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1
+```
+
+คำสั่งนี้เปิดทุกอย่างให้ครั้งเดียว ทั้งฐานข้อมูล ระบบรายงาน ระบบอีเมลจำลอง API และหน้าเว็บ ครั้งแรกอาจใช้เวลาหลายนาที เมื่อขึ้นว่า `Everything is running.` ให้เปิดเบราว์เซอร์ไปที่ **http://localhost:5173**
+
+**ปิดระบบ:** `powershell -ExecutionPolicy Bypass -File scripts\dev-down.ps1` (ข้อมูลยังอยู่ เปิดใหม่ก็เจอเหมือนเดิม)
+
+ใช้ macOS หรือ Linux ให้ใช้ `bash scripts/dev-up.sh` และ `bash scripts/dev-down.sh` แทน
+
+ถ้าติดปัญหา ดูขั้นตอนทีละคำสั่งและวิธีแก้ใน [docs/RUN-LOCAL.md](docs/RUN-LOCAL.md)
+
+### บัญชีสำหรับทดลอง
+
+ทุกบัญชีใช้รหัสผ่าน `P@ssw0rd!` และมีเฉพาะตอนรันในเครื่อง (โหมด Development) ใช้กับเซิร์ฟเวอร์จริงไม่ได้
+
+| ชื่อผู้ใช้ | บทบาท | เห็นอะไรบ้าง |
+|---|---|---|
+| `admin` | ผู้ดูแลระบบ | ทุกหน้า รวมถึงจัดการผู้ใช้ การตั้งค่า และประวัติการใช้งานระบบ |
+| `staff` | เจ้าหน้าที่ | ทรัพย์สิน ข้อมูลหลัก ยืม-คืน ซ่อม จำหน่าย รายงาน ตรวจนับ |
+| `user` | ผู้ใช้ทั่วไป | ทรัพย์สินของฉัน คำขอยืม และแจ้งซ่อม |
+
+ถ้ากรอกรหัสผ่านผิด 5 ครั้ง บัญชีจะถูกล็อก 15 นาที และถ้า login ถี่เกินไประบบจะตอบ "เรียกใช้งานบ่อยเกินไป" (รหัส `429`) ให้รอสักครู่แล้วลองใหม่
+
+### ที่อยู่ของแต่ละส่วน
+
+| ส่วน | ที่อยู่ | ใช้ทำอะไร |
+|---|---|---|
+| **หน้าเว็บ** | http://localhost:5173 | ใช้งานระบบตามปกติ |
+| API | http://localhost:5080 | ที่หน้าเว็บและ Postman เรียกใช้ |
+| Swagger | http://localhost:5080/swagger | ดูรายการ API ทั้งหมดและลองเรียกจากเบราว์เซอร์ |
+| MailHog | http://localhost:8025 | อีเมลทุกฉบับที่ระบบส่งจะมาอยู่ที่นี่ ไม่ได้ส่งออกไปจริง |
+| Grafana | http://localhost:3000 | ดู log ของระบบ |
+| Loki | http://localhost:3100 | ที่เก็บ log (Grafana อ่านจากที่นี่) |
+| report-service | http://127.0.0.1:8081 | ระบบสร้างรายงาน เปิดให้เฉพาะเครื่องนี้ |
+| PostgreSQL | `localhost:5432` | ฐานข้อมูล: db `itasset`, user `itasset`, password `itasset_dev` |
+
+## วิธีทดสอบ
+
+มี 4 แบบ เลือกตามสิ่งที่อยากตรวจ
+
+| แบบ | ตรวจอะไร | ต้องเปิดระบบไว้ไหม |
+|---|---|---|
+| [ทดสอบหน้าเว็บด้วยมือ](#1-ทดสอบหน้าเว็บด้วยมือ) | ผู้ใช้กดใช้งานได้จริงไหม | ต้องเปิด |
+| [ทดสอบ API ด้วย Postman](#2-ทดสอบ-api-ด้วย-postman) | API ตอบถูกไหม สิทธิ์ถูกไหม | ต้องเปิด |
+| [ทดสอบทั้งระบบอัตโนมัติ](#3-ทดสอบทั้งระบบอัตโนมัติ-smoke-test) | การทำงานหลักครบวงจร | ต้องเปิด |
+| [รันเทสต์ของโค้ด](#4-รันเทสต์ของโค้ด) | โค้ดทุกส่วนทำงานตามที่ออกแบบ | ต้องปิด API ก่อน |
+
+### 1. ทดสอบหน้าเว็บด้วยมือ
+
+ใช้ [docs/UAT.md](docs/UAT.md) ซึ่งมี 43 กรณีทดสอบ แต่ละข้อบอกว่าต้องเข้าด้วยบัญชีไหน กดอะไร และควรเห็นอะไร ท้ายไฟล์มีแบบประเมินความพึงพอใจ
+
+### 2. ทดสอบ API ด้วย Postman
+
+ไฟล์ที่ต้องใช้อยู่ใน [docs/postman/](docs/postman/) มี request ให้ 95 ตัว แบ่งเป็น 18 โฟลเดอร์ตามส่วนของระบบ
+
+**ตั้งค่า (ครั้งเดียว)**
+
+1. เปิด Postman กด **Import** แล้วลาก 2 ไฟล์นี้เข้าไป
+   - `docs/postman/itasset.postman_collection.json` (request ทั้งหมด)
+   - `docs/postman/itasset-dev.postman_environment.json` (ค่าตั้งต้น เช่น ที่อยู่ API ชื่อผู้ใช้ รหัสผ่าน)
+2. มุมขวาบน เปลี่ยน environment เป็น **IT Asset - Development**
+
+**เริ่มทดสอบ**
+
+1. เปิดโฟลเดอร์ **Health** แล้วกด **Send** ถ้าได้ `200` แปลว่าต่อ API ได้แล้ว
+2. เลือก request อื่นแล้วกด Send ได้เลย **ไม่ต้อง login เอง** collection จะ login ด้วย `username` และ `password` ใน environment ให้อัตโนมัติ และ login ใหม่เองเมื่อ token หมดอายุ
+
+**ทดสอบในฐานะผู้ใช้คนอื่น**
+
+แก้ค่า `username` ใน environment เป็น `staff` หรือ `user` แล้วลบค่าในช่อง `accessToken` ทิ้ง ครั้งถัดไประบบจะ login ด้วยชื่อใหม่ วิธีนี้ใช้ตรวจสิทธิ์ได้ เช่น `user` เรียก API ที่เป็นของผู้ดูแลต้องได้ `403`
+
+**request ที่ต้องใส่ id** (เช่น ดูหรือแก้ทรัพย์สินทีละรายการ)
+
+id ที่ติดมากับไฟล์เป็นค่าตัวอย่าง ใช้กับฐานข้อมูลของคุณไม่ได้ ให้เรียก request ที่ดึงรายการก่อน copy ค่า `id` จากผลลัพธ์ แล้วนำไปใส่ในแท็บ **Params** ของ request นั้น
+
+**รหัสผลลัพธ์ที่เจอบ่อย**
+
+| รหัส | ความหมาย |
+|---|---|
+| `200`, `201`, `204` | สำเร็จ |
+| `400` | ข้อมูลที่ส่งไปไม่ครบหรือไม่ถูกต้อง ดูรายละเอียดในผลลัพธ์ |
+| `401` | ยังไม่ได้ login หรือ token หมดอายุ ลองลบ `accessToken` แล้วส่งใหม่ |
+| `403` | บัญชีนี้ไม่มีสิทธิ์ |
+| `404` | ไม่พบข้อมูล มักเกิดจาก id ไม่ถูกต้อง |
+| `429` | login ถี่เกินไป รอสักครู่ |
+
+**เมื่อเพิ่ม API ใหม่:** เพิ่มเฉพาะ request ใหม่ลงใน collection เดิม อย่าสร้าง collection ใหม่ทั้งไฟล์ เพราะจะเขียนทับค่าตัวอย่างที่ปรับไว้แล้ว ดึงรายละเอียดของ API ล่าสุดได้จาก http://localhost:5080/openapi/v1.json
+
+### 3. ทดสอบทั้งระบบอัตโนมัติ (smoke test)
+
+สคริปต์นี้ลองใช้งานจริงตั้งแต่ login, ย้ายทรัพย์สิน, สร้างรายงานครบ 8 ตัว, ตรวจนับ จนถึงส่งอีเมล
+
+```bash
+bash scripts/smoke.sh
+```
+
+### 4. รันเทสต์ของโค้ด
+
+ต้องเปิด Docker Desktop ไว้ (เทสต์สร้างฐานข้อมูลชั่วคราวเอง) และ **ต้องปิด API ก่อน** เพราะ API ที่รันอยู่ล็อกไฟล์ไว้ ปิดได้ด้วย `scripts\dev-down.ps1`
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\test.ps1
+```
+
+สคริปต์รันเทสต์ทั้ง 3 ส่วน คือ backend, frontend และ report-service (ส่วน report-service รันใน Docker จึงไม่ต้องติดตั้ง Java) ผลการทดสอบล่าสุดสรุปไว้ใน [docs/TEST-REPORT.md](docs/TEST-REPORT.md)
+
+ทุกครั้งที่ push ขึ้น GitHub ระบบ CI (`.github/workflows/ci.yml`) จะรันเทสต์ทั้ง 3 ส่วนบน Linux, ตรวจแพ็กเกจที่มีช่องโหว่, build อิมเมจสำหรับใช้งานจริง และ build/เทสต์บน Windows ให้อัตโนมัติ
+
+## ดู log เมื่อมีปัญหา
+
+1. เปิด Grafana (http://localhost:3000) ไปที่เมนู **Explore** แล้วเลือก **Loki**
+2. ค้นด้วย `{app="itasset-api"}`
+3. ถ้าหน้าเว็บแจ้งรหัสอ้างอิง หรือ API ตอบ `traceId` มา ให้ค้นด้วย `{app="itasset-api"} |= "<traceId>"` เพื่อหาเฉพาะเหตุการณ์นั้น
+
+มี Dashboard สำเร็จรูปชื่อ **IT Asset Operations** ให้ดูภาพรวมด้วย
+
+## เอกสารอื่น ๆ
 
 | เอกสาร | ที่อยู่ |
 |---|---|
@@ -25,87 +173,16 @@
 | ER Diagram และคำอธิบายตาราง | [docs/er-diagram/README.md](docs/er-diagram/README.md) |
 | การติดตั้งใช้งานจริง | [docs/DEPLOY.md](docs/DEPLOY.md) |
 | เอกสารออกแบบ | [docs/superpowers/specs/2026-11-18-it-asset-management-design.md](docs/superpowers/specs/2026-11-18-it-asset-management-design.md) |
+| สิ่งที่ต้องให้คนตรวจเอง (กล้องมือถือจริง, อีเมลขององค์กร, กฎค่าเสื่อมกับฝ่ายการเงิน ฯลฯ) | [docs/overnight/OWNER-CHECKLIST.md](docs/overnight/OWNER-CHECKLIST.md) |
 
-## สิ่งที่ต้องติดตั้ง
+## สำหรับผู้ติดตั้งบนเซิร์ฟเวอร์จริง
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ใช้ Linux containers) และต้องเปิดโปรแกรมไว้
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) ตามเวอร์ชันใน `global.json`
-- [Node.js 22](https://nodejs.org/)
+ชุดไฟล์ติดตั้ง (HTTPS, การเก็บรหัสลับ, backup) และขั้นตอนทั้งหมดอยู่ใน [docs/DEPLOY.md](docs/DEPLOY.md) ข้อควรรู้:
 
-ถ้า terminal หาคำสั่ง `dotnet` ไม่เจอหลังติดตั้ง ให้ปิดแล้วเปิด VS Code หรือ terminal ใหม่
+- ห้ามใช้ค่าจาก `appsettings.Development.json` บนเซิร์ฟเวอร์จริง
+- ต้องเปิดผ่าน HTTPS เพราะ cookie ที่ใช้ต่ออายุการ login ตั้งค่า `Secure` ไว้ ถ้าเป็น HTTP ผู้ใช้จะหลุดจากระบบ
 
-## เริ่มระบบ
-
-คำสั่งเดียว เปิดทุกอย่าง (ฐานข้อมูล, report-service, MailHog, API และหน้าเว็บ)
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1
-```
-
-ปิดระบบด้วย `powershell -ExecutionPolicy Bypass -File scripts\dev-down.ps1` (ข้อมูลยังอยู่) บน macOS/Linux ใช้ `bash scripts/dev-up.sh` และ `bash scripts/dev-down.sh`
-
-รายละเอียด ขั้นตอนทีละคำสั่ง และวิธีแก้ปัญหาที่พบบ่อยอยู่ใน [docs/RUN-LOCAL.md](docs/RUN-LOCAL.md)
-
-| บริการ | ที่อยู่ |
-|---|---|
-| แอป | http://localhost:5173 |
-| API | http://localhost:5080 |
-| Swagger | http://localhost:5080/swagger |
-| MailHog (อีเมลทุกฉบับที่ระบบส่งจะมาอยู่ที่นี่) | http://localhost:8025 |
-| Grafana (ดู log) | http://localhost:3000 |
-| Loki | http://localhost:3100 |
-| report-service (เปิดเฉพาะเครื่องนี้ ผ่าน `docker-compose.dev-ports.yml`) | http://127.0.0.1:8081 |
-| PostgreSQL | `localhost:5432` (db `itasset`, user `itasset`, password `itasset_dev`) |
-
-## บัญชีสำหรับพัฒนา
-
-ทุกบัญชีใช้รหัสผ่าน `P@ssw0rd!` และมีเฉพาะในโหมด Development
-
-| ชื่อผู้ใช้ | บทบาท | เข้าถึงได้ |
-|---|---|---|
-| `admin` | ผู้ดูแลระบบ | ทุกหน้า รวมผู้ใช้งาน การตั้งค่า และประวัติการใช้งานระบบ |
-| `staff` | เจ้าหน้าที่ | ทรัพย์สิน ข้อมูลหลัก ยืม-คืน ซ่อม จำหน่าย รายงาน ตรวจนับ |
-| `user` | ผู้ใช้ทั่วไป | ทรัพย์สินของฉัน คำขอยืม และแจ้งซ่อม |
-
-## รันเทสต์
-
-ต้องเปิด Docker Desktop ไว้ เพราะเทสต์สร้างฐานข้อมูลชั่วคราวเอง และต้องปิด API ก่อน (API ที่รันอยู่ล็อกไฟล์ DLL)
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\test.ps1
-```
-
-สคริปต์รันเทสต์ backend, frontend และ report-service (JUnit รันในคอนเทนเนอร์ Maven จึงไม่ต้องติดตั้ง Java)
-
-ทุกครั้งที่ push ขึ้น GitHub จะมี CI (`.github/workflows/ci.yml`) รันเทสต์ทั้ง 3 ชุดบน Linux, ตรวจแพ็กเกจที่มีช่องโหว่, build อิมเมจ production และ build/เทสต์บน Windows (checkout แบบ CRLF) ให้อัตโนมัติ
-
-ทดสอบระบบที่รันอยู่ทั้งระบบ (login, การเคลื่อนไหว, รายงานครบ 8 ตัวผ่าน report-service จริง, ตรวจนับ, อีเมล)
-
-```bash
-bash scripts/smoke.sh
-```
-
-## ทดสอบ API ด้วย Postman
-
-1. Import `docs/postman/itasset.postman_collection.json`
-2. Import `docs/postman/itasset-dev.postman_environment.json` แล้วเลือก environment นี้
-3. เรียก request ใดก็ได้ collection จะเข้าสู่ระบบด้วย `username` และ `password` ใน environment ให้เอง
-
-เมื่อ API เปลี่ยน ให้รัน API แล้วสร้าง collection ใหม่
-
-```bash
-curl -s http://localhost:5080/openapi/v1.json -o docs/postman/openapi.json
-npx -y openapi-to-postmanv2@4 -s docs/postman/openapi.json -o docs/postman/itasset.postman_collection.json -p -O folderStrategy=Tags,enableOptionalParameters=false
-node scripts/postman-postprocess.mjs docs/postman/itasset.postman_collection.json
-```
-
-## ดู log
-
-เปิด Grafana เมนู Explore เลือก Loki แล้วค้นด้วย `{app="itasset-api"}` ถ้าหน้าจอแจ้งรหัสอ้างอิงหรือ API ตอบ `traceId` ให้ค้นด้วย `{app="itasset-api"} |= "<traceId>"` และมี Dashboard สำเร็จรูปชื่อ IT Asset Operations
-
-## ใช้งานจริง
-
-ชุดไฟล์สำหรับติดตั้งบนเซิร์ฟเวอร์ (HTTPS, secret, backup) และขั้นตอนอยู่ใน [docs/DEPLOY.md](docs/DEPLOY.md) อย่าใช้ค่าจาก `appsettings.Development.json`
+ค่าที่ต้องตั้งผ่านตัวแปรสภาพแวดล้อม (environment variables):
 
 | ตัวแปร | ความหมาย |
 |---|---|
@@ -129,9 +206,3 @@ node scripts/postman-postprocess.mjs docs/postman/itasset.postman_collection.jso
 | `Alerts__RunHour` | ชั่วโมงเริ่มต้นของการสแกนแจ้งเตือนรายวัน (เวลาไทย) ถ้ายังไม่ได้ตั้งในหน้าการตั้งค่า |
 
 report-service ใช้ `REPORT_TOKEN`, `REPORT_DB_URL`, `REPORT_DB_USER` (ค่าเริ่มต้น `report_ro`) และ `REPORT_DB_PASSWORD` โดย role `report_ro` อ่านได้อย่างเดียว และอ่านรหัสผ่าน token, Audit Log และ License Key ไม่ได้
-
-ต้องให้บริการผ่าน HTTPS เพราะ cookie ของ refresh token ตั้งค่า `Secure` ไว้
-
-## สิ่งที่ต้องให้คนตรวจ
-
-รายการที่ระบบอัตโนมัติตรวจเองไม่ได้ (กล้องมือถือจริง, SMTP ขององค์กร, กฎค่าเสื่อมกับฝ่ายการเงิน ฯลฯ) อยู่ใน [docs/overnight/OWNER-CHECKLIST.md](docs/overnight/OWNER-CHECKLIST.md)
