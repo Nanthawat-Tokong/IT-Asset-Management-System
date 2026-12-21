@@ -1,13 +1,13 @@
 # ER Diagram
 
-ฐานข้อมูล PostgreSQL ของระบบจัดการวัสดุและครุภัณฑ์ไอที มี 18 ตาราง 1 view และคีย์นอก (foreign key) 36 คู่ แผนภาพสร้างจาก schema จริงของระบบ (`backend/ItAsset.Api/Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs`) แบ่งเป็น 5 ภาพ
+ฐานข้อมูล PostgreSQL ของระบบจัดการวัสดุและครุภัณฑ์ไอที มี 19 ตาราง 1 view และคีย์นอก (foreign key) 37 คู่ แผนภาพสร้างจาก schema จริงของระบบ (`backend/ItAsset.Api/Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs`) แบ่งเป็น 5 ภาพ
 
 | แผนภาพ | เนื้อหา | ตารางที่แสดงรายละเอียด |
 |---|---|---|
 | [1](#1-ภาพรวม) | ภาพรวม | ทุกตาราง แสดงเฉพาะชื่อและความสัมพันธ์ |
 | [2](#2-ข้อมูลหลักและทะเบียนทรัพย์สิน) | ข้อมูลหลักและทะเบียนทรัพย์สิน | departments, users, locations, asset_categories, vendors, contracts, assets |
 | [3](#3-ความเคลื่อนไหวและการยืม-คืน) | ความเคลื่อนไหวและการยืม-คืน | loan_requests, asset_movements |
-| [4](#4-งานซ่อม-การจำหน่าย-ไฟล์แนบ-และค่าเสื่อมราคา) | งานซ่อม การจำหน่าย ไฟล์แนบ และค่าเสื่อมราคา | maintenance_records, disposals, asset_attachments, v_asset_depreciation |
+| [4](#4-งานซ่อม-การจำหน่าย-ไฟล์แนบ-และค่าเสื่อมราคา) | งานซ่อม การจำหน่าย ไฟล์แนบ และค่าเสื่อมราคา | maintenance_records, disposals, asset_attachments, asset_attachment_contents, v_asset_depreciation |
 | [5](#5-การตรวจนับ-การแจ้งเตือน-และข้อมูลระบบ) | การตรวจนับ การแจ้งเตือน และข้อมูลระบบ | stock_counts, stock_count_items, notifications, refresh_tokens, audit_logs, system_settings |
 
 ## สัญลักษณ์ที่ใช้
@@ -54,7 +54,8 @@
 | vendors | ผู้ขาย | ชื่อ รหัส เบอร์ Service Desk และอีเมลของผู้ขาย |
 | contracts | สัญญา | สัญญาซื้อหรือบำรุงรักษากับผู้ขาย พร้อมวันเริ่มและวันสิ้นสุด |
 | assets | ทรัพย์สิน | ทะเบียนทรัพย์สิน รหัส เลขครุภัณฑ์ ข้อมูลเครื่อง การซื้อ ประกัน License Key ผู้ถือ สถานที่ และสถานะ |
-| asset_attachments | ไฟล์แนบทรัพย์สิน | ชื่อ ชนิด และขนาดของรูปภาพหรือ PDF ตัวไฟล์เก็บในโฟลเดอร์ของเซิร์ฟเวอร์ตาม storage_key ไม่ได้อยู่ในฐานข้อมูล |
+| asset_attachments | ไฟล์แนบทรัพย์สิน | ชื่อ ชนิด และขนาดของรูปภาพหรือ PDF ตัวไฟล์อยู่ในตาราง asset_attachment_contents ส่วน storage_key มีค่าเฉพาะไฟล์รุ่นเก่าที่ยังไม่ได้ย้ายจากโฟลเดอร์ |
+| asset_attachment_contents | ตัวไฟล์แนบ | เนื้อไฟล์รูปภาพหรือ PDF แยกตารางเพื่อให้การดูรายการไฟล์ไม่ต้องโหลดตัวไฟล์ |
 | asset_movements | ความเคลื่อนไหวทรัพย์สิน | ทุกการมอบหมาย คืนเข้าคลัง โอนย้าย ให้ยืม และรับคืน พร้อมผู้ถือ สถานที่ และหน่วยงานก่อนและหลัง |
 | loan_requests | คำขอยืม | คำขอยืมอุปกรณ์ตามประเภท การอนุมัติหรือปฏิเสธ และการคืน |
 | maintenance_records | งานซ่อมและบำรุงรักษา | งานแจ้งซ่อมและการบำรุงรักษาเชิงป้องกัน สถานะงาน ผลการซ่อม และค่าใช้จ่าย |
@@ -130,6 +131,7 @@ asset_movements เป็นประวัติที่เพิ่มอย�
 | disposals.asset_id | assets | บังคับ และห้ามซ้ำ | ทรัพย์สินหนึ่งรายการจำหน่ายได้ครั้งเดียว (หนึ่งต่อศูนย์หรือหนึ่ง) |
 | disposals.performed_by | users | บังคับ | ผู้บันทึกการจำหน่าย |
 | asset_attachments.asset_id | assets | บังคับ | ทรัพย์สินเจ้าของไฟล์ |
+| asset_attachment_contents.attachment_id | asset_attachments | บังคับ | ไฟล์แนบเจ้าของเนื้อไฟล์ หนึ่งต่อหนึ่ง |
 | v_asset_depreciation.asset_id | assets | view | ค่าเสื่อมราคาของทรัพย์สิน หนึ่งแถวต่อหนึ่งปีงบประมาณ |
 
 v_asset_depreciation ไม่ได้เก็บข้อมูลเอง ทุกครั้งที่อ่านจะคำนวณจาก assets (ราคาและวันที่ซื้อ), asset_categories (อายุการใช้งาน) และ disposals (วันที่จำหน่าย) วิธีคำนวณ:

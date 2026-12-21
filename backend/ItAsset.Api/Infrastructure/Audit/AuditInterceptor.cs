@@ -1,6 +1,7 @@
 using System.Text.Json;
 using ItAsset.Api.Infrastructure.Auth;
 using ItAsset.Api.Infrastructure.Http;
+using ItAsset.Api.Modules.Attachments;
 using ItAsset.Api.Modules.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -18,7 +19,8 @@ public sealed class AuditInterceptor(TimeProvider timeProvider, ICurrentUser cur
     private static readonly HashSet<string> IgnoredProperties =
         ["FailedLoginCount", "LockedUntil", "UpdatedAt", "UpdatedBy", "RowVersion"];
 
-    private static readonly HashSet<Type> IgnoredEntities = [typeof(AuditLog), typeof(RefreshToken)];
+    // The bytes of a file are never copied into the audit log; its AssetAttachment row is audited.
+    private static readonly HashSet<Type> IgnoredEntities = [typeof(AuditLog), typeof(RefreshToken), typeof(AttachmentContent)];
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {

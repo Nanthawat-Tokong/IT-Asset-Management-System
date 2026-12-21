@@ -69,7 +69,7 @@ bash verify.sh https://itasset.example.go.th '<ADMIN_INITIAL_PASSWORD>'
 
 ## 5. Backup และการกู้คืน
 
-- บริการ `backup` เขียนไฟล์ `deploy/backups/itasset-YYYYMMDD-HHMM.dump` (ฐานข้อมูล) และ `attachments-YYYYMMDD-HHMM.tar.gz` (รูปภาพและเอกสารที่แนบ) วันละครั้ง และลบไฟล์ที่เก่ากว่า `BACKUP_KEEP_DAYS` วัน
+- บริการ `backup` เขียนไฟล์ `deploy/backups/itasset-YYYYMMDD-HHMM.dump` วันละครั้ง ไฟล์เดียวมีทั้งข้อมูลและรูปภาพ/เอกสารที่แนบ (เก็บใน PostgreSQL) และลบไฟล์ที่เก่ากว่า `BACKUP_KEEP_DAYS` วัน
 - ควรคัดลอกโฟลเดอร์ `deploy/backups/` ไปเก็บนอกเซิร์ฟเวอร์ด้วย
 - ไฟล์ backup ไม่มีกุญแจของ License Key ต้องเก็บ `deploy/.env` แยกไว้ด้วยเสมอ
 
@@ -87,10 +87,11 @@ docker compose exec -T backup pg_restore -d itasset --clean --if-exists --no-own
 docker compose start api report-service
 ```
 
-กู้คืนไฟล์แนบ (ใช้ชุดวันเดียวกับฐานข้อมูล):
+ถ้ากู้คืนจาก backup รุ่นเก่าที่มีไฟล์ `attachments-*.tar.gz` คู่กัน ให้แตกไฟล์แนบลงโฟลเดอร์เดิม แล้วเปิด API ใหม่ ระบบจะย้ายไฟล์เข้าฐานข้อมูลให้เอง:
 
 ```bash
 docker compose run --rm -v "$PWD/backups:/backups:ro" --entrypoint sh api -c 'tar -xzf /backups/<ไฟล์>.tar.gz -C /data/attachments'
+docker compose restart api
 ```
 
 ## 6. อัปเดตเวอร์ชัน

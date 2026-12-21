@@ -1,6 +1,6 @@
 @startuml 1-overview
 !include style.iuml
-title ER Diagram ภาพที่ 1: ภาพรวมฐานข้อมูล (18 ตาราง 1 view)
+title ER Diagram ภาพที่ 1: ภาพรวมฐานข้อมูล (19 ตาราง 1 view)
 left to right direction
 
 entity "departments\nหน่วยงาน" as departments
@@ -12,6 +12,7 @@ entity "contracts\nสัญญา" as contracts
 
 entity "assets\nทรัพย์สิน" as assets
 entity "asset_attachments\nไฟล์แนบทรัพย์สิน" as asset_attachments
+entity "asset_attachment_contents\nตัวไฟล์แนบ" as asset_attachment_contents
 entity "disposals\nการจำหน่าย" as disposals
 entity "v_asset_depreciation\nค่าเสื่อมราคารายปี" as v_asset_depreciation <<view>>
 
@@ -40,6 +41,7 @@ users |o--o{ assets
 
 ' Asset register
 assets ||--o{ asset_attachments
+asset_attachments ||--o| asset_attachment_contents
 assets ||--o| disposals
 assets ||..o{ v_asset_depreciation
 users ||--o{ disposals

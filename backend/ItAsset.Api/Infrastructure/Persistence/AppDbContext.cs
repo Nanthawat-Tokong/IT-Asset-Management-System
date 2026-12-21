@@ -31,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Contract> Contracts => Set<Contract>();
     public DbSet<Asset> Assets => Set<Asset>();
     public DbSet<ItAsset.Api.Modules.Attachments.AssetAttachment> AssetAttachments => Set<ItAsset.Api.Modules.Attachments.AssetAttachment>();
+    public DbSet<ItAsset.Api.Modules.Attachments.AttachmentContent> AttachmentContents => Set<ItAsset.Api.Modules.Attachments.AttachmentContent>();
     public DbSet<AssetMovement> AssetMovements => Set<AssetMovement>();
     public DbSet<LoanRequest> LoanRequests => Set<LoanRequest>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();

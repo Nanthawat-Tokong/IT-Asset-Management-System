@@ -41,7 +41,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string ConnectionString => _database.GetConnectionString();
 
-    /// <summary>Where uploaded attachments are written during the run; removed afterwards.</summary>
+    /// <summary>The old attachments folder, which only the importer reads; removed afterwards.</summary>
     public string AttachmentsRoot { get; } = Path.Combine(Path.GetTempPath(), $"itasset-attachments-{Guid.NewGuid():N}");
 
     public Task InitializeAsync() => _database.StartAsync();

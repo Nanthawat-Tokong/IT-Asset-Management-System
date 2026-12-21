@@ -64,6 +64,7 @@ services:
       Smtp__Password: ${SMTP_PASSWORD:-}
       # Requests reach the API only through Caddy on the edge network: trust its X-Forwarded-For.
       ForwardedHeaders__KnownNetworks__0: ${EDGE_SUBNET:-172.30.0.0/24}
+      # Files from before they were kept in the database; copied in on start, never written.
       Attachments__Root: /data/attachments
       # Sign-in with the organisation directory (off unless LDAP_ENABLED=true; local accounts always work).
       Ldap__Enabled: ${LDAP_ENABLED:-false}
@@ -119,7 +120,6 @@ services:
     volumes:
       - ./backups:/backups
       - ./backup.sh:/backup.sh:ro
-      - attachments:/attachments:ro
     depends_on:
       postgres:
         condition: service_healthy
