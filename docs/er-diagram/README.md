@@ -1,6 +1,6 @@
 # ER Diagram
 
-ฐานข้อมูล PostgreSQL ของระบบจัดการวัสดุและครุภัณฑ์ไอที มี 19 ตาราง 1 view และคีย์นอก (foreign key) 37 คู่ แผนภาพสร้างจาก schema จริงของระบบ (`backend/ItAsset.Api/Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs`) แบ่งเป็น 5 ภาพ
+ฐานข้อมูล PostgreSQL ของระบบจัดการวัสดุและครุภัณฑ์ไอที มี 19 ตาราง 1 view และคีย์นอก (foreign key) 37 คู่ แผนภาพสร้างจาก schema จริงของระบบ (`backend/ItAsset.Api/Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs`) แบ่งเป็น 5 ภาพ ส่วนรายละเอียดของทุกคอลัมน์ (ชนิดข้อมูล ห้ามว่าง คีย์ และความหมาย) อยู่ใน[พจนานุกรมข้อมูล](../DATA-DICTIONARY.md)
 
 | แผนภาพ | เนื้อหา | ตารางที่แสดงรายละเอียด |
 |---|---|---|

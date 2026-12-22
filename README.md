@@ -187,6 +187,8 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 | กรณีทดสอบ UAT และแบบประเมินความพึงพอใจ | [docs/UAT.md](docs/UAT.md) |
 | Use Case Diagram แยกตามบทบาท | [docs/use-cases/README.md](docs/use-cases/README.md) |
 | ER Diagram และคำอธิบายตาราง | [docs/er-diagram/README.md](docs/er-diagram/README.md) |
+| พจนานุกรมข้อมูล (Data Dictionary) ทุกตารางและคอลัมน์ | [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md) |
+| ที่มาของหน้าตาเว็บ (TailAdmin, MIT) | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | การติดตั้งใช้งานจริง | [docs/DEPLOY.md](docs/DEPLOY.md) |
 | เอกสารออกแบบ | [docs/superpowers/specs/2026-11-18-it-asset-management-design.md](docs/superpowers/specs/2026-11-18-it-asset-management-design.md) |
 | สิ่งที่ต้องให้คนตรวจเอง (กล้องมือถือจริง, อีเมลขององค์กร, กฎค่าเสื่อมกับฝ่ายการเงิน ฯลฯ) | [docs/overnight/OWNER-CHECKLIST.md](docs/overnight/OWNER-CHECKLIST.md) |
