@@ -147,7 +147,7 @@ export function StockCountScanPage() {
         </p>
 
         {offline.waiting > 0 && (
-          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-300 bg-blue-50 p-3 text-sm">
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-brand-300 bg-brand-50 p-3 text-sm">
             <span>{`รอส่ง ${offline.waiting} รายการ (บันทึกไว้ในเครื่อง จะส่งเองเมื่อมีสัญญาณ)`}</span>
             <button type="button" className={linkButton} onClick={() => void offline.flush()}>
               ส่งตอนนี้

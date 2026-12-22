@@ -7,6 +7,7 @@ import { apiFetch } from '../../lib/api'
 import { errorMessage } from '../../lib/forms'
 import { assetStatusLabel } from '../../lib/labels'
 import type { DashboardSummaryDto } from '../../types/api'
+import { cardClass } from '../../components/styles'
 
 const COLORS = ['#1d4ed8', '#15803d', '#b45309', '#6b7280']
 
@@ -19,9 +20,9 @@ function Card({ label, value, to }: { label: string; value: string; to?: string 
       <p className="text-2xl font-semibold">{value}</p>
     </>
   )
-  const cls = 'rounded-lg border border-slate-200 bg-white p-4'
+  const cls = cardClass
   return to ? (
-    <Link to={to} className={`${cls} block hover:border-blue-400`}>
+    <Link to={to} className={`${cls} block hover:border-brand-400`}>
       {body}
     </Link>
   ) : (
@@ -59,7 +60,7 @@ export function DashboardPage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section aria-label="จำนวนตามสถานะ" className="rounded-lg border border-slate-200 bg-white p-4">
+        <section aria-label="จำนวนตามสถานะ" className={cardClass}>
           <h2 className="mb-2 font-semibold">จำนวนตามสถานะ</h2>
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
@@ -82,7 +83,7 @@ export function DashboardPage() {
           </ul>
         </section>
 
-        <section aria-label="จำนวนตามประเภท" className="rounded-lg border border-slate-200 bg-white p-4">
+        <section aria-label="จำนวนตามประเภท" className={cardClass}>
           <h2 className="mb-2 font-semibold">จำนวนตามประเภท (ไม่รวมที่จำหน่ายแล้ว)</h2>
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
@@ -97,7 +98,7 @@ export function DashboardPage() {
           </div>
         </section>
 
-        <section aria-label="จำนวนตามหน่วยงาน" className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-2">
+        <section aria-label="จำนวนตามหน่วยงาน" className={`${cardClass} lg:col-span-2`}>
           <h2 className="mb-2 font-semibold">จำนวนตามหน่วยงาน</h2>
           <table className="w-full text-sm">
             <tbody>

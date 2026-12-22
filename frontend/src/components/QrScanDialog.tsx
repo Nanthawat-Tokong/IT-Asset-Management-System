@@ -55,7 +55,7 @@ function ScanContent({ onClose, onResult }: Omit<QrScanDialogProps, 'open'>) {
             type="button"
             role="tab"
             aria-selected={tab === value}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${tab === value ? 'border-blue-700 text-blue-800' : 'border-transparent text-slate-600'}`}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${tab === value ? 'border-brand-700 text-brand-800' : 'border-transparent text-slate-600'}`}
             onClick={() => setTab(value)}
           >
             {label}

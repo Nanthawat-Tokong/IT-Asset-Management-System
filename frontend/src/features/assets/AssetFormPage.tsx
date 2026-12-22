@@ -10,7 +10,7 @@ import { NotFoundPage } from '../../components/NotFoundPage'
 import { PageHeader } from '../../components/PageHeader'
 import { QrScanDialog } from '../../components/QrScanDialog'
 import { Spinner } from '../../components/Spinner'
-import { inputClass, linkButton, secondaryButton } from '../../components/styles'
+import { cardClass, inputClass, linkButton, secondaryButton } from '../../components/styles'
 import { ApiError } from '../../lib/api'
 import { applyServerErrors, errorMessage } from '../../lib/forms'
 import { assetStatusLabel } from '../../lib/labels'
@@ -38,7 +38,7 @@ import { UserPicker } from './UserPicker'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4">
+    <section className={cardClass}>
       <h2 className="mb-3 font-semibold">{title}</h2>
       <div className="grid gap-4 sm:grid-cols-2">{children}</div>
     </section>
@@ -403,7 +403,7 @@ function AssetForm({ asset, onReload }: AssetFormProps) {
           </Section>
         )}
 
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
+        <section className={cardClass}>
           <Field label="หมายเหตุ" error={errors.notes?.message}>
             <textarea className={inputClass} rows={3} {...register('notes')} />
           </Field>

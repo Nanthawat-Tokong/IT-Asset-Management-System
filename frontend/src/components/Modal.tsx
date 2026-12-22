@@ -19,18 +19,18 @@ export function Modal({ title, onClose, children, wide }: ModalProps) {
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4">
+    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-gray-900/50 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`my-8 w-full rounded-lg bg-white p-5 shadow-lg ${wide ? 'max-w-2xl' : 'max-w-md'}`}
+        className={`my-8 w-full rounded-2xl bg-white p-6 shadow-theme-xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-lg font-semibold">
+          <h2 id={titleId} className="text-title-sm font-semibold text-gray-800">
             {title}
           </h2>
-          <button type="button" aria-label="ปิด" className="px-2 text-xl leading-none text-slate-500" onClick={onClose}>
+          <button type="button" aria-label="ปิด" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xl leading-none text-gray-500 hover:bg-gray-200 hover:text-gray-700" onClick={onClose}>
             ×
           </button>
         </div>

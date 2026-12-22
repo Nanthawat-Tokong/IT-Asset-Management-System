@@ -68,7 +68,7 @@ export function UserPicker({ id, value, onChange }: UserPickerProps) {
             <li key={user.id}>
               <button
                 type="button"
-                className="block w-full px-3 py-2 text-left hover:bg-blue-50"
+                className="block w-full px-3 py-2 text-left hover:bg-brand-50"
                 onClick={() => {
                   setSelected(user)
                   onChange(user.id)

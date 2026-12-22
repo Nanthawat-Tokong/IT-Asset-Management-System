@@ -8,6 +8,7 @@ import { errorMessage } from '../../lib/forms'
 import { useMyAssetByCode } from '../assets/api'
 import { AttachmentsPanel } from '../attachments/AttachmentsPanel'
 import { todayInBangkok, warrantyTone, warrantyToneClass } from '../assets/warranty'
+import { cardClass } from '../../components/styles'
 
 /** What a general user sees after scanning the QR label on an asset they hold. Read only. */
 export function MyAssetDetail({ code }: { code: string | undefined }) {
@@ -46,7 +47,7 @@ export function MyAssetDetail({ code }: { code: string | undefined }) {
           </span>
         }
       />
-      <dl className="grid gap-x-4 gap-y-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2">
+      <dl className={`${cardClass} grid gap-x-4 gap-y-3 sm:grid-cols-2`}>
         {details.map(([label, value]) => (
           <div key={label} className="min-w-0">
             <dt className="text-xs text-slate-500">{label}</dt>
