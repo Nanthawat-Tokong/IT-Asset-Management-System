@@ -230,6 +230,26 @@ describe('bulk actions on the asset list', () => {
     expect(fetchMock.mock.calls.filter(([url, init]) => String(url) === '/api/v1/assets/bulk/transfer' && init?.method === 'POST')).toHaveLength(1)
   })
 
+  it('cannot be closed while the batch runs, so the result is not lost', async () => {
+    let release: (r: Response) => void = () => {}
+    setup((path, init) =>
+      path === '/api/v1/assets/bulk/transfer' && init.method === 'POST'
+        ? new Promise<Response>((resolve) => { release = resolve })
+        : undefined)
+    const user = userEvent.setup()
+    const dialog = await openTransferSummary(user)
+
+    await user.click(within(dialog).getByRole('button', { name: 'ยืนยันดำเนินการ 2 รายการ' }))
+    const close = within(dialog).getByRole('button', { name: 'ปิด' })
+    expect(close).toBeDisabled()
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('dialog', { name: 'โอนย้ายหลายรายการ' })).toBeInTheDocument()
+
+    release(jsonResponse(executed))
+    expect(await screen.findByText('สำเร็จ 1 รายการ · ข้าม 2 รายการ')).toBeInTheDocument()
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'ปิด' })).toBeEnabled()
+  })
+
   it('assign sends the chosen holder', async () => {
     const fetchMock = setup((path) => {
       if (path.startsWith('/api/v1/users/lookup')) return jsonResponse([{ id: 'u9', username: 'somchai', fullName: 'สมชาย ใจดี', departmentName: null }])
