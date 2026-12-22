@@ -8,5 +8,7 @@ COPY frontend/ ./
 RUN npm run build
 
 FROM caddy:2-alpine
+# Security fixes for the Alpine packages published since the base image was built.
+RUN apk upgrade --no-cache
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /src/dist /srv
