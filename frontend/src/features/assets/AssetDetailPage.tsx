@@ -6,7 +6,7 @@ import { NotFoundPage } from '../../components/NotFoundPage'
 import { PageHeader } from '../../components/PageHeader'
 import { Spinner } from '../../components/Spinner'
 import { StatusBadge } from '../../components/StatusBadge'
-import { primaryButton, secondaryButton } from '../../components/styles'
+import { cardClass, primaryButton, secondaryButton } from '../../components/styles'
 import { ApiError } from '../../lib/api'
 import { formatThaiDate } from '../../lib/dates'
 import { errorMessage } from '../../lib/forms'
@@ -35,7 +35,7 @@ function formatPrice(price: number | null): string {
 
 function InfoSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4">
+    <section className={cardClass}>
       <h2 className="mb-3 font-semibold">{title}</h2>
       <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">{children}</dl>
     </section>
@@ -173,14 +173,14 @@ export function AssetDetailPage() {
         }
       />
 
-      <div role="tablist" aria-label="ข้อมูลทรัพย์สิน" className="mb-4 flex gap-1 border-b border-slate-200">
+      <div role="tablist" aria-label="ข้อมูลทรัพย์สิน" className="mb-4 flex gap-1 overflow-x-auto border-b border-gray-200">
         {tabs.map(([value, label]) => (
           <button
             key={value}
             type="button"
             role="tab"
             aria-selected={tab === value}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${tab === value ? 'border-blue-700 text-blue-800' : 'border-transparent text-slate-600'}`}
+            className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap ${tab === value ? 'border-brand-500 text-brand-500' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
             onClick={() => setTab(value)}
           >
             {label}
@@ -204,7 +204,7 @@ export function AssetDetailPage() {
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[1fr_auto]">
           <AssetInfo asset={item} />
-          <aside className="justify-self-start rounded-lg border border-slate-200 bg-white p-4 text-center">
+          <aside className={`${cardClass} justify-self-start text-center`}>
             <QRCodeSVG value={`${window.location.origin}/a/${item.assetCode}`} size={160} />
             <p className="mt-2 text-sm font-semibold">{item.assetCode}</p>
           </aside>

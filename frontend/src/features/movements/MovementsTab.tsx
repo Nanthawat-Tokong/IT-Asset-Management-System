@@ -36,7 +36,7 @@ export function MovementsTab({ assetId }: { assetId: string }) {
   return (
     <ol className="space-y-3">
       {movements.data.items.map((m) => (
-        <li key={m.id} className="rounded-lg border border-slate-200 bg-white p-3 text-sm">
+        <li key={m.id} className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
           <div className="flex flex-wrap justify-between gap-2">
             <span className="font-semibold">{movementTypeLabel[m.type]}</span>
             <span className="text-slate-500">{formatThaiDateTime(m.performedAt)}</span>

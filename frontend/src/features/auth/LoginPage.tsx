@@ -8,6 +8,7 @@ import { Field } from '../../components/Field'
 import { PasswordInput } from '../../components/PasswordInput'
 import { Spinner } from '../../components/Spinner'
 import { inputClass, primaryButton } from '../../components/styles'
+import { Copyright } from '../../components/Copyright'
 import { homePathFor } from '../../layout/nav'
 
 const schema = z.object({
@@ -47,7 +48,7 @@ export function LoginPage() {
   })
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4 font-sans">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100 p-4 font-sans">
       <form onSubmit={onSubmit} noValidate className="w-full max-w-sm space-y-4 rounded-lg bg-white p-6 shadow">
         <h1 className="text-center text-lg font-semibold">ระบบจัดการครุภัณฑ์ไอที</h1>
         {serverError && (
@@ -65,6 +66,7 @@ export function LoginPage() {
           เข้าสู่ระบบ
         </button>
       </form>
+      <Copyright />
     </div>
   )
 }

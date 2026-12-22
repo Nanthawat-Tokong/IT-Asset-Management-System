@@ -87,9 +87,18 @@ public class AssignUnassignTests(ApiFactory factory) : IAsyncLifetime
         var asset = await factory.Data.CreateAssetAsync();
         var client = await factory.CreateClientAsAsync(UserRole.Staff);
 
-        (await AssignAsync(client, asset.Id, null)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await AssignAsync(client, asset.Id, inactive.Id)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await AssignAsync(client, asset.Id, Guid.NewGuid())).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var none = await AssignAsync(client, asset.Id, null);
+        none.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await none.ReadProblemAsync()).Errors!["holderId"].Should().Contain(Messages.HolderRequired);
+
+        // Same message as bulk assign: the holder was chosen but is closed or gone.
+        foreach (var holderId in new[] { inactive.Id, Guid.NewGuid() })
+        {
+            var response = await AssignAsync(client, asset.Id, holderId);
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            (await response.ReadProblemAsync()).Errors!["holderId"].Should().Contain(Messages.TargetNotFound);
+        }
+
         (await StoredAsync(asset.Id)).Status.Should().Be(AssetStatus.Spare);
     }
 

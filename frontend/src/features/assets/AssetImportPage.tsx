@@ -103,7 +103,7 @@ export function AssetImportPage() {
                 </span>
               ))}
           </p>
-          <Link to="/assets" className="mt-2 inline-block font-semibold text-blue-700 hover:underline">
+          <Link to="/assets" className="mt-2 inline-block font-semibold text-brand-700 hover:underline">
             ไปที่รายการทรัพย์สิน
           </Link>
         </div>

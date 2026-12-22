@@ -8,7 +8,9 @@ RUN mvn -q -B -DskipTests package
 
 FROM eclipse-temurin:21-jre
 # JasperReports lays text out through AWT, which needs fontconfig and FreeType even in headless mode.
-RUN apt-get update && apt-get install -y --no-install-recommends fontconfig libfreetype6 && rm -rf /var/lib/apt/lists/*
+# apt-get upgrade picks up the OS security fixes published since the base image was built.
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends fontconfig libfreetype6 \
+    && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --no-create-home reports
 WORKDIR /app
 COPY --from=build /build/target/report-service-*.jar app.jar

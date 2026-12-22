@@ -36,11 +36,11 @@ export function NotificationsPage() {
           {list.data.items.map((n) => (
             <li
               key={n.id}
-              className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm ${n.isRead ? 'border-slate-200 bg-white text-slate-600' : 'border-blue-200 bg-blue-50'}`}
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm ${n.isRead ? 'border-slate-200 bg-white text-slate-600' : 'border-brand-200 bg-brand-50'}`}
             >
               <div>
                 {n.link ? (
-                  <Link to={n.link} className="font-semibold text-blue-800 underline" onClick={() => !n.isRead && markRead.mutate(n.id)}>
+                  <Link to={n.link} className="font-semibold text-brand-800 underline" onClick={() => !n.isRead && markRead.mutate(n.id)}>
                     {n.message}
                   </Link>
                 ) : (

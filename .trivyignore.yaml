@@ -1,0 +1,20 @@
+# Findings the CI image scan (Trivy) does not fail on, each with the reason and, where possible, limited to the
+# one file it is about. Remove an entry as soon as its fix is in.
+vulnerabilities:
+  # spring-webmvc in report-service: fixed only in Spring Framework 7 (Spring Boot 4), a major upgrade.
+  # report-service publishes no port, sits on the internal Docker network that has no route out, and answers
+  # only requests that carry the API's REPORT_TOKEN.
+  - id: CVE-2026-47884
+    statement: Needs Spring Boot 4; report-service is internal-only and token-protected.
+  # Same upgrade: an SSE stream bug. report-service has no Server-Sent Events endpoint.
+  - id: CVE-2026-47890
+    statement: report-service has no Server-Sent Events endpoint.
+  # JasperReports 6 deserialisation: fixed in 7.x, which changes the report file format. The service compiles
+  # only its own bundled .jrxml files and never loads report files from users.
+  - id: CVE-2025-10492
+    statement: Only bundled report templates are loaded.
+  # Go's crypto/tls in gosu, the tool the official postgres image uses once at start to drop root. gosu makes
+  # no network connections. Scoped to gosu only: Caddy (web) also uses Go's crypto/tls and must stay covered.
+  - id: CVE-2025-68121
+    paths: ["usr/local/bin/gosu"]
+    statement: gosu never uses TLS.

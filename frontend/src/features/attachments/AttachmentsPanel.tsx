@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Modal } from '../../components/Modal'
 import { Spinner } from '../../components/Spinner'
-import { linkButton } from '../../components/styles'
+import { cardClass, linkButton } from '../../components/styles'
 import { formatThaiDate } from '../../lib/dates'
 import { errorMessage } from '../../lib/forms'
 import {
@@ -130,7 +130,7 @@ export function AttachmentsPanel(props: AttachmentsPanelProps) {
   }
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4">
+    <section className={cardClass}>
       <h2 className="font-semibold">รูปภาพและเอกสาร</h2>
       <p className="mb-3 text-sm text-slate-500">เก็บรูปเครื่อง ใบเสร็จ ใบรับประกัน หรือคู่มือของทรัพย์สินชิ้นนี้</p>
 
@@ -138,7 +138,7 @@ export function AttachmentsPanel(props: AttachmentsPanelProps) {
         <label
           data-testid="attachment-dropzone"
           className={`mb-3 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-5 text-center text-sm ${
-            dragging ? 'border-blue-600 bg-blue-50' : 'border-slate-300 hover:border-blue-500 hover:bg-slate-50'
+            dragging ? 'border-brand-600 bg-brand-50' : 'border-slate-300 hover:border-brand-500 hover:bg-slate-50'
           } ${upload.isPending ? 'pointer-events-none opacity-60' : ''}`}
           onDragOver={(event) => {
             event.preventDefault()
@@ -163,7 +163,7 @@ export function AttachmentsPanel(props: AttachmentsPanelProps) {
             <span className="font-semibold text-slate-700">กำลังอัปโหลด…</span>
           ) : (
             <>
-              <span className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-3 py-2 font-semibold text-white">
+              <span className="inline-flex items-center gap-1 rounded-md bg-brand-700 px-3 py-2 font-semibold text-white">
                 <span aria-hidden="true">＋</span>
                 <span>เพิ่มรูป/เอกสาร</span>
               </span>

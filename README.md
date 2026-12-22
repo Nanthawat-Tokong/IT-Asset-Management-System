@@ -187,6 +187,8 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 | กรณีทดสอบ UAT และแบบประเมินความพึงพอใจ | [docs/UAT.md](docs/UAT.md) |
 | Use Case Diagram แยกตามบทบาท | [docs/use-cases/README.md](docs/use-cases/README.md) |
 | ER Diagram และคำอธิบายตาราง | [docs/er-diagram/README.md](docs/er-diagram/README.md) |
+| พจนานุกรมข้อมูล (Data Dictionary) ทุกตารางและคอลัมน์ | [docs/DATA-DICTIONARY.md](docs/DATA-DICTIONARY.md) |
+| ที่มาของหน้าตาเว็บ (TailAdmin, MIT) | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | การติดตั้งใช้งานจริง | [docs/DEPLOY.md](docs/DEPLOY.md) |
 | เอกสารออกแบบ | [docs/superpowers/specs/2026-11-18-it-asset-management-design.md](docs/superpowers/specs/2026-11-18-it-asset-management-design.md) |
 | สิ่งที่ต้องให้คนตรวจเอง (กล้องมือถือจริง, อีเมลขององค์กร, กฎค่าเสื่อมกับฝ่ายการเงิน ฯลฯ) | [docs/overnight/OWNER-CHECKLIST.md](docs/overnight/OWNER-CHECKLIST.md) |
@@ -222,3 +224,9 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 | `Alerts__RunHour` | ชั่วโมงเริ่มต้นของการสแกนแจ้งเตือนรายวัน (เวลาไทย) ถ้ายังไม่ได้ตั้งในหน้าการตั้งค่า |
 
 report-service ใช้ `REPORT_TOKEN`, `REPORT_DB_URL`, `REPORT_DB_USER` (ค่าเริ่มต้น `report_ro`) และ `REPORT_DB_PASSWORD` โดย role `report_ro` อ่านได้อย่างเดียว และอ่านรหัสผ่าน token, Audit Log และ License Key ไม่ได้
+
+## ผู้พัฒนาและลิขสิทธิ์
+
+พัฒนาโดย **Nanthawat Tokong**
+
+© 2026 Nanthawat Tokong. All rights reserved. เปิด repository ไว้ให้อ่านและตรวจงานได้ แต่ห้ามคัดลอก แก้ไข แจกจ่าย หรือนำไปใช้โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร ดูรายละเอียดใน [LICENSE](LICENSE) ส่วนไลบรารีของบุคคลที่สามใช้ license ของแต่ละตัวตามเดิม

@@ -2,15 +2,15 @@ import { assetStatusLabel } from '../lib/labels'
 import type { AssetStatus } from '../types/api'
 
 const tones: Record<AssetStatus, string> = {
-  IN_USE: 'bg-green-100 text-green-800',
-  SPARE: 'bg-sky-100 text-sky-800',
-  REPAIR: 'bg-orange-100 text-orange-800',
-  DISPOSED: 'bg-slate-200 text-slate-700',
+  IN_USE: 'bg-green-50 text-green-700',
+  SPARE: 'bg-brand-50 text-brand-600',
+  REPAIR: 'bg-amber-50 text-amber-700',
+  DISPOSED: 'bg-gray-100 text-gray-700',
 }
 
 export function StatusBadge({ status }: { status: AssetStatus }) {
   return (
-    <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${tones[status]}`}>
+    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[status]}`}>
       {assetStatusLabel[status]}
     </span>
   )

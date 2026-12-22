@@ -107,7 +107,7 @@ export function AssetsListPage() {
       header: 'รหัส',
       className: 'whitespace-nowrap',
       cell: (row) => (
-        <Link to={`/assets/${row.id}`} className="font-semibold text-blue-700 hover:underline" onClick={(event) => event.stopPropagation()}>
+        <Link to={`/assets/${row.id}`} className="font-semibold text-brand-700 hover:underline" onClick={(event) => event.stopPropagation()}>
           {row.assetCode}
         </Link>
       ),

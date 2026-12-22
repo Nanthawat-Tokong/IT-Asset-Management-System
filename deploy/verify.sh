@@ -19,10 +19,14 @@ code=$(curl -s "${K[@]}" -o /tmp/verify-index.html -w '%{http_code}' "$BASE/")
 code2=$(curl -s "${K[@]}" -o /tmp/verify-route.html -w '%{http_code}' "$BASE/stock-counts")
 [ "$code2" = 200 ] && grep -q '<div id="root">' /tmp/verify-route.html && ok "app routes fall back to index.html" || fail "/stock-counts returned $code2"
 headers=$(curl -s "${K[@]}" -D - -o /dev/null "$BASE/")
-for h in strict-transport-security x-content-type-options x-frame-options permissions-policy; do
+for h in strict-transport-security x-content-type-options x-frame-options permissions-policy content-security-policy; do
   echo "$headers" | grep -qi "^$h:" && ok "header $h" || fail "missing header $h"
 done
 echo "$headers" | grep -qi '^server:' && fail "Server header is exposed" || ok "no Server header"
+csp=$(echo "$headers" | grep -i '^content-security-policy:' | tr -d '\r')
+for d in "default-src 'self'" "script-src 'self'" "object-src 'none'" "frame-ancestors 'none'"; do
+  echo "$csp" | grep -qF "$d" && ok "CSP has $d" || fail "CSP lacks $d"
+done
 
 echo "2. API through the proxy"
 health=$(curl -s "${K[@]}" "$BASE/api/v1/health")

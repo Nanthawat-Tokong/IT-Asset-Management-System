@@ -1,3 +1,4 @@
+import './zodConfig'
 import '@fontsource/sarabun/400.css'
 import '@fontsource/sarabun/600.css'
 import './index.css'

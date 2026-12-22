@@ -28,7 +28,7 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   if (error && !rows) {
     return (
-      <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">
+      <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
         {error instanceof Error ? error.message : 'โหลดข้อมูลไม่สำเร็จ'}
       </p>
     )
@@ -36,26 +36,26 @@ export function DataTable<T>({
   if (isLoading && !rows) return <Spinner />
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <div className="max-w-full overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-theme-xs">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
+        <thead className="border-b border-gray-200 bg-gray-50 text-xs text-gray-500">
           <tr>
             {columns.map((column) => (
-              <th key={column.header} scope="col" className={`whitespace-nowrap px-3 py-2 font-semibold ${column.className ?? ''}`}>
+              <th key={column.header} scope="col" className={`whitespace-nowrap px-4 py-3 font-medium ${column.className ?? ''}`}>
                 {column.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-gray-100 text-gray-700">
           {rows?.map((row) => (
             <tr
               key={rowKey(row)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={onRowClick ? 'cursor-pointer hover:bg-blue-50' : undefined}
+              className={onRowClick ? 'cursor-pointer hover:bg-gray-50' : 'hover:bg-gray-50'}
             >
               {columns.map((column) => (
-                <td key={column.header} className={`px-3 py-2 align-top ${column.className ?? ''}`}>
+                <td key={column.header} className={`px-4 py-3 align-top ${column.className ?? ''}`}>
                   {column.cell(row)}
                 </td>
               ))}
@@ -63,7 +63,7 @@ export function DataTable<T>({
           ))}
           {rows?.length === 0 && (
             <tr>
-              <td colSpan={columns.length} className="px-3 py-8 text-center text-slate-500">
+              <td colSpan={columns.length} className="px-4 py-10 text-center text-gray-500">
                 {emptyText}
               </td>
             </tr>

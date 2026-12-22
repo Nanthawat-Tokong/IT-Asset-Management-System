@@ -161,7 +161,7 @@ export function BulkActionDialog({ kind, assetIds, onClose, onDone }: Props) {
   if (summary) {
     const passing = summary.items.filter((i) => i.ok)
     return (
-      <Modal title={TITLES[kind]} onClose={onClose} wide>
+      <Modal title={TITLES[kind]} onClose={onClose} wide busy={execute.isPending}>
         <div className="space-y-4">
           <p className="font-semibold">{`เลือก ${summary.items.length} รายการ · ผ่าน ${summary.succeeded} · ไม่ผ่าน ${summary.skipped}`}</p>
           {note.trim() && <p className="text-sm text-slate-600">หมายเหตุ: {note.trim()}</p>}

@@ -25,6 +25,21 @@ describe('DashboardPage', () => {
     expect(screen.getByText('ใช้งาน: 3')).toBeInTheDocument()
   })
 
+  it('gives every metric card an icon and keeps the work-queue links', async () => {
+    mockFetch((path) => (path === '/api/v1/dashboard/summary' ? jsonResponse(summary) : undefined))
+    renderRoutes([{ path: '/dashboard', element: <DashboardPage /> }], '/dashboard', fakeAuth('STAFF'))
+
+    await screen.findByText('18,480.45')
+    for (const label of ['มูลค่าซื้อรวม (บาท)', 'มูลค่าตามบัญชีรวม (บาท)', 'ใกล้หมดประกัน (30 วัน)', 'งานซ่อมค้าง', 'คำขอยืมรออนุมัติ']) {
+      const card = screen.getByText(label).closest('[data-metric-card]')
+      expect(card, label).not.toBeNull()
+      expect(card!.querySelector('svg[aria-hidden="true"]'), label).not.toBeNull()
+    }
+    expect(screen.getByRole('link', { name: /ใกล้หมดประกัน/ })).toHaveAttribute('href', '/reports')
+    expect(screen.getByRole('link', { name: /งานซ่อมค้าง/ })).toHaveAttribute('href', '/maintenance')
+    expect(screen.getByRole('link', { name: /คำขอยืมรออนุมัติ/ })).toHaveAttribute('href', '/loans')
+  })
+
   it('shows the server message when it cannot load', async () => {
     mockFetch(() => problem(403, 'คุณไม่มีสิทธิ์ดำเนินการนี้'))
     renderRoutes([{ path: '/dashboard', element: <DashboardPage /> }], '/dashboard', fakeAuth('STAFF'))

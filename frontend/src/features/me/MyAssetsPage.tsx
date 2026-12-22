@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { linkButton, primaryButton } from '../../components/styles'
+import { cardClass, linkButton, primaryButton } from '../../components/styles'
 import { PageHeader } from '../../components/PageHeader'
 import { Pagination } from '../../components/Pagination'
 import { Spinner } from '../../components/Spinner'
@@ -38,14 +38,14 @@ export function MyAssetsPage() {
         </p>
       )}
       {assets.data?.items.length === 0 && (
-        <p className="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        <p className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500 shadow-theme-xs">
           ยังไม่มีทรัพย์สินที่อยู่ในความครอบครองของคุณ
         </p>
       )}
 
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {assets.data?.items.map((asset) => (
-          <li key={asset.id} className="rounded-lg border border-slate-200 bg-white p-4">
+          <li key={asset.id} className={cardClass}>
             <div className="flex items-start justify-between gap-2">
               <p className="font-semibold">{asset.assetCode}</p>
               <StatusBadge status={asset.status} />

@@ -15,14 +15,14 @@ export function Field({ label, error, required, hint, children }: FieldProps) {
     <div>
       <label
         htmlFor={id}
-        className={`mb-1 block text-sm font-semibold text-slate-700 ${required ? "after:ml-0.5 after:text-red-600 after:content-['*']" : ''}`}
+        className={`mb-1.5 block text-sm font-medium text-gray-700 ${required ? "after:ml-0.5 after:text-red-600 after:content-['*']" : ''}`}
       >
         {label}
       </label>
       {cloneElement(children, { id, 'aria-invalid': Boolean(error) })}
-      {hint && <div className="mt-1 text-xs text-slate-500">{hint}</div>}
+      {hint && <div className="mt-1.5 text-xs text-gray-500">{hint}</div>}
       {error && (
-        <p role="alert" className="mt-1 text-sm text-red-700">
+        <p role="alert" className="mt-1.5 text-sm text-red-600">
           {error}
         </p>
       )}
