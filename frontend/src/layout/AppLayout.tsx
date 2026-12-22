@@ -4,6 +4,7 @@ import { useAuth } from '../auth/useAuth'
 import { secondaryButton } from '../components/styles'
 import { roleLabel } from '../lib/labels'
 import { useUnreadCount } from '../features/notifications/api'
+import { Copyright } from '../components/Copyright'
 import { visibleNav, type NavItem } from './nav'
 
 function groupItems(items: NavItem[]): [string | undefined, NavItem[]][] {
@@ -76,6 +77,7 @@ export function AppLayout() {
         <main className="p-4 md:p-6">
           <Outlet />
         </main>
+        <Copyright />
       </div>
     </div>
   )

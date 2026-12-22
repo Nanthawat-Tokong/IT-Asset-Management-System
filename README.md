@@ -222,3 +222,9 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 | `Alerts__RunHour` | ชั่วโมงเริ่มต้นของการสแกนแจ้งเตือนรายวัน (เวลาไทย) ถ้ายังไม่ได้ตั้งในหน้าการตั้งค่า |
 
 report-service ใช้ `REPORT_TOKEN`, `REPORT_DB_URL`, `REPORT_DB_USER` (ค่าเริ่มต้น `report_ro`) และ `REPORT_DB_PASSWORD` โดย role `report_ro` อ่านได้อย่างเดียว และอ่านรหัสผ่าน token, Audit Log และ License Key ไม่ได้
+
+## ผู้พัฒนาและลิขสิทธิ์
+
+พัฒนาโดย **Nanthawat Tokong**
+
+© 2026 Nanthawat Tokong. All rights reserved. เปิด repository ไว้ให้อ่านและตรวจงานได้ แต่ห้ามคัดลอก แก้ไข แจกจ่าย หรือนำไปใช้โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร ดูรายละเอียดใน [LICENSE](LICENSE) ส่วนไลบรารีของบุคคลที่สามใช้ license ของแต่ละตัวตามเดิม
