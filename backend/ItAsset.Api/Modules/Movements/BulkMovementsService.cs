@@ -13,7 +13,12 @@ namespace ItAsset.Api.Modules.Movements;
 /// rest go ahead. A preview changes nothing. Execute judges every asset again and saves each one on its own, so
 /// a failure never leaves an asset half-changed and the audit interceptor writes rows per asset.
 /// </summary>
-public sealed class BulkMovementsService(AppDbContext db, StaffGuard guard, TimeProvider timeProvider, ILogger<BulkMovementsService> logger)
+public sealed class BulkMovementsService(
+    AppDbContext db,
+    StaffGuard guard,
+    TimeProvider timeProvider,
+    IHostApplicationLifetime lifetime,
+    ILogger<BulkMovementsService> logger)
 {
     /// <summary>Where an asset is: what an operation changes.</summary>
     private sealed record State(Guid LocationId, Guid? DepartmentId, Guid? HolderId, AssetStatus Status)
@@ -42,14 +47,18 @@ public sealed class BulkMovementsService(AppDbContext db, StaffGuard guard, Time
     public async Task<BulkResult> PreviewUnassignAsync(BulkUnassignRequest request, CancellationToken ct) =>
         await PreviewAsync(await UnassignAsync(request, ct), ct);
 
-    public async Task<BulkResult> ExecuteTransferAsync(BulkTransferRequest request, CancellationToken ct) =>
-        await ExecuteAsync(await TransferAsync(request, ct), ct);
+    // Execute ignores the request's token on purpose: once confirmed, a batch runs to the end even if the browser
+    // closes or the connection drops, so the result never depends on the client. Only shutting the server down stops it.
+    public async Task<BulkResult> ExecuteTransferAsync(BulkTransferRequest request, CancellationToken _) =>
+        await ExecuteAsync(await TransferAsync(request, Stopping), Stopping);
 
-    public async Task<BulkResult> ExecuteAssignAsync(BulkAssignRequest request, CancellationToken ct) =>
-        await ExecuteAsync(await AssignAsync(request, ct), ct);
+    public async Task<BulkResult> ExecuteAssignAsync(BulkAssignRequest request, CancellationToken _) =>
+        await ExecuteAsync(await AssignAsync(request, Stopping), Stopping);
 
-    public async Task<BulkResult> ExecuteUnassignAsync(BulkUnassignRequest request, CancellationToken ct) =>
-        await ExecuteAsync(await UnassignAsync(request, ct), ct);
+    public async Task<BulkResult> ExecuteUnassignAsync(BulkUnassignRequest request, CancellationToken _) =>
+        await ExecuteAsync(await UnassignAsync(request, Stopping), Stopping);
+
+    private CancellationToken Stopping => lifetime.ApplicationStopping;
 
     private async Task<Operation> TransferAsync(BulkTransferRequest request, CancellationToken ct)
     {

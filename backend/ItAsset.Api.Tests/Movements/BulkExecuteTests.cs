@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using ItAsset.Api.Infrastructure.Audit;
 using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
@@ -8,7 +9,9 @@ using ItAsset.Api.Modules.Assets;
 using ItAsset.Api.Modules.Movements;
 using ItAsset.Api.Modules.Users;
 using ItAsset.Api.Tests.Infrastructure;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ItAsset.Api.Tests.Movements;
 
@@ -359,5 +362,32 @@ public class BulkExecuteTests(ApiFactory factory) : IAsyncLifetime
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await response.ReadProblemAsync()).Errors!["toLocationId"].Should().Contain(Messages.TargetNotFound);
         (await MovementsOfAsync(asset.Id)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Execute_finishes_every_asset_even_when_the_browser_has_gone_away()
+    {
+        var assets = await AssetsAsync(3);
+        var place = await factory.Data.CreateLocationAsync("L2");
+        var staff = await factory.CreateUserAsync(UserRole.Staff);
+
+        using var scope = factory.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<IHttpContextAccessor>().HttpContext = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", staff.Id.ToString()), new Claim("role", "STAFF")], "test")),
+            RequestServices = scope.ServiceProvider,
+        };
+        var service = scope.ServiceProvider.GetRequiredService<BulkMovementsService>();
+        using var aborted = new CancellationTokenSource();
+        await aborted.CancelAsync();
+
+        // The request token is already cancelled, as when the tab is closed mid-run: the confirmed batch still runs to the end.
+        var result = await service.ExecuteTransferAsync(new BulkTransferRequest(assets.Select(a => a.Id).ToList(), place.Id, null, null), aborted.Token);
+
+        result.Succeeded.Should().Be(3);
+        foreach (var asset in assets)
+        {
+            (await StoredAsync(asset.Id)).LocationId.Should().Be(place.Id);
+        }
     }
 }
