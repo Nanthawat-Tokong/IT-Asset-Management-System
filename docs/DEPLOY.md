@@ -40,12 +40,17 @@ bash deploy/new-env.sh itasset.example.go.th
 
 ## 3. เริ่มระบบ
 
+อิมเมจของ API, เว็บ และ report-service สร้างเสร็จพร้อมใช้อยู่ที่ GitHub Container Registry (หน้า **Packages** ของ repo) GitHub Actions สร้างใหม่ให้ทุกครั้งที่ push เข้า branch `feature/phase-0-1` หรือ `claude/phase-2` และผ่านการทดสอบครบ จึงไม่ต้อง build บนเซิร์ฟเวอร์:
+
 ```bash
 cd deploy
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
-ครั้งแรกจะใช้เวลาหลายนาทีเพื่อ build อิมเมจ ส่วน API จะสร้างตารางในฐานข้อมูลเองตอนเริ่มทำงาน
+ถ้าอยากใช้อิมเมจของ commit ใดโดยเฉพาะ ให้ใส่ `IMAGE_TAG=<รหัส commit 7 ตัวแรก>` ใน `deploy/.env` ถ้าอยาก build เองจากโค้ดบนเซิร์ฟเวอร์ ให้ใช้ `docker compose up -d --build` แทน (ครั้งแรกใช้เวลาหลายนาที)
+
+API จะสร้างตารางในฐานข้อมูลเองตอนเริ่มทำงาน
 
 ตรวจระบบจากภายนอกตอนติดตั้งเสร็จ โดยใส่รหัสผ่านแรกของผู้ดูแลระบบ:
 
@@ -99,7 +104,8 @@ docker compose restart api
 ```bash
 git pull
 cd deploy
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
 ข้อมูลอยู่ใน volume `pgdata` จึงไม่หาย และ API จะอัปเดตโครงสร้างฐานข้อมูลให้เองตอนเริ่มทำงาน (migration เป็นแบบเพิ่มอย่างเดียว ไม่ลบข้อมูล) แต่ควร backup ก่อนอัปเดตทุกครั้ง:

@@ -98,8 +98,15 @@ jobs:
         working-directory: frontend
 
   images:
-    name: Production images build
+    name: Production images build (and publish to ghcr.io)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      # Images are published only from pushes to these branches, after every test job passes.
+      PUBLISH: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/feature/phase-0-1' || github.ref == 'refs/heads/claude/phase-2') }}
+    needs: [backend, frontend, report-service, windows]
     steps:
       - uses: actions/checkout@v4
       - name: Compose file is valid
@@ -110,4 +117,23 @@ jobs:
           docker compose config --quiet
       - name: Build API, web and report-service images
         working-directory: deploy
-        run: docker compose build
+        run: |
+          export IMAGE_REGISTRY="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          docker compose build
+      - name: Sign in to GitHub Container Registry
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish images (latest and the commit id)
+        if: env.PUBLISH == 'true'
+        run: |
+          registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          short="${GITHUB_SHA::7}"
+          for name in itasset-api itasset-web itasset-report-service; do
+            docker tag "$registry/$name:latest" "$registry/$name:$short"
+            docker push "$registry/$name:latest"
+            docker push "$registry/$name:$short"
+          done

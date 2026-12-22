@@ -1,5 +1,6 @@
 # Production stack. Run from this folder after creating .env (see DEPLOY.md):
-#   docker compose up -d --build
+#   docker compose pull && docker compose up -d     (ready-made images from GitHub Container Registry)
+#   docker compose up -d --build                    (or build the images on this server from the code)
 # Only the web container publishes ports. PostgreSQL, report-service and the API are reachable only on the
 # Docker networks, and the database network has no route out at all.
 name: itasset
@@ -25,7 +26,12 @@ services:
     networks: [data]
 
   report-service:
-    build: ../report-service
+    image: ${IMAGE_REGISTRY:-ghcr.io/nanthawat-tokong}/itasset-report-service:${IMAGE_TAG:-latest}
+    build:
+      context: ../report-service
+      labels:
+        # Links the published image to the repository on GitHub.
+        org.opencontainers.image.source: https://github.com/Nanthawat-Tokong/IT-Asset-Management-System
     restart: unless-stopped
     environment:
       REPORT_TOKEN: ${REPORT_TOKEN:?set REPORT_TOKEN in deploy/.env}
@@ -38,9 +44,13 @@ services:
     networks: [data]
 
   api:
+    image: ${IMAGE_REGISTRY:-ghcr.io/nanthawat-tokong}/itasset-api:${IMAGE_TAG:-latest}
     build:
       context: ..
       dockerfile: backend/Dockerfile
+      labels:
+        # Links the published image to the repository on GitHub.
+        org.opencontainers.image.source: https://github.com/Nanthawat-Tokong/IT-Asset-Management-System
     restart: unless-stopped
     environment:
       ConnectionStrings__Default: Host=postgres;Port=5432;Database=itasset;Username=itasset;Password=${POSTGRES_PASSWORD}
@@ -87,9 +97,13 @@ services:
     networks: [data, edge]
 
   web:
+    image: ${IMAGE_REGISTRY:-ghcr.io/nanthawat-tokong}/itasset-web:${IMAGE_TAG:-latest}
     build:
       context: ..
       dockerfile: deploy/web.Dockerfile
+      labels:
+        # Links the published image to the repository on GitHub.
+        org.opencontainers.image.source: https://github.com/Nanthawat-Tokong/IT-Asset-Management-System
     restart: unless-stopped
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in deploy/.env}
