@@ -37,6 +37,15 @@ bash scripts/dev-up.sh
 
 Log ของ API และเว็บอยู่ที่ `.dev\api.log` และ `.dev\web.log` (Windows มี `.dev\api.err.log`, `.dev\web.err.log` ด้วย)
 
+### 3.1 รันทั้งระบบใน Docker (ไม่ต้องติดตั้ง .NET และ Node)
+ใช้ API และหน้าเว็บที่เป็น container แบบเดียวกับเซิร์ฟเวอร์จริง ต่างกันแค่ใช้ข้อมูลตัวอย่างและ HTTP ธรรมดา
+```powershell
+docker compose --profile app up -d --build
+```
+แล้วเปิด http://localhost:8080 (บัญชีเดียวกับข้อ 4) ใน Docker Desktop จะเห็น `api-1` กับ `web-1` เพิ่มขึ้นมา หยุดด้วย `docker compose --profile app down`
+
+อย่ารันพร้อมกับ `dev-up.ps1` เพราะจะมี API สองตัวทำงานกับฐานข้อมูลเดียวกัน แก้โค้ดแล้วต้องสั่งคำสั่งข้างบนใหม่ถึงจะเห็นผล ถ้าต้องการให้เห็นผลทันทีขณะเขียนโค้ด ให้ใช้ `dev-up.ps1` แทน
+
 ## 4. บัญชีเริ่มต้น (ข้อมูลตัวอย่างใน Development)
 | ชื่อผู้ใช้ | บทบาท | รหัสผ่าน |
 |---|---|---|

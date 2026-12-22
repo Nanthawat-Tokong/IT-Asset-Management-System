@@ -1,0 +1,4 @@
+# PostgreSQL with this system's first-start scripts baked in (they create the read-only report_ro role).
+# The scripts run only when the data volume is empty, exactly as the old bind mount did.
+FROM postgres:16-alpine
+COPY deploy/postgres-init/ /docker-entrypoint-initdb.d/

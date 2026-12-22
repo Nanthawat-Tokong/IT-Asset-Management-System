@@ -60,5 +60,41 @@ services:
     depends_on:
       - loki
 
+  # The API and the web app in Docker too, with the development sample data. Opt-in, so that
+  # scripts/dev-up.ps1 (which runs them on this computer with hot reload) does not start a second copy:
+  #   docker compose --profile app up -d --build      then open http://localhost:8080
+  api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=itasset;Username=itasset;Password=itasset_dev
+      ReportService__BaseUrl: http://report-service:8080
+      ReportService__QrBaseUrl: http://localhost:8080
+      Smtp__Host: mailhog
+      Logging__LokiUrl: http://loki:3100
+      Attachments__Root: /data/attachments
+      Cors__AllowedOrigins__0: http://localhost:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+      report-service:
+        condition: service_started
+
+  # The same image as production (built React app + Caddy), on plain HTTP for this computer only.
+  web:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    environment:
+      SITE_ADDRESS: ":80"
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+
 volumes:
   pgdata:

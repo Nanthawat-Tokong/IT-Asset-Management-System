@@ -115,7 +115,7 @@ jobs:
           cp .env.example .env
           sed -i 's/^\(POSTGRES_PASSWORD\|REPORT_DB_PASSWORD\|REPORT_TOKEN\|JWT_SIGNING_KEY\|ADMIN_INITIAL_PASSWORD\)=$/\1=ci-placeholder-value-0123456789abcdef/; s/^LICENSE_KEY_1=$/LICENSE_KEY_1=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=/' .env
           docker compose config --quiet
-      - name: Build API, web and report-service images
+      - name: Build API, web, report-service, PostgreSQL and backup images
         working-directory: deploy
         run: |
           export IMAGE_REGISTRY="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
@@ -133,7 +133,7 @@ jobs:
           registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
           short="${GITHUB_SHA::7}"
           failed=""
-          for name in itasset-api itasset-web itasset-report-service; do
+          for name in itasset-api itasset-web itasset-report-service itasset-postgres itasset-backup; do
             docker tag "$registry/$name:latest" "$registry/$name:$short"
             for tag in latest "$short"; do
               echo "::group::push $name:$tag"

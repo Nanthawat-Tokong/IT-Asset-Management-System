@@ -40,7 +40,7 @@ bash deploy/new-env.sh itasset.example.go.th
 
 ## 3. เริ่มระบบ
 
-อิมเมจของ API, เว็บ และ report-service สร้างเสร็จพร้อมใช้อยู่ที่ GitHub Container Registry (หน้า **Packages** ของ repo) GitHub Actions สร้างใหม่ให้ทุกครั้งที่ push เข้า branch `feature/phase-0-1` หรือ `claude/phase-2` และผ่านการทดสอบครบ จึงไม่ต้อง build บนเซิร์ฟเวอร์:
+อิมเมจทั้ง 5 ตัว ได้แก่ API, เว็บ, report-service, PostgreSQL (ใส่สคริปต์เริ่มต้นฐานข้อมูลไว้แล้ว) และ backup สร้างเสร็จพร้อมใช้อยู่ที่ GitHub Container Registry (หน้า **Packages** ของ repo) GitHub Actions สร้างใหม่ให้ทุกครั้งที่ push เข้า branch `feature/phase-0-1` หรือ `claude/phase-2` และผ่านการทดสอบครบ จึงไม่ต้อง build บนเซิร์ฟเวอร์:
 
 ```bash
 cd deploy
