@@ -132,8 +132,24 @@ jobs:
         run: |
           registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
           short="${GITHUB_SHA::7}"
+          failed=""
           for name in itasset-api itasset-web itasset-report-service; do
             docker tag "$registry/$name:latest" "$registry/$name:$short"
-            docker push "$registry/$name:latest"
-            docker push "$registry/$name:$short"
+            for tag in latest "$short"; do
+              echo "::group::push $name:$tag"
+              if docker push "$registry/$name:$tag"; then ok=1; else ok=0; fi
+              echo "::endgroup::"
+              if [ "$ok" = 1 ]; then
+                echo "OK      $registry/$name:$tag"
+              else
+                echo "::error::push denied for $registry/$name:$tag"
+                failed="$failed $name:$tag"
+              fi
+            done
           done
+          if [ -n "$failed" ]; then
+            echo "Failed:$failed"
+            echo "If a package with that name already exists, open it on GitHub > Package settings >"
+            echo "Manage Actions access > Add repository IT-Asset-Management-System with role Write."
+            exit 1
+          fi
