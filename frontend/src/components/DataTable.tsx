@@ -41,7 +41,7 @@ export function DataTable<T>({
         <thead className="border-b border-gray-200 bg-gray-50 text-xs text-gray-500">
           <tr>
             {columns.map((column) => (
-              <th key={column.header} scope="col" className={`whitespace-nowrap px-5 py-3 font-medium ${column.className ?? ''}`}>
+              <th key={column.header} scope="col" className={`whitespace-nowrap px-4 py-3 font-medium ${column.className ?? ''}`}>
                 {column.header}
               </th>
             ))}
@@ -55,7 +55,7 @@ export function DataTable<T>({
               className={onRowClick ? 'cursor-pointer hover:bg-gray-50' : 'hover:bg-gray-50'}
             >
               {columns.map((column) => (
-                <td key={column.header} className={`px-5 py-3 align-top ${column.className ?? ''}`}>
+                <td key={column.header} className={`px-4 py-3 align-top ${column.className ?? ''}`}>
                   {column.cell(row)}
                 </td>
               ))}
@@ -63,7 +63,7 @@ export function DataTable<T>({
           ))}
           {rows?.length === 0 && (
             <tr>
-              <td colSpan={columns.length} className="px-5 py-10 text-center text-gray-500">
+              <td colSpan={columns.length} className="px-4 py-10 text-center text-gray-500">
                 {emptyText}
               </td>
             </tr>

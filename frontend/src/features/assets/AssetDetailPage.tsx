@@ -173,14 +173,14 @@ export function AssetDetailPage() {
         }
       />
 
-      <div role="tablist" aria-label="ข้อมูลทรัพย์สิน" className="mb-4 flex gap-1 border-b border-slate-200">
+      <div role="tablist" aria-label="ข้อมูลทรัพย์สิน" className="mb-4 flex gap-1 overflow-x-auto border-b border-gray-200">
         {tabs.map(([value, label]) => (
           <button
             key={value}
             type="button"
             role="tab"
             aria-selected={tab === value}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${tab === value ? 'border-brand-700 text-brand-800' : 'border-transparent text-slate-600'}`}
+            className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap ${tab === value ? 'border-brand-500 text-brand-500' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
             onClick={() => setTab(value)}
           >
             {label}
