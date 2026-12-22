@@ -91,6 +91,11 @@ if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Seed:De
 
 await AdminBootstrapper.RunAsync(app.Services);
 
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    await scope.ServiceProvider.GetRequiredService<LegacyAttachmentImporter>().RunAsync();
+}
+
 // First, so the request log, the login limit and the audit log all see the real client address.
 app.UseTrustedForwardedHeaders();
 app.UseApiRequestLogging();

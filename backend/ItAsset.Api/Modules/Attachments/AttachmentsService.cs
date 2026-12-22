@@ -8,8 +8,7 @@ namespace ItAsset.Api.Modules.Attachments;
 
 public sealed record AttachmentFile(Stream Content, string ContentType, string FileName);
 
-public sealed class AttachmentsService(
-    AppDbContext db, IAttachmentStore store, StaffGuard guard, ILogger<AttachmentsService> logger)
+public sealed class AttachmentsService(AppDbContext db, StaffGuard guard)
 {
     public const long MaxFileBytes = 10 * 1024 * 1024;
     public const int MaxPerAsset = 50;
@@ -55,34 +54,24 @@ public sealed class AttachmentsService(
             throw new DomainException($"แนบไฟล์ได้ไม่เกิน {MaxPerAsset} ไฟล์ต่อทรัพย์สิน");
         }
 
-        await using var content = file.OpenReadStream();
-        var header = new byte[12];
-        var read = await content.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, ct);
-        var contentType = Sniff(header.AsSpan(0, read)) ?? throw new ValidationFailedException("file", UnsupportedType);
-        content.Position = 0;
+        var data = new byte[file.Length];
+        await using (var content = file.OpenReadStream())
+        {
+            await content.ReadExactlyAsync(data, ct);
+        }
+
+        var contentType = Sniff(data) ?? throw new ValidationFailedException("file", UnsupportedType);
 
         var attachment = new AssetAttachment
         {
             AssetId = assetId,
             FileName = CleanName(file.FileName, contentType),
             ContentType = contentType,
-            SizeBytes = file.Length,
+            SizeBytes = data.Length,
         };
-        attachment.StorageKey = $"{attachment.Id:N}"[..2] + "/" + attachment.Id.ToString("N");
-
-        // The file first: a row never points at a file that was not written. A failed save leaves only an
-        // unreferenced file, which is deleted here.
-        await store.SaveAsync(attachment.StorageKey, content, ct);
-        try
-        {
-            db.Add(attachment);
-            await db.SaveChangesAsync(ct);
-        }
-        catch
-        {
-            store.Delete(attachment.StorageKey);
-            throw;
-        }
+        db.Add(attachment);
+        db.Add(new AttachmentContent { AttachmentId = attachment.Id, Data = data });
+        await db.SaveChangesAsync(ct);
 
         return ToDto(attachment);
     }
@@ -90,28 +79,22 @@ public sealed class AttachmentsService(
     public async Task<AttachmentFile> OpenAsync(Guid assetId, Guid attachmentId, CancellationToken ct)
     {
         var attachment = await FindAsync(assetId, attachmentId, ct);
-        return Open(attachment);
+        return await OpenAsync(attachment, ct);
     }
 
     public async Task<AttachmentFile> OpenForHolderAsync(string assetCode, Guid attachmentId, CancellationToken ct) =>
-        Open(await FindAsync(await RequireHolderAsync(assetCode, ct), attachmentId, ct));
+        await OpenAsync(await FindAsync(await RequireHolderAsync(assetCode, ct), attachmentId, ct), ct);
 
     public async Task DeleteAsync(Guid assetId, Guid attachmentId, CancellationToken ct)
     {
         await guard.RequireAsync(ct);
         var attachment = await db.Set<AssetAttachment>().SingleOrDefaultAsync(a => a.Id == attachmentId && a.AssetId == assetId, ct)
             ?? throw new NotFoundException();
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.AttachmentContents.Where(c => c.AttachmentId == attachmentId).ExecuteDeleteAsync(ct);
         db.Remove(attachment);
         await db.SaveChangesAsync(ct);
-        try
-        {
-            store.Delete(attachment.StorageKey);
-        }
-        catch (IOException ex)
-        {
-            // The record is gone, so nobody can reach the file; it only takes space until removed by hand.
-            logger.LogWarning(ex, "Could not delete attachment file {StorageKey}", attachment.StorageKey);
-        }
+        await transaction.CommitAsync(ct);
     }
 
     /// <summary>Only the types the asset page can show safely, recognised by their signature.</summary>
@@ -161,10 +144,12 @@ public sealed class AttachmentsService(
         await db.Set<AssetAttachment>().AsNoTracking().SingleOrDefaultAsync(a => a.Id == attachmentId && a.AssetId == assetId, ct)
         ?? throw new NotFoundException();
 
-    private AttachmentFile Open(AssetAttachment attachment)
+    private async Task<AttachmentFile> OpenAsync(AssetAttachment attachment, CancellationToken ct)
     {
-        var stream = store.OpenRead(attachment.StorageKey) ?? throw new NotFoundException("ไม่พบไฟล์");
-        return new AttachmentFile(stream, attachment.ContentType, attachment.FileName);
+        var data = await db.AttachmentContents.AsNoTracking()
+                .Where(c => c.AttachmentId == attachment.Id).Select(c => c.Data).SingleOrDefaultAsync(ct)
+            ?? throw new NotFoundException("ไม่พบไฟล์");
+        return new AttachmentFile(new MemoryStream(data, writable: false), attachment.ContentType, attachment.FileName);
     }
 
     private async Task<IReadOnlyList<AttachmentDto>> ListCoreAsync(Guid assetId, CancellationToken ct) =>

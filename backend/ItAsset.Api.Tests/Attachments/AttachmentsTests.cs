@@ -7,6 +7,7 @@ using ItAsset.Api.Modules.Attachments;
 using ItAsset.Api.Modules.Users;
 using ItAsset.Api.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ItAsset.Api.Tests.Attachments;
 
@@ -107,22 +108,19 @@ public class AttachmentsTests(ApiFactory factory) : IAsyncLifetime
         var created = await JsonAsync(await UploadAsync(_staff, _asset.Id, Png, "../../../etc/evil.png"), HttpStatusCode.Created);
 
         ((string)created["fileName"]!).Should().Be("evil.png");
-        Directory.EnumerateFiles(factory.AttachmentsRoot, "*", SearchOption.AllDirectories)
-            .Should().OnlyContain(path => Path.GetFullPath(path).StartsWith(Path.GetFullPath(factory.AttachmentsRoot)))
-            .And.NotContain(path => path.EndsWith("evil.png"));
     }
 
     [Fact]
     public async Task Staff_delete_an_attachment_and_its_file()
     {
         var id = (string)(await JsonAsync(await UploadAsync(_staff, _asset.Id, Png, "a.png"), HttpStatusCode.Created))["id"]!;
-        var filesBefore = Directory.EnumerateFiles(factory.AttachmentsRoot, "*", SearchOption.AllDirectories).Count();
+        (await factory.QueryAsync(db => db.AttachmentContents.Count())).Should().Be(1);
 
         (await _staff.DeleteAsync($"{Url(_asset.Id)}/{id}")).StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         JsonNode.Parse(await _staff.GetStringAsync(Url(_asset.Id)))!.AsArray().Should().BeEmpty();
         (await _staff.GetAsync($"{Url(_asset.Id)}/{id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
-        Directory.EnumerateFiles(factory.AttachmentsRoot, "*", SearchOption.AllDirectories).Count().Should().Be(filesBefore - 1);
+        (await factory.QueryAsync(db => db.AttachmentContents.Count())).Should().Be(0);
         (await factory.QueryAsync(db => db.AuditLogs.Count(a => a.EntityType == nameof(AssetAttachment) && a.Action == AuditAction.Delete)))
             .Should().Be(1);
     }
@@ -154,6 +152,46 @@ public class AttachmentsTests(ApiFactory factory) : IAsyncLifetime
 
         (await stranger.GetAsync(mine)).StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await stranger.GetAsync($"{mine}/{id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task The_bytes_are_kept_in_the_database_and_never_in_the_audit_log()
+    {
+        var id = Guid.Parse((string)(await JsonAsync(await UploadAsync(_staff, _asset.Id, Png, "a.png"), HttpStatusCode.Created))["id"]!);
+
+        (await factory.QueryAsync(db => db.AttachmentContents.Single(c => c.AttachmentId == id).Data)).Should().Equal(Png);
+        (await factory.QueryAsync(db => db.AuditLogs.Any(a => a.EntityType == nameof(AttachmentContent)))).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Files_from_the_old_folder_move_into_the_database_once()
+    {
+        var found = new AssetAttachment { AssetId = _asset.Id, FileName = "old.png", ContentType = "image/png", SizeBytes = Png.Length };
+        found.StorageKey = $"ab/{found.Id:N}";
+        var missing = new AssetAttachment { AssetId = _asset.Id, FileName = "lost.png", ContentType = "image/png", SizeBytes = 9, StorageKey = "ab/lost" };
+        var path = Path.Combine(factory.AttachmentsRoot, "ab", $"{found.Id:N}");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        await File.WriteAllBytesAsync(path, Png);
+        await factory.ExecuteAsync(async db =>
+        {
+            db.AddRange(found, missing);
+            await db.SaveChangesAsync();
+        });
+
+        await ImportAsync();
+        await ImportAsync();
+
+        (await (await _staff.GetAsync($"{Url(_asset.Id)}/{found.Id}")).Content.ReadAsByteArrayAsync()).Should().Equal(Png);
+        (await _staff.GetAsync($"{Url(_asset.Id)}/{missing.Id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await factory.QueryAsync(db => db.AssetAttachments.Where(a => a.StorageKey != null).Select(a => a.Id).ToList()))
+            .Should().Equal(missing.Id);
+        File.Exists(path).Should().BeTrue("the old folder is left as it was");
+    }
+
+    private async Task ImportAsync()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<LegacyAttachmentImporter>().RunAsync();
     }
 
     [Fact]

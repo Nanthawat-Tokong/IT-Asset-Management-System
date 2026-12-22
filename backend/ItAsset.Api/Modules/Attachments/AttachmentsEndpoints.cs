@@ -7,7 +7,7 @@ public static class AttachmentsEndpoints
     public static IServiceCollection AddAttachmentsModule(this IServiceCollection services)
     {
         services.AddOptions<AttachmentOptions>().BindConfiguration(AttachmentOptions.Section);
-        services.AddSingleton<IAttachmentStore, FileSystemAttachmentStore>();
+        services.AddScoped<LegacyAttachmentImporter>();
         services.AddScoped<AttachmentsService>();
         return services;
     }

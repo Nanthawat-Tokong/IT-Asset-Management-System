@@ -48,7 +48,13 @@ entity "asset_attachments\nไฟล์แนบทรัพย์สิน" as 
   * file_name : varchar(200)
   * content_type : varchar(100)
   * size_bytes : bigint
-  * storage_key : varchar(200) <<UK>>
+  storage_key : varchar(200) <<UK>>
+}
+
+entity "asset_attachment_contents\nตัวไฟล์แนบ" as asset_attachment_contents {
+  * attachment_id : uuid <<PK>> <<FK>>
+  --
+  * data : bytea
 }
 
 entity "v_asset_depreciation\nค่าเสื่อมราคารายปี" as v_asset_depreciation <<view>> {
@@ -68,12 +74,13 @@ users |o--o{ maintenance_records : "assigned_to"
 assets ||--o| disposals : "asset_id"
 users ||--o{ disposals : "performed_by"
 assets ||--o{ asset_attachments : "asset_id"
+asset_attachments ||--o| asset_attachment_contents : "attachment_id"
 assets ||..o{ v_asset_depreciation : "asset_id"
 
 legend bottom left
   * = ห้ามว่าง (NOT NULL)   PK = คีย์หลัก   FK = คีย์นอก   UK = ค่าห้ามซ้ำ
   กล่องสีเทาเส้นประ = ตารางที่แสดงรายละเอียดในภาพที่ 2
   เส้นประ = view ที่คำนวณจากตาราง assets, asset_categories และ disposals ไม่ได้เก็บข้อมูลเอง
-  ทุกตารางมีคอลัมน์ created_at, updated_at, created_by, updated_by ด้วย (ไม่แสดงในภาพ) ยกเว้น view
+  ทุกตารางมีคอลัมน์ created_at, updated_at, created_by, updated_by ด้วย (ไม่แสดงในภาพ) ยกเว้น view และ asset_attachment_contents
 endlegend
 @enduml

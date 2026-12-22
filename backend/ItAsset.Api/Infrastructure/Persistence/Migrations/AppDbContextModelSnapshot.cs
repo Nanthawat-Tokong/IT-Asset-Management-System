@@ -17,7 +17,7 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -343,7 +343,6 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasColumnName("size_bytes");
 
                     b.Property<string>("StorageKey")
-                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("storage_key");
@@ -367,6 +366,23 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_asset_attachments_storage_key");
 
                     b.ToTable("asset_attachments", (string)null);
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.Attachments.AttachmentContent", b =>
+                {
+                    b.Property<Guid>("AttachmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("attachment_id");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("data");
+
+                    b.HasKey("AttachmentId")
+                        .HasName("pk_asset_attachment_contents");
+
+                    b.ToTable("asset_attachment_contents", (string)null);
                 });
 
             modelBuilder.Entity("ItAsset.Api.Modules.Auth.RefreshToken", b =>
@@ -1510,6 +1526,16 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_asset_attachments_assets_asset_id");
 
                     b.Navigation("Asset");
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.Attachments.AttachmentContent", b =>
+                {
+                    b.HasOne("ItAsset.Api.Modules.Attachments.AssetAttachment", null)
+                        .WithOne()
+                        .HasForeignKey("ItAsset.Api.Modules.Attachments.AttachmentContent", "AttachmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_attachment_contents_asset_attachments_attachment_id");
                 });
 
             modelBuilder.Entity("ItAsset.Api.Modules.Auth.RefreshToken", b =>

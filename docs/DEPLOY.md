@@ -40,12 +40,17 @@ bash deploy/new-env.sh itasset.example.go.th
 
 ## 3. เริ่มระบบ
 
+อิมเมจของ API, เว็บ และ report-service สร้างเสร็จพร้อมใช้อยู่ที่ GitHub Container Registry (หน้า **Packages** ของ repo) GitHub Actions สร้างใหม่ให้ทุกครั้งที่ push เข้า branch `feature/phase-0-1` หรือ `claude/phase-2` และผ่านการทดสอบครบ จึงไม่ต้อง build บนเซิร์ฟเวอร์:
+
 ```bash
 cd deploy
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
-ครั้งแรกจะใช้เวลาหลายนาทีเพื่อ build อิมเมจ ส่วน API จะสร้างตารางในฐานข้อมูลเองตอนเริ่มทำงาน
+ถ้าอยากใช้อิมเมจของ commit ใดโดยเฉพาะ ให้ใส่ `IMAGE_TAG=<รหัส commit 7 ตัวแรก>` ใน `deploy/.env` ถ้าอยาก build เองจากโค้ดบนเซิร์ฟเวอร์ ให้ใช้ `docker compose up -d --build` แทน (ครั้งแรกใช้เวลาหลายนาที)
+
+API จะสร้างตารางในฐานข้อมูลเองตอนเริ่มทำงาน
 
 ตรวจระบบจากภายนอกตอนติดตั้งเสร็จ โดยใส่รหัสผ่านแรกของผู้ดูแลระบบ:
 
@@ -69,7 +74,7 @@ bash verify.sh https://itasset.example.go.th '<ADMIN_INITIAL_PASSWORD>'
 
 ## 5. Backup และการกู้คืน
 
-- บริการ `backup` เขียนไฟล์ `deploy/backups/itasset-YYYYMMDD-HHMM.dump` (ฐานข้อมูล) และ `attachments-YYYYMMDD-HHMM.tar.gz` (รูปภาพและเอกสารที่แนบ) วันละครั้ง และลบไฟล์ที่เก่ากว่า `BACKUP_KEEP_DAYS` วัน
+- บริการ `backup` เขียนไฟล์ `deploy/backups/itasset-YYYYMMDD-HHMM.dump` วันละครั้ง ไฟล์เดียวมีทั้งข้อมูลและรูปภาพ/เอกสารที่แนบ (เก็บใน PostgreSQL) และลบไฟล์ที่เก่ากว่า `BACKUP_KEEP_DAYS` วัน
 - ควรคัดลอกโฟลเดอร์ `deploy/backups/` ไปเก็บนอกเซิร์ฟเวอร์ด้วย
 - ไฟล์ backup ไม่มีกุญแจของ License Key ต้องเก็บ `deploy/.env` แยกไว้ด้วยเสมอ
 
@@ -87,10 +92,11 @@ docker compose exec -T backup pg_restore -d itasset --clean --if-exists --no-own
 docker compose start api report-service
 ```
 
-กู้คืนไฟล์แนบ (ใช้ชุดวันเดียวกับฐานข้อมูล):
+ถ้ากู้คืนจาก backup รุ่นเก่าที่มีไฟล์ `attachments-*.tar.gz` คู่กัน ให้แตกไฟล์แนบลงโฟลเดอร์เดิม แล้วเปิด API ใหม่ ระบบจะย้ายไฟล์เข้าฐานข้อมูลให้เอง:
 
 ```bash
 docker compose run --rm -v "$PWD/backups:/backups:ro" --entrypoint sh api -c 'tar -xzf /backups/<ไฟล์>.tar.gz -C /data/attachments'
+docker compose restart api
 ```
 
 ## 6. อัปเดตเวอร์ชัน
@@ -98,7 +104,8 @@ docker compose run --rm -v "$PWD/backups:/backups:ro" --entrypoint sh api -c 'ta
 ```bash
 git pull
 cd deploy
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
 ข้อมูลอยู่ใน volume `pgdata` จึงไม่หาย และ API จะอัปเดตโครงสร้างฐานข้อมูลให้เองตอนเริ่มทำงาน (migration เป็นแบบเพิ่มอย่างเดียว ไม่ลบข้อมูล) แต่ควร backup ก่อนอัปเดตทุกครั้ง:
