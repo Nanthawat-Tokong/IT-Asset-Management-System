@@ -124,13 +124,13 @@ jobs:
           docker compose build
       - name: Scan the images for known vulnerabilities (Trivy)
         # Lists every fixable HIGH and CRITICAL finding, and fails only on a CRITICAL one that is not in
-        # .trivyignore, so a broken image is never published.
+        # .trivyignore.yaml, so a broken image is never published.
         run: |
           registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
           trivy() {
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache \
-              -v "$PWD/.trivyignore:/.trivyignore:ro" aquasec/trivy:0.77.0 image --quiet --ignore-unfixed \
-              --ignorefile /.trivyignore "$@"
+              -v "$PWD/.trivyignore.yaml:/.trivyignore.yaml:ro" aquasec/trivy:0.77.0 image --quiet --ignore-unfixed \
+              --ignorefile /.trivyignore.yaml "$@"
           }
           failed=""
           for name in itasset-api itasset-web itasset-report-service itasset-postgres itasset-backup; do
