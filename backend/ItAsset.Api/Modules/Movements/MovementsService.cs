@@ -21,7 +21,7 @@ public sealed class MovementsService(AppDbContext db, StaffGuard guard, TimeProv
         var holderId = request.HolderId!.Value;
         if (!await db.Users.AnyAsync(u => u.Id == holderId && u.IsActive, ct))
         {
-            throw new ValidationFailedException("holderId", Messages.HolderRequired);
+            throw new ValidationFailedException("holderId", Messages.TargetNotFound);
         }
 
         db.AssetMovements.Add(NewMovement(timeProvider, asset, MovementType.Assign, actor.Id, request.Note, toHolderId: holderId));
