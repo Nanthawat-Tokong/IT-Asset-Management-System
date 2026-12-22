@@ -7,7 +7,13 @@ name: itasset
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: ${IMAGE_REGISTRY:-ghcr.io/nanthawat-tokong}/itasset-postgres:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/postgres.Dockerfile
+      labels:
+        # Links the published image to the repository on GitHub.
+        org.opencontainers.image.source: https://github.com/Nanthawat-Tokong/IT-Asset-Management-System
     restart: unless-stopped
     environment:
       POSTGRES_DB: itasset
@@ -17,7 +23,6 @@ services:
       TZ: Asia/Bangkok
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U itasset -d itasset"]
       interval: 5s
@@ -120,9 +125,14 @@ services:
     networks: [edge]
 
   backup:
-    image: postgres:16-alpine
+    image: ${IMAGE_REGISTRY:-ghcr.io/nanthawat-tokong}/itasset-backup:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/backup.Dockerfile
+      labels:
+        # Links the published image to the repository on GitHub.
+        org.opencontainers.image.source: https://github.com/Nanthawat-Tokong/IT-Asset-Management-System
     restart: unless-stopped
-    entrypoint: ["/bin/sh", "/backup.sh"]
     environment:
       PGHOST: postgres
       PGUSER: itasset
@@ -133,7 +143,6 @@ services:
       TZ: Asia/Bangkok
     volumes:
       - ./backups:/backups
-      - ./backup.sh:/backup.sh:ro
     depends_on:
       postgres:
         condition: service_healthy
