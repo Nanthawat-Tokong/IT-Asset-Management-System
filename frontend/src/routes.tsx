@@ -30,6 +30,10 @@ export const routes: RouteObject[] = [
                   { path: '/', element: <HomeRedirect /> },
                   { path: '/me', lazy: () => import('./features/me/MyAssetsPage').then((m) => ({ Component: m.MyAssetsPage })) },
                   {
+                    path: '/account',
+                    lazy: () => import('./features/account/AccountPage').then((m) => ({ Component: m.AccountPage })),
+                  },
+                  {
                     path: '/notifications',
                     lazy: () => import('./features/notifications/NotificationsPage').then((m) => ({ Component: m.NotificationsPage })),
                   },

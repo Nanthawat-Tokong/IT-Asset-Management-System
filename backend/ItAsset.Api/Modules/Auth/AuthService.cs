@@ -71,6 +71,19 @@ public sealed class AuthService(
         return AuthUserDto.From(user);
     }
 
+    public async Task<AccountDto> GetAccountAsync(Guid userId, CancellationToken ct) =>
+        await db.Users.AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new AccountDto(
+                u.Username,
+                u.FullName,
+                u.Role,
+                u.Department == null ? null : u.Department.Name,
+                u.Email,
+                u.AuthProvider != User.LocalProvider))
+            .SingleOrDefaultAsync(ct)
+        ?? throw new NotFoundException();
+
     /// <summary>Exchanges a refresh token for a new session. Any failure also clears the cookie.</summary>
     public async Task<AuthOutcome> RefreshAsync(string? token, HttpResponse response, CancellationToken ct)
     {

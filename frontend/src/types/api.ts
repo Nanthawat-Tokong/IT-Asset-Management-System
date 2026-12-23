@@ -10,6 +10,16 @@ export interface AuthUser {
   isDirectoryAccount: boolean
 }
 
+/** GET /auth/account: the signed-in user's own account, read only. */
+export interface AccountDto {
+  username: string
+  fullName: string
+  role: Role
+  departmentName: string | null
+  email: string | null
+  isDirectoryAccount: boolean
+}
+
 export interface AuthResponse {
   accessToken: string
   expiresAt: string

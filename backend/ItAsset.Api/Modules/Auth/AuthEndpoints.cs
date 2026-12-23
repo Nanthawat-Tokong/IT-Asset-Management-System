@@ -56,6 +56,9 @@ public static class AuthEndpoints
         group.MapGet("/me", async (ICurrentUser currentUser, AuthService auth, CancellationToken ct) =>
             Results.Ok(await auth.GetUserAsync(RequireUserId(currentUser), ct)));
 
+        group.MapGet("/account", async (ICurrentUser currentUser, AuthService auth, CancellationToken ct) =>
+            Results.Ok(await auth.GetAccountAsync(RequireUserId(currentUser), ct)));
+
         return api;
     }
 

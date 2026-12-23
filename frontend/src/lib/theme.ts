@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
 export type Theme = 'light' | 'dark'
+/** What the user picked: a fixed theme, or "system" to follow the computer setting. */
+export type ThemePreference = Theme | 'system'
 // public/theme-init.js reads the same key before the first paint: keep the two in step.
 export const THEME_KEY = 'itasset.theme'
 const SYSTEM_DARK = '(prefers-color-scheme: dark)'
@@ -39,21 +41,28 @@ function getTheme(): Theme {
   return current
 }
 
+const notify = () => listeners.forEach((listener) => listener())
+
 function show(theme: Theme) {
   if (theme === current) return
   current = theme
   applyTheme(theme)
-  listeners.forEach((listener) => listener())
+  notify()
 }
 
-function choose(theme: Theme) {
+function setPreference(preference: ThemePreference) {
   try {
-    localStorage.setItem(THEME_KEY, theme)
+    if (preference === 'system') localStorage.removeItem(THEME_KEY)
+    else localStorage.setItem(THEME_KEY, preference)
   } catch {
     // Not remembered, but the switch still works for this visit.
   }
-  show(theme)
+  show(preference === 'system' ? systemTheme() : preference)
+  // The preference can change while the theme stays the same (dark -> system on a dark computer).
+  notify()
 }
+
+const getPreference = (): ThemePreference => savedTheme() ?? 'system'
 
 // Until the user picks a theme the page follows the computer setting, also when it changes later.
 const onSystemChange = () => {
@@ -61,7 +70,9 @@ const onSystemChange = () => {
 }
 // A switch made in another tab of this site.
 const onStorage = (event: StorageEvent) => {
-  if (event.key === THEME_KEY || event.key === null) show(initialTheme())
+  if (event.key !== THEME_KEY && event.key !== null) return
+  show(initialTheme())
+  notify()
 }
 
 function subscribe(listener: () => void) {
@@ -90,7 +101,14 @@ export function resetThemeForTests() {
   current = undefined
 }
 
+/** The theme on screen, and the top-bar switch (which always fixes a choice). */
 export function useTheme() {
   const theme = useSyncExternalStore(subscribe, getTheme)
-  return { theme, toggle: () => choose(theme === 'dark' ? 'light' : 'dark') }
+  return { theme, toggle: () => setPreference(theme === 'dark' ? 'light' : 'dark') }
+}
+
+/** For the account settings page: light, dark, or follow the computer. */
+export function useThemePreference() {
+  const preference = useSyncExternalStore(subscribe, getPreference)
+  return { preference, setPreference }
 }

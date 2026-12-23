@@ -56,18 +56,15 @@ function UserMenu() {
             <p className="truncate text-sm font-medium text-gray-800">{user.fullName}</p>
             <p className="truncate text-xs text-gray-500">{`${user.username} · ${roleLabel[user.role]}`}</p>
           </div>
-          {/* An organisation (AD) account changes its password at the organisation, not here. */}
-          {!user.isDirectoryAccount && (
-            <Link
-              to="/change-password"
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100"
-            >
-              <Icon name="key" className="h-5 w-5 text-gray-500" />
-              เปลี่ยนรหัสผ่าน
-            </Link>
-          )}
+          <Link
+            to="/account"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100"
+          >
+            <Icon name="settings" className="h-5 w-5 text-gray-500" />
+            ตั้งค่าบัญชี
+          </Link>
           <button
             type="button"
             role="menuitem"

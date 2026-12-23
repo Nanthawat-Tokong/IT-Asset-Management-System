@@ -62,7 +62,7 @@ describe('AppLayout', () => {
     expect(auth.logout).toHaveBeenCalled()
   })
 
-  it('the user menu shows who is signed in and leads to the change-password page', async () => {
+  it('the user menu shows who is signed in and leads to account settings', async () => {
     const user = userEvent.setup()
     const { router } = renderShell('/assets', 'STAFF')
 
@@ -71,20 +71,9 @@ describe('AppLayout', () => {
     expect(within(menu).getByText('ผู้ทดสอบ')).toBeInTheDocument()
     expect(within(menu).getByText('tester · เจ้าหน้าที่')).toBeInTheDocument()
 
-    await user.click(within(menu).getByRole('menuitem', { name: 'เปลี่ยนรหัสผ่าน' }))
-    expect(router.state.location.pathname).toBe('/change-password')
+    await user.click(within(menu).getByRole('menuitem', { name: 'ตั้งค่าบัญชี' }))
+    expect(router.state.location.pathname).toBe('/account')
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
-  })
-
-  it('an organisation (AD) account has no change-password item: its password is changed at the organisation', async () => {
-    const user = userEvent.setup()
-    const auth = fakeAuth('USER')
-    auth.user = { ...auth.user!, isDirectoryAccount: true }
-    renderShell('/me', 'USER', 0, auth)
-
-    await user.click(screen.getByRole('button', { name: /ผู้ทดสอบ/ }))
-    expect(screen.queryByRole('menuitem', { name: 'เปลี่ยนรหัสผ่าน' })).not.toBeInTheDocument()
-    expect(screen.getByRole('menuitem', { name: 'ออกจากระบบ' })).toBeInTheDocument()
   })
 
   it('closes the user menu on Escape', async () => {

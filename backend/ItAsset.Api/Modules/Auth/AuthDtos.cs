@@ -13,4 +13,13 @@ public sealed record AuthUserDto(Guid Id, string Username, string FullName, User
         new(user.Id, user.Username, user.FullName, user.Role, user.MustChangePassword, user.AuthProvider != User.LocalProvider);
 }
 
+/// <summary>The signed-in user's own account, for the account settings page. Read only: admins edit user data.</summary>
+public sealed record AccountDto(
+    string Username,
+    string FullName,
+    UserRole Role,
+    string? DepartmentName,
+    string? Email,
+    bool IsDirectoryAccount);
+
 public sealed record AuthResponse(string AccessToken, DateTimeOffset ExpiresAt, AuthUserDto User);
