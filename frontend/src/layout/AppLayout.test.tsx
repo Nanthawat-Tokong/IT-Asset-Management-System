@@ -102,6 +102,20 @@ describe('AppLayout', () => {
     expect(screen.getByText(auth.user.fullName)).toHaveClass('truncate')
   })
 
+  it.each([
+    ['ADMIN', '/dashboard'],
+    ['USER', '/me'],
+  ] as const)('the app name in the sidebar takes a %s home to %s and closes the drawer', async (role, home) => {
+    const user = userEvent.setup()
+    renderShell('/notifications', role)
+
+    await user.click(menuButton())
+    const link = screen.getByRole('link', { name: 'ระบบจัดการครุภัณฑ์ไอที' })
+    expect(link).toHaveAttribute('href', home)
+    await user.click(link)
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('switches between light and dark from the top bar', async () => {
     const user = userEvent.setup()
     renderShell()

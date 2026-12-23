@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { Icon } from '../components/icons'
-import { visibleNav, type NavItem } from './nav'
+import { homePathFor, visibleNav, type NavItem } from './nav'
 
 export const SIDEBAR_ID = 'app-sidebar'
 
@@ -88,10 +88,16 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         }`}
       >
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-gray-200 px-5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-white">
-            <Icon name="box" className="h-5 w-5" />
-          </span>
-          <span className="min-w-0 flex-1 font-semibold text-gray-800">ระบบจัดการครุภัณฑ์ไอที</span>
+          <Link
+            to={homePathFor(user.role)}
+            onClick={onClose}
+            className="-m-1 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 hover:bg-gray-100"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-white">
+              <Icon name="box" className="h-5 w-5" />
+            </span>
+            <span className="min-w-0 flex-1 font-semibold text-gray-800">ระบบจัดการครุภัณฑ์ไอที</span>
+          </Link>
           <button
             type="button"
             aria-label="ปิดเมนู"
