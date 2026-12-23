@@ -206,6 +206,19 @@ public class ReportRepairTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task My_maintenance_includes_repairs_staff_opened_on_an_asset_I_hold()
+    {
+        var user = await factory.CreateUserAsync(UserRole.User);
+        var mine = await HeldAssetAsync(user);
+        var staff = await factory.CreateClientAsAsync(UserRole.Staff);
+        await ReportAsync(staff, mine.Id, "เจ้าหน้าที่พบว่าพัดลมเสีย");
+
+        var text = await (await (await factory.CreateClientForAsync(user)).GetAsync("/api/v1/me/maintenance")).Content.ReadAsStringAsync();
+
+        text.Should().Contain("เจ้าหน้าที่พบว่าพัดลมเสีย");
+    }
+
+    [Fact]
     public async Task A_license_key_written_in_the_symptom_is_masked_everywhere_it_is_kept()
     {
         const string key = "ABCDE-12345-FGHIJ-67890-KLMNO";

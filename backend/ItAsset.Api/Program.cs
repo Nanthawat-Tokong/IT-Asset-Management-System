@@ -106,6 +106,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseMiddleware<MustChangePasswordMiddleware>();
 app.UseAuthorization();
+app.UseEndpointRequestSizeLimits();
 
 if (app.Environment.IsDevelopment())
 {

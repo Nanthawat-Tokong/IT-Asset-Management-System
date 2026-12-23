@@ -1,4 +1,6 @@
 using ItAsset.Api.Infrastructure.Auth;
+using ItAsset.Api.Infrastructure.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ItAsset.Api.Modules.Attachments;
 
@@ -30,7 +32,8 @@ public static class AttachmentsEndpoints
                 var created = await attachments.UploadAsync(assetId, file, ct);
                 return Results.Created($"/api/v1/assets/{assetId}/attachments/{created.Id}", created);
             })
-            .DisableAntiforgery();
+            .DisableAntiforgery()
+            .WithMetadata(new RequestSizeLimitAttribute(AttachmentsService.MaxFileBytes + UploadLimits.FormOverheadBytes));
 
         staff.MapGet("/{attachmentId:guid}", async (Guid assetId, Guid attachmentId, AttachmentsService attachments, HttpResponse response, CancellationToken ct) =>
             Download(await attachments.OpenAsync(assetId, attachmentId, ct), response));

@@ -289,7 +289,8 @@ public sealed class MaintenanceService(
     {
         var caller = await guard.RequireActiveUserAsync(ct);
         return await db.MaintenanceRecords.AsNoTracking()
-            .Where(m => m.ReportedBy == caller.Id)
+            // Repairs I reported, and repairs anyone opened on an asset I hold now.
+            .Where(m => m.ReportedBy == caller.Id || m.Asset.HolderUserId == caller.Id)
             .OrderByDescending(m => m.ReportedAt).ThenByDescending(m => m.Id)
             .Select(m => new MyMaintenanceDto(
                 m.Id, m.Asset.AssetCode, m.Asset.Brand + " " + m.Asset.Model, m.Symptom, m.Status, m.Resolution, m.ReportedAt, m.ResolvedAt))

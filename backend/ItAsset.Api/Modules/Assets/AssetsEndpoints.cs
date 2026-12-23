@@ -3,6 +3,7 @@ using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Security;
 using ItAsset.Api.Modules.Assets.Qr;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ItAsset.Api.Modules.Assets;
 
@@ -70,7 +71,8 @@ public static class AssetsEndpoints
                 await using var stream = file.OpenReadStream();
                 return Results.Ok(await import.ImportAsync(stream, dryRun ?? true, ct));
             })
-            .DisableAntiforgery();
+            .DisableAntiforgery()
+            .WithMetadata(new RequestSizeLimitAttribute(AssetImportService.MaxFileBytes + UploadLimits.FormOverheadBytes));
 
         group.MapGet("/{id:guid}", async (Guid id, AssetsService assets, CancellationToken ct) =>
             Results.Ok(await assets.GetAsync(id, ct)));

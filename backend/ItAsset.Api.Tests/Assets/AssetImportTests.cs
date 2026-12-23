@@ -205,6 +205,25 @@ public class AssetImportTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_small_file_that_unpacks_to_a_huge_one_is_refused_before_it_is_read()
+    {
+        using var file = new MemoryStream();
+        file.Write(Workbook(ValidRow("S1")));
+        using (var zip = new System.IO.Compression.ZipArchive(file, System.IO.Compression.ZipArchiveMode.Update, leaveOpen: true))
+        await using (var padding = zip.CreateEntry("xl/padding.bin", System.IO.Compression.CompressionLevel.Optimal).Open())
+        {
+            var zeros = new byte[1024 * 1024];
+            for (var i = 0; i <= AssetImportService.MaxUnpackedBytes / zeros.Length; i++) padding.Write(zeros);
+        }
+
+        file.Length.Should().BeLessThan(AssetImportService.MaxFileBytes);
+        var response = await PostAsync(file.ToArray(), dryRun: true);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Errors.Should().ContainKey("file");
+    }
+
+    [Fact]
     public async Task A_file_with_too_many_rows_is_refused()
     {
         var rows = Enumerable.Range(1, AssetImportService.MaxRows + 1).Select(i => ValidRow($"S{i}")).ToArray();

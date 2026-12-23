@@ -26,6 +26,12 @@ public sealed class AssetImportService(
 {
     public const int MaxRows = 2000;
     public const long MaxFileBytes = 5 * 1024 * 1024;
+
+    /// <summary>
+    /// An .xlsx is a zip file: a few kilobytes can unpack to gigabytes. A real import of
+    /// <see cref="MaxRows"/> rows unpacks to a few megabytes.
+    /// </summary>
+    public const long MaxUnpackedBytes = 50 * 1024 * 1024;
     public const string XlsxContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     private const string Category = "ประเภท";
@@ -243,6 +249,11 @@ public sealed class AssetImportService(
 
     private static XLWorkbook OpenWorkbook(Stream file)
     {
+        if (UnpackedSize(file) > MaxUnpackedBytes)
+        {
+            throw new ValidationFailedException("file", "ไฟล์มีข้อมูลมากเกินไป กรุณาใช้ไฟล์ Excel (.xlsx) จากแม่แบบ");
+        }
+
         try
         {
             return new XLWorkbook(file);
@@ -253,7 +264,25 @@ public sealed class AssetImportService(
         }
     }
 
-    private static Dictionary<string, int> ReadHeader(IXLWorksheet sheet)
+/// <summary>The total size the zip entries declare; ZipArchive will not unpack an entry past its declared size.</summary>
+    private static long UnpackedSize(Stream file)
+    {
+        try
+        {
+            using var zip = new System.IO.Compression.ZipArchive(file, System.IO.Compression.ZipArchiveMode.Read, leaveOpen: true);
+            return zip.Entries.Sum(e => e.Length);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return 0; // Not a zip file: ClosedXML refuses it with the usual message.
+        }
+        finally
+        {
+            file.Position = 0;
+        }
+    }
+
+        private static Dictionary<string, int> ReadHeader(IXLWorksheet sheet)
     {
         var known = Columns.ToDictionary(c => c.Header, c => c, StringComparer.OrdinalIgnoreCase);
         var columnOf = new Dictionary<string, int>();
