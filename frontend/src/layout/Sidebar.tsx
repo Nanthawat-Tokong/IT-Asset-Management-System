@@ -16,44 +16,53 @@ function isCurrent(pathname: string, to: string) {
   return pathname === to || pathname.startsWith(`${to}/`)
 }
 
-const itemClass = (isActive: boolean) =>
-  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+const itemClass = (isActive: boolean, narrow: boolean) =>
+  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${narrow ? 'lg:justify-center' : ''} ${
     isActive ? 'bg-brand-50 text-brand-500' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
   }`
 
-function MenuLink({ item, onClose }: { item: NavItem; onClose: () => void }) {
+type MenuProps = { onClose: () => void; narrow: boolean }
+
+function MenuLink({ item, onClose, narrow }: MenuProps & { item: NavItem }) {
   return (
-    <NavLink to={item.to} onClick={onClose} className={({ isActive }) => itemClass(isActive)}>
+    <NavLink
+      to={item.to}
+      onClick={onClose}
+      title={narrow ? item.label : undefined}
+      className={({ isActive }) => itemClass(isActive, narrow)}
+    >
       {({ isActive }) => (
         <>
           <Icon name={item.icon} className={`h-5 w-5 shrink-0 ${isActive ? 'text-brand-500' : 'text-gray-500'}`} />
-          <span className="min-w-0 break-words">{item.label}</span>
+          <span className={`min-w-0 break-words ${narrow ? 'lg:sr-only' : ''}`}>{item.label}</span>
         </>
       )}
     </NavLink>
   )
 }
 
-function MenuGroup({ name, items, onClose }: { name: string; items: NavItem[]; onClose: () => void }) {
+function MenuGroup({ name, items, onClose, narrow }: MenuProps & { name: string; items: NavItem[] }) {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(() => items.some((item) => isCurrent(pathname, item.to)))
   const panelId = `menu-group-${name}`
   return (
     <div>
+      {/* On a narrow sidebar the group name gives way to a line, and every page in the group shows as an icon. */}
+      {narrow && <hr className="mx-2 mb-3 hidden border-gray-200 lg:block" />}
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wide text-gray-400 uppercase hover:text-gray-600"
+        className={`${narrow ? 'lg:hidden' : ''} flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wide text-gray-400 uppercase hover:text-gray-600`}
       >
         {name}
         <Icon name="chevron" className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && (
-        <div id={panelId} className="mt-1 space-y-1">
+      {(open || narrow) && (
+        <div id={panelId} className={`mt-1 space-y-1 ${open ? '' : 'hidden lg:block'}`}>
           {items.map((item) => (
-            <MenuLink key={item.to} item={item} onClose={onClose} />
+            <MenuLink key={item.to} item={item} onClose={onClose} narrow={narrow} />
           ))}
         </div>
       )}
@@ -61,8 +70,13 @@ function MenuGroup({ name, items, onClose }: { name: string; items: NavItem[]; o
   )
 }
 
-/** Fixed sidebar on wide screens; an off-canvas drawer with a backdrop below `lg`. */
-export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+type SidebarProps = { open: boolean; onClose: () => void; narrow: boolean; onToggleNarrow: () => void }
+
+/**
+ * Fixed sidebar on wide screens, which can shrink to a strip of icons (`narrow`);
+ * an off-canvas drawer with a backdrop below `lg`, always at full width.
+ */
+export function Sidebar({ open, onClose, narrow, onToggleNarrow }: SidebarProps) {
   const { user } = useAuth()
 
   useEffect(() => {
@@ -83,20 +97,22 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
       )}
       <aside
         id={SIDEBAR_ID}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[290px] max-w-[85vw] flex-col border-r border-gray-200 bg-surface transition-transform duration-300 lg:translate-x-0 ${
+        data-collapsed={narrow}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[290px] max-w-[85vw] flex-col border-r border-gray-200 bg-surface transition-[translate,width] duration-300 lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        } ${narrow ? 'lg:w-20' : ''}`}
       >
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-gray-200 px-5">
+        <div className={`flex h-16 shrink-0 items-center gap-3 border-b border-gray-200 px-5 ${narrow ? 'lg:justify-center lg:px-0' : ''}`}>
           <Link
             to={homePathFor(user.role)}
             onClick={onClose}
-            className="-m-1 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 hover:bg-gray-100"
+            title={narrow ? 'ระบบจัดการครุภัณฑ์ไอที' : undefined}
+            className={`-m-1 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 hover:bg-gray-100 ${narrow ? 'lg:m-0 lg:flex-none' : ''}`}
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-white">
               <Icon name="box" className="h-5 w-5" />
             </span>
-            <span className="min-w-0 flex-1 font-semibold text-gray-800">ระบบจัดการครุภัณฑ์ไอที</span>
+            <span className={`min-w-0 flex-1 font-semibold text-gray-800 ${narrow ? 'lg:sr-only' : ''}`}>ระบบจัดการครุภัณฑ์ไอที</span>
           </Link>
           <button
             type="button"
@@ -107,19 +123,33 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
             <Icon name="close" />
           </button>
         </div>
-        <nav aria-label="เมนูหลัก" className="flex-1 space-y-5 overflow-y-auto px-4 py-5">
+        <nav aria-label="เมนูหลัก" className={`flex-1 space-y-5 overflow-y-auto px-4 py-5 ${narrow ? 'lg:px-3' : ''}`}>
           {groupItems(visibleNav(user.role)).map(([group, items]) =>
             group ? (
-              <MenuGroup key={group} name={group} items={items} onClose={onClose} />
+              <MenuGroup key={group} name={group} items={items} onClose={onClose} narrow={narrow} />
             ) : (
               <div key="main" className="space-y-1">
                 {items.map((item) => (
-                  <MenuLink key={item.to} item={item} onClose={onClose} />
+                  <MenuLink key={item.to} item={item} onClose={onClose} narrow={narrow} />
                 ))}
               </div>
             ),
           )}
         </nav>
+        {/* Wide screens only: the drawer below `lg` already has ☰ and ✕. */}
+        <div className="hidden shrink-0 border-t border-gray-200 p-3 lg:block">
+          <button
+            type="button"
+            aria-pressed={narrow}
+            aria-label={narrow ? 'ขยายเมนู' : 'ย่อเมนู'}
+            title={narrow ? 'ขยายเมนู' : 'ย่อเมนู'}
+            onClick={onToggleNarrow}
+            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-800 ${narrow ? 'justify-center' : ''}`}
+          >
+            <Icon name="chevron" className={`h-5 w-5 shrink-0 ${narrow ? '-rotate-90' : 'rotate-90'}`} />
+            {!narrow && <span>ย่อเมนู</span>}
+          </button>
+        </div>
       </aside>
     </>
   )

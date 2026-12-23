@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Role } from '../types/api'
 import { fakeAuth, jsonResponse, mockFetch, problem, renderRoutes } from '../test/helpers'
 import { AppLayout } from './AppLayout'
@@ -50,6 +50,37 @@ describe('AppLayout', () => {
     expect(screen.queryByRole('link', { name: 'หน่วยงาน' })).not.toBeInTheDocument()
     await user.click(group)
     expect(screen.getByRole('link', { name: 'หน่วยงาน' })).toBeInTheDocument()
+  })
+
+  describe('narrow sidebar on wide screens', () => {
+    afterEach(() => localStorage.clear())
+
+    it('shrinks to icons, keeps every page reachable by name, and widens again', async () => {
+      const user = userEvent.setup()
+      renderShell('/master/locations')
+
+      await user.click(screen.getByRole('button', { name: 'ย่อเมนู' }))
+      const widen = screen.getByRole('button', { name: 'ขยายเมนู' })
+      expect(widen).toHaveAttribute('aria-pressed', 'true')
+      expect(document.getElementById('app-sidebar')).toHaveAttribute('data-collapsed', 'true')
+      // Icons alone: each link keeps its name for screen readers and shows it on hover.
+      expect(screen.getByRole('link', { name: 'หน่วยงาน' })).toHaveAttribute('title', 'หน่วยงาน')
+      expect(screen.getByRole('link', { name: 'ผู้ใช้งาน' })).toBeInTheDocument()
+
+      await user.click(widen)
+      expect(screen.getByRole('button', { name: 'ย่อเมนู' })).toHaveAttribute('aria-pressed', 'false')
+      expect(document.getElementById('app-sidebar')).toHaveAttribute('data-collapsed', 'false')
+    })
+
+    it('remembers the choice for the next visit', async () => {
+      const user = userEvent.setup()
+      const { unmount } = renderShell()
+      await user.click(screen.getByRole('button', { name: 'ย่อเมนู' }))
+      unmount()
+
+      renderShell()
+      expect(screen.getByRole('button', { name: 'ขยายเมนู' })).toBeInTheDocument()
+    })
   })
 
   it('signs out from the user menu', async () => {
