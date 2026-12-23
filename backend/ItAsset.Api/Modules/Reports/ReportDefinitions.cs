@@ -36,6 +36,8 @@ public static class ReportDefinitions
         new("disposals", "ทรัพย์สินที่จำหน่าย", false, [new("fromDate", ReportParamKind.Date), new("toDate", ReportParamKind.Date)]),
         new("stock-count-result", "ผลการตรวจนับทรัพย์สิน", false, [new("stockCountId", ReportParamKind.Guid, Required: true)]),
         new("qr-labels", "ฉลาก QR", true, [new("assetIds", ReportParamKind.GuidList, Required: true, Max: MaxLabelAssets)]),
+        // One 50 x 30 mm label per page, for a label printer (USB or Bluetooth).
+        new("qr-label-roll", "ฉลาก QR แบบม้วน 50×30 มม.", true, [new("assetIds", ReportParamKind.GuidList, Required: true, Max: MaxLabelAssets)]),
     ];
 
     public static ReportDefinition? Find(string key) => All.FirstOrDefault(r => r.Key == key);

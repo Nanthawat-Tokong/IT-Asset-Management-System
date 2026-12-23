@@ -56,15 +56,16 @@ export function AssetsListPage() {
     })
   }
 
-  async function printLabels() {
+  /** qr-labels: an A4 sheet to cut up. qr-label-roll: one 50 x 30 mm label per page, for a label printer. */
+  async function printLabels(report: 'qr-labels' | 'qr-label-roll') {
     setPrinting(true)
     try {
       const query = new URLSearchParams({ format: 'pdf', assetIds: [...selected].join(',') })
-      const blob = await apiFetch<Blob>(`/reports/qr-labels?${query.toString()}`, { blob: true })
+      const blob = await apiFetch<Blob>(`/reports/${report}?${query.toString()}`, { blob: true })
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = 'qr-labels.pdf'
+      link.download = `${report}.pdf`
       link.click()
       URL.revokeObjectURL(url)
       toast.success('ดาวน์โหลดฉลาก QR แล้ว')
@@ -134,8 +135,11 @@ export function AssetsListPage() {
         title="ทรัพย์สิน"
         actions={
           <>
-            <button type="button" className={secondaryButton} disabled={selected.size === 0 || printing} onClick={() => void printLabels()}>
+            <button type="button" className={secondaryButton} disabled={selected.size === 0 || printing} onClick={() => void printLabels('qr-labels')}>
               {`พิมพ์ฉลาก QR (${selected.size})`}
+            </button>
+            <button type="button" className={secondaryButton} disabled={selected.size === 0 || printing} onClick={() => void printLabels('qr-label-roll')}>
+              {`ฉลากม้วน 50×30 มม. (${selected.size})`}
             </button>
             {canMove && (
               <>

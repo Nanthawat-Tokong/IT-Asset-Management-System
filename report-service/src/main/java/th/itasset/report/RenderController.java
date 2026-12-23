@@ -59,7 +59,7 @@ public class RenderController {
         var report = request.report() == null ? null : registry.get(request.report());
         boolean pdf = "pdf".equals(request.format());
         // Labels are for printing only (spec section 9).
-        boolean pdfOnly = "qr-labels".equals(request.report());
+        boolean pdfOnly = "qr-labels".equals(request.report()) || "qr-label-roll".equals(request.report());
         if (report == null || !(pdf || ("xlsx".equals(request.format()) && !pdfOnly))) {
             return ResponseEntity.badRequest().build();
         }

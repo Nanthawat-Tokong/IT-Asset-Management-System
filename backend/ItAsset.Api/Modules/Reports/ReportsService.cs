@@ -28,7 +28,7 @@ public sealed class ReportsService(StaffGuard guard, IReportClient client, IAudi
         }
 
         var parameters = ReportDefinitions.Validate(report, query);
-        if (report.Key == "qr-labels")
+        if (report.Key is "qr-labels" or "qr-label-roll")
         {
             parameters["baseUrl"] = options.Value.QrBaseUrl.TrimEnd('/');
         }

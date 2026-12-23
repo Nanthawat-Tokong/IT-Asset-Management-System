@@ -37,6 +37,7 @@ const PARAMS: Record<string, { name: string; label: string; kind: ParamKind; req
     { name: 'toDate', label: 'ถึงวันที่', kind: 'date' },
   ],
   'qr-labels': [{ name: 'assetIds', label: 'รหัสทรัพย์สิน (คั่นด้วยจุลภาคหรือขึ้นบรรทัดใหม่ สูงสุด 200)', kind: 'assetCodes', required: true }],
+  'qr-label-roll': [{ name: 'assetIds', label: 'รหัสทรัพย์สิน (คั่นด้วยจุลภาคหรือขึ้นบรรทัดใหม่ สูงสุด 200)', kind: 'assetCodes', required: true }],
 }
 
 async function resolveAssetId(code: string): Promise<string> {

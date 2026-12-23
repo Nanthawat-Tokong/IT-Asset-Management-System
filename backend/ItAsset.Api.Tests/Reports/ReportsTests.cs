@@ -95,6 +95,19 @@ public class ReportsTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Roll_labels_for_a_label_printer_also_take_the_qr_address_from_configuration()
+    {
+        var client = await StaffAsync();
+
+        (await client.GetAsync($"/api/v1/reports/qr-label-roll?assetIds={Guid.NewGuid()}&baseUrl=https://evil.example")).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await client.GetAsync($"/api/v1/reports/qr-label-roll?format=xlsx&assetIds={Guid.NewGuid()}")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        using var json = JsonDocument.Parse(factory.ReportService.Requests.Single().Body);
+        json.RootElement.GetProperty("report").GetString().Should().Be("qr-label-roll");
+        json.RootElement.GetProperty("params").GetProperty("baseUrl").GetString().Should().Be("https://assets.example.test");
+    }
+
+    [Fact]
     public async Task Plain_users_anonymous_callers_and_staff_whose_rights_were_withdrawn_are_refused()
     {
         var user = await factory.CreateClientAsAsync(UserRole.User);
@@ -158,7 +171,9 @@ public class ReportsTests(ApiFactory factory) : IAsyncLifetime
         var items = await (await client.GetAsync("/api/v1/reports")).ReadJsonAsync<List<ItAsset.Api.Modules.Reports.ReportCatalogItem>>();
 
         items.Select(i => i.Key).Should().BeEquivalentTo(
-            "asset-register", "asset-ledger", "depreciation-summary", "expiring", "repair-history", "disposals", "stock-count-result", "qr-labels");
+            "asset-register", "asset-ledger", "depreciation-summary", "expiring", "repair-history", "disposals", "stock-count-result",
+            "qr-labels", "qr-label-roll");
         items.Single(i => i.Key == "qr-labels").PdfOnly.Should().BeTrue();
+        items.Single(i => i.Key == "qr-label-roll").PdfOnly.Should().BeTrue();
     }
 }

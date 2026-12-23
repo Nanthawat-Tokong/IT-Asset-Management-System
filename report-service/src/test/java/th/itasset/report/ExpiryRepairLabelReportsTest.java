@@ -55,6 +55,24 @@ class ExpiryRepairLabelReportsTest extends ReportDbTestBase {
                 .hasMessageContaining("400");
     }
 
+    /** For a label printer: one 50 x 30 mm label per page, so each page comes out as one sticker. */
+    @Test
+    void rollLabelsPutOneLabelOnEachSmallPage() throws Exception {
+        byte[] pdf = render("qr-label-roll", "pdf", Map.of("assetIds", A1 + "," + A2, "baseUrl", "https://assets.example.test"));
+        try (var doc = org.apache.pdfbox.pdmodel.PDDocument.load(pdf)) {
+            assertThat(doc.getNumberOfPages()).isEqualTo(2);
+            var size = doc.getPage(0).getMediaBox();
+            assertThat(size.getWidth()).isCloseTo(141.7f, org.assertj.core.data.Offset.offset(1f));   // 50 mm
+            assertThat(size.getHeight()).isCloseTo(85.0f, org.assertj.core.data.Offset.offset(1f));   // 30 mm
+            var stripper = new org.apache.pdfbox.text.PDFTextStripper();
+            stripper.setStartPage(1);
+            stripper.setEndPage(1);
+            assertThat(stripper.getText(doc)).contains("IT-000001").doesNotContain("IT-000002");
+        }
+        assertThatThrownBy(() -> render("qr-label-roll", "xlsx", Map.of("assetIds", A1, "baseUrl", "https://x")))
+                .hasMessageContaining("400");
+    }
+
     @Test
     void qrLabelsDoNotCarryTheLicenceKey() throws Exception {
         String text = pdfText("qr-labels", Map.of("assetIds", A2, "baseUrl", "https://assets.example.test"));
