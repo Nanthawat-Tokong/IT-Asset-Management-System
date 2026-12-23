@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, mockFetch, problem } from '../test/helpers'
-import { ApiError, apiFetch, logoutSession, refreshSession, setAccessToken, setAuthFailureHandler } from './api'
+import { ApiError, NetworkError, apiFetch, logoutSession, refreshSession, setAccessToken, setAuthFailureHandler } from './api'
 
 const REFRESH = '/api/v1/auth/refresh'
 const LOGOUT = '/api/v1/auth/logout'
@@ -178,6 +178,30 @@ describe('apiFetch', () => {
     mockFetch(() => new Response('Bad gateway', { status: 502 }))
 
     await expect(apiFetch('/assets')).rejects.toMatchObject({ status: 502 })
+  })
+
+  it('reports a network failure in Thai, not as a browser message', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+
+    const error = await apiFetch('/assets').catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(NetworkError)
+    expect(error).not.toBeInstanceOf(ApiError)
+    expect((error as Error).message).toBe('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')
+  })
+
+  it('reports a network failure during refresh in Thai too', async () => {
+    setAccessToken(null)
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+
+    await expect(refreshSession()).rejects.toBeInstanceOf(NetworkError)
+  })
+
+  it('leaves a cancelled request as a cancellation', async () => {
+    const abort = new DOMException('The operation was aborted.', 'AbortError')
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(abort)))
+
+    await expect(apiFetch('/assets')).rejects.toBe(abort)
   })
 })
 

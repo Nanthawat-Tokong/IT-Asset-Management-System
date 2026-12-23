@@ -12,10 +12,10 @@ interface ConfirmDialogProps {
 
 export function ConfirmDialog({ title, message, confirmLabel, busy, onConfirm, onCancel }: ConfirmDialogProps) {
   return (
-    <Modal title={title} onClose={onCancel}>
+    <Modal title={title} onClose={onCancel} busy={busy}>
       <p className="text-sm text-gray-600">{message}</p>
       <div className="mt-5 flex justify-end gap-2">
-        <button type="button" className={secondaryButton} onClick={onCancel}>
+        <button type="button" className={secondaryButton} disabled={busy} onClick={onCancel}>
           ยกเลิก
         </button>
         <button type="button" className={dangerButton} disabled={busy} onClick={onConfirm}>

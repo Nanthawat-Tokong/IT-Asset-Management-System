@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 
 interface ModalProps {
   title: string
@@ -9,8 +9,12 @@ interface ModalProps {
   busy?: boolean
 }
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 export function Modal({ title, onClose, children, wide, busy }: ModalProps) {
   const titleId = useId()
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -20,13 +24,47 @@ export function Modal({ title, onClose, children, wide, busy }: ModalProps) {
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [onClose, busy])
 
+  // Focus goes into the dialog when it opens (unless a field already took it with autoFocus)
+  // and back to whatever opened it when it closes.
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const dialog = dialogRef.current
+    if (dialog && !dialog.contains(document.activeElement)) dialog.focus()
+    return () => {
+      if (opener?.isConnected) opener.focus()
+    }
+  }, [])
+
+  // Tab and Shift+Tab go round the dialog's own controls instead of into the page behind it.
+  const keepTabInside = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab' || !dialogRef.current) return
+    const controls = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)]
+    if (controls.length === 0) {
+      event.preventDefault()
+      return
+    }
+    const first = controls[0]
+    const last = controls[controls.length - 1]
+    const active = document.activeElement
+    if (event.shiftKey && (active === first || active === dialogRef.current)) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/50 p-4">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`my-8 w-full rounded-2xl bg-surface p-6 shadow-theme-xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}
+        tabIndex={-1}
+        onKeyDown={keepTabInside}
+        className={`my-8 w-full rounded-2xl bg-surface p-6 shadow-theme-xl outline-none ${wide ? 'max-w-2xl' : 'max-w-md'}`}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-title-sm font-semibold text-gray-800">

@@ -23,6 +23,23 @@ export class ApiError extends Error {
   }
 }
 
+/** The server could not be reached at all (offline, DNS, server down): no HTTP answer came back. */
+export class NetworkError extends Error {
+  constructor() {
+    super('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')
+    this.name = 'NetworkError'
+  }
+}
+
+/** fetch, with the browser's English "Failed to fetch" replaced by a NetworkError. Cancellations pass through. */
+async function request(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init)
+  } catch (error) {
+    throw error instanceof TypeError ? new NetworkError() : error
+  }
+}
+
 export interface ApiFetchOptions {
   method?: string
   json?: unknown
@@ -113,7 +130,7 @@ async function requestLogout(): Promise<void> {
 }
 
 async function requestRefresh(): Promise<AuthResponse | null> {
-  const response = await fetch(`${API_PREFIX}/auth/refresh`, { method: 'POST', credentials: 'include' })
+  const response = await request(`${API_PREFIX}/auth/refresh`, { method: 'POST', credentials: 'include' })
   if (response.status === 401) {
     accessToken = null
     return null
@@ -133,7 +150,7 @@ function send(path: string, { method = 'GET', json, form, signal }: ApiFetchOpti
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   if (json !== undefined) headers['Content-Type'] = 'application/json'
 
-  return fetch(`${API_PREFIX}${path}`, {
+  return request(`${API_PREFIX}${path}`, {
     method,
     headers,
     credentials: 'include',
