@@ -38,7 +38,7 @@ export function MyAssetsPage() {
         </p>
       )}
       {assets.data?.items.length === 0 && (
-        <p className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500 shadow-theme-xs">
+        <p className="rounded-2xl border border-gray-200 bg-surface p-8 text-center text-sm text-gray-500 shadow-theme-xs">
           ยังไม่มีทรัพย์สินที่อยู่ในความครอบครองของคุณ
         </p>
       )}

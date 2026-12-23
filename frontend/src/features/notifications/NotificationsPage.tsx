@@ -36,7 +36,7 @@ export function NotificationsPage() {
           {list.data.items.map((n) => (
             <li
               key={n.id}
-              className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm ${n.isRead ? 'border-slate-200 bg-white text-slate-600' : 'border-brand-200 bg-brand-50'}`}
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm ${n.isRead ? 'border-slate-200 bg-surface text-slate-600' : 'border-brand-200 bg-brand-50'}`}
             >
               <div>
                 {n.link ? (

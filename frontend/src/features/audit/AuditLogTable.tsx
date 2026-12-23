@@ -25,7 +25,7 @@ export function AuditLogTable({ logs, isLoading, error }: AuditLogTableProps) {
   if (isLoading && !logs) return <Spinner />
 
   return (
-    <div className="max-w-full overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-theme-xs">
+    <div className="max-w-full overflow-x-auto rounded-2xl border border-gray-200 bg-surface shadow-theme-xs">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
           <tr>

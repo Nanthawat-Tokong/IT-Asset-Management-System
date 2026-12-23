@@ -15,6 +15,6 @@ describe('shared control styles', () => {
   it('exports a white rounded card class', () => {
     expect(cardClass).toContain('rounded-2xl')
     expect(cardClass).toContain('border-gray-200')
-    expect(cardClass).toContain('bg-white')
+    expect(cardClass).toContain('bg-surface')
   })
 })

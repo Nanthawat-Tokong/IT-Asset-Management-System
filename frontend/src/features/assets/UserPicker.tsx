@@ -63,7 +63,7 @@ export function UserPicker({ id, value, onChange }: UserPickerProps) {
         onChange={(event) => setText(event.target.value)}
       />
       {search !== '' && results.data && (
-        <ul className="mt-1 max-h-48 overflow-y-auto rounded-md border border-slate-200 bg-white text-sm">
+        <ul className="mt-1 max-h-48 overflow-y-auto rounded-md border border-slate-200 bg-surface text-sm">
           {results.data.map((user) => (
             <li key={user.id}>
               <button

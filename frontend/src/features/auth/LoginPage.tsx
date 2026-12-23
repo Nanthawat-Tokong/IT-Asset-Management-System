@@ -49,7 +49,7 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100 p-4 font-sans">
-      <form onSubmit={onSubmit} noValidate className="w-full max-w-sm space-y-4 rounded-lg bg-white p-6 shadow">
+      <form onSubmit={onSubmit} noValidate className="w-full max-w-sm space-y-4 rounded-lg bg-surface p-6 shadow">
         <h1 className="text-center text-lg font-semibold">ระบบจัดการครุภัณฑ์ไอที</h1>
         {serverError && (
           <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">

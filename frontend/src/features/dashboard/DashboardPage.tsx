@@ -11,6 +11,14 @@ import { assetStatusLabel } from '../../lib/labels'
 import type { DashboardSummaryDto } from '../../types/api'
 
 const COLORS = ['#465fff', '#12b76a', '#f79009', '#98a2b3']
+// CSS colours, so the charts follow light and dark mode with the rest of the page (index.css).
+const tick = { fill: 'var(--color-gray-500)' }
+const tooltipStyle = {
+  backgroundColor: 'var(--color-surface)',
+  borderColor: 'var(--color-gray-200)',
+  borderRadius: 8,
+  color: 'var(--color-gray-800)',
+}
 
 const baht = (value: number) => value.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -87,7 +95,7 @@ export function DashboardPage() {
                     <Cell key={i} fill={COLORS[i % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'var(--color-gray-800)' }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -105,10 +113,10 @@ export function DashboardPage() {
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={d.byCategory}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e4e7ec" vertical={false} />
-                <XAxis dataKey="name" />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-gray-200)" vertical={false} />
+                <XAxis dataKey="name" tick={tick} />
+                <YAxis allowDecimals={false} tick={tick} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'var(--color-gray-100)' }} />
                 <Bar dataKey="count" name="จำนวน" fill="#465fff" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

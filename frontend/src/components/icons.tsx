@@ -2,7 +2,7 @@
 export type IconName =
   | 'dashboard' | 'box' | 'loan' | 'wrench' | 'clipboard' | 'report' | 'user' | 'building' | 'pin'
   | 'tag' | 'truck' | 'file' | 'users' | 'history' | 'settings' | 'bell' | 'menu' | 'chevron'
-  | 'logout' | 'money' | 'shield' | 'close'
+  | 'logout' | 'money' | 'shield' | 'close' | 'sun' | 'moon'
 
 const PATHS: Record<IconName, string[]> = {
   dashboard: ['M4 4h7v7H4z', 'M13 4h7v4h-7z', 'M13 10h7v10h-7z', 'M4 13h7v7H4z'],
@@ -27,6 +27,8 @@ const PATHS: Record<IconName, string[]> = {
   money: ['M2 6h20v12H2z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M6 12h0.01', 'M18 12h0.01'],
   shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'M9 12l2 2 4-4'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
+  sun: ['M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M12 2v2', 'M12 20v2', 'M4.9 4.9l1.4 1.4', 'M17.7 17.7l1.4 1.4', 'M2 12h2', 'M20 12h2', 'M4.9 19.1l1.4-1.4', 'M17.7 6.3l1.4-1.4'],
+  moon: ['M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'],
 }
 
 export function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: string }) {

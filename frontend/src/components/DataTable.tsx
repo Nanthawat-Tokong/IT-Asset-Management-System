@@ -36,7 +36,7 @@ export function DataTable<T>({
   if (isLoading && !rows) return <Spinner />
 
   return (
-    <div className="max-w-full overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-theme-xs">
+    <div className="max-w-full overflow-x-auto rounded-2xl border border-gray-200 bg-surface shadow-theme-xs">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-gray-200 bg-gray-50 text-xs text-gray-500">
           <tr>

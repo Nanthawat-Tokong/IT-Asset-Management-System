@@ -21,12 +21,12 @@ export function Modal({ title, onClose, children, wide, busy }: ModalProps) {
   }, [onClose, busy])
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-gray-900/50 p-4">
+    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/50 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`my-8 w-full rounded-2xl bg-white p-6 shadow-theme-xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}
+        className={`my-8 w-full rounded-2xl bg-surface p-6 shadow-theme-xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-title-sm font-semibold text-gray-800">

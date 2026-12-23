@@ -79,11 +79,11 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   return (
     <>
       {open && (
-        <div data-testid="menu-backdrop" aria-hidden="true" onClick={onClose} className="fixed inset-0 z-40 bg-gray-900/50 lg:hidden" />
+        <div data-testid="menu-backdrop" aria-hidden="true" onClick={onClose} className="fixed inset-0 z-40 bg-black/50 lg:hidden" />
       )}
       <aside
         id={SIDEBAR_ID}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[290px] max-w-[85vw] flex-col border-r border-gray-200 bg-white transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[290px] max-w-[85vw] flex-col border-r border-gray-200 bg-surface transition-transform duration-300 lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

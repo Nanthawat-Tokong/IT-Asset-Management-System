@@ -19,7 +19,7 @@ export function MyRequestsPanel() {
         {requests.data?.items.length === 0 && <p className="text-sm text-slate-500">ยังไม่มีคำขอ</p>}
         <ul className="space-y-2">
           {requests.data?.items.map((r) => (
-            <li key={r.id} className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
+            <li key={r.id} className="rounded-xl border border-gray-200 bg-surface p-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">{r.categoryName}</span>
                 <span>{loanStatusLabel[r.status]}</span>
@@ -55,7 +55,7 @@ export function MyRequestsPanel() {
         {repairs.data?.items.length === 0 && <p className="text-sm text-slate-500">ยังไม่มีรายการแจ้งซ่อม</p>}
         <ul className="space-y-2">
           {repairs.data?.items.map((m) => (
-            <li key={m.id} className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
+            <li key={m.id} className="rounded-xl border border-gray-200 bg-surface p-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">{m.assetCode}</span>
                 <span>{maintenanceStatusLabel[m.status]}</span>

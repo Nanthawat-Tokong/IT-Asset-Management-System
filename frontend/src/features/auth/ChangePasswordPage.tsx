@@ -49,7 +49,7 @@ export function ChangePasswordPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4 font-sans">
-      <form onSubmit={onSubmit} noValidate className="w-full max-w-sm space-y-4 rounded-lg bg-white p-6 shadow">
+      <form onSubmit={onSubmit} noValidate className="w-full max-w-sm space-y-4 rounded-lg bg-surface p-6 shadow">
         <h1 className="text-lg font-semibold">เปลี่ยนรหัสผ่าน</h1>
         {user?.mustChangePassword && (
           <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">กรุณาเปลี่ยนรหัสผ่านก่อนเริ่มใช้งาน</p>

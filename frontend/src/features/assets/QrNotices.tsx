@@ -47,7 +47,7 @@ export function QrNotices({ notices, parsed, vendorId, busy, onCreateVendor, onC
             )}
           </div>
           {notice.rawText && (
-            <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-white p-2 font-sans text-xs text-slate-800">
+            <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-surface p-2 font-sans text-xs text-slate-800">
               {notice.rawText}
             </pre>
           )}

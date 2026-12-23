@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode is switched by the `dark` class on <html> (src/lib/theme.ts), not only by the computer setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Sarabun", ui-sans-serif, system-ui, sans-serif;
 
@@ -21,6 +24,9 @@
   --color-brand-900: rgba(38, 46, 137, 1);
   --color-brand-950: rgba(22, 25, 80, 1);
 
+  /* Cards, tables, inputs, menus. White in light mode; see .dark below. */
+  --color-surface: #ffffff;
+
   --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
   --shadow-theme-sm:
     0px 1px 3px 0px rgba(16, 24, 40, 0.1),
@@ -28,4 +34,75 @@
   --shadow-theme-xl:
     0px 20px 24px -4px rgba(16, 24, 40, 0.08),
     0px 8px 8px -4px rgba(16, 24, 40, 0.03);
+}
+
+/*
+ * Dark mode. Rather than a dark: variant on every class in every page, the gray and slate scales
+ * are turned upside down (50 = darkest, 900 = lightest), so `bg-gray-50` stays "page background",
+ * `text-gray-800` stays "main text" and `border-gray-200` stays "border" in both modes.
+ * Pale tints (50-200) of the status colours become see-through tints on the dark surface, and their
+ * dark text shades get light ones. Shades used as solid button colours (500-700 backgrounds) keep
+ * their light-mode values so white button text stays readable.
+ */
+@layer base {
+  .dark {
+    --color-surface: #171f2e;
+
+    --color-gray-50: #0c111d;
+    --color-gray-100: #1d2939;
+    --color-gray-200: #283447;
+    --color-gray-300: #344054;
+    --color-gray-400: #667085;
+    --color-gray-500: #98a2b3;
+    --color-gray-600: #b0b8c4;
+    --color-gray-700: #d0d5dd;
+    --color-gray-800: #e4e7ec;
+    --color-gray-900: #f2f4f7;
+    --color-gray-950: #f9fafb;
+
+    --color-slate-50: #0c111d;
+    --color-slate-100: #1d2939;
+    --color-slate-200: #283447;
+    --color-slate-300: #344054;
+    --color-slate-400: #667085;
+    --color-slate-500: #98a2b3;
+    --color-slate-600: #b0b8c4;
+    --color-slate-700: #d0d5dd;
+    --color-slate-800: #e4e7ec;
+    --color-slate-900: #f2f4f7;
+    --color-slate-950: #f9fafb;
+
+    --color-brand-50: rgba(70, 95, 255, 0.16);
+    --color-brand-100: rgba(70, 95, 255, 0.24);
+    --color-brand-200: rgba(70, 95, 255, 0.4);
+    --color-red-50: rgba(240, 68, 56, 0.14);
+    --color-red-200: rgba(240, 68, 56, 0.35);
+    --color-red-300: rgba(240, 68, 56, 0.5);
+    --color-green-50: rgba(18, 183, 106, 0.14);
+    --color-green-300: rgba(18, 183, 106, 0.5);
+    --color-amber-50: rgba(247, 144, 9, 0.14);
+    --color-amber-300: rgba(247, 144, 9, 0.5);
+    --color-indigo-50: rgba(99, 102, 241, 0.16);
+
+    --shadow-theme-xs: 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
+    --shadow-theme-sm: 0px 1px 3px 0px rgba(0, 0, 0, 0.4), 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
+    --shadow-theme-xl: 0px 20px 24px -4px rgba(0, 0, 0, 0.5), 0px 8px 8px -4px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Coloured text shades are only lightened as text, so the same shades used as button backgrounds keep their value. */
+.dark :is(.text-brand-500, .text-brand-600, .text-brand-700, .text-brand-800, .hover\:text-brand-600:hover) {
+  color: var(--color-brand-300);
+}
+.dark :is(.text-red-600, .text-red-700, .text-red-800) {
+  color: #fda29b;
+}
+.dark :is(.text-green-600, .text-green-700) {
+  color: #75e0a7;
+}
+.dark :is(.text-amber-600, .text-amber-700, .text-amber-900, .text-amber-950, .text-orange-700) {
+  color: #fec84b;
+}
+.dark .text-indigo-700 {
+  color: #a5b4fc;
 }

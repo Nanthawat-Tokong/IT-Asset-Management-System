@@ -47,7 +47,7 @@ function ManualSearch({ onPick }: { onPick(assetCode: string): void }) {
         <input className={inputClass} value={q} maxLength={200} onChange={(e) => setQ(e.target.value)} />
       </Field>
       {term && (
-        <ul className="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white">
+        <ul className="divide-y divide-slate-200 rounded-md border border-slate-200 bg-surface">
           {assets.data?.items.map((a) => (
             <li key={a.id} className="flex items-center justify-between gap-2 p-2 text-sm">
               <span>{`${a.assetCode} — ${a.brand} ${a.model}`}</span>
@@ -175,7 +175,7 @@ export function StockCountScanPage() {
             {last.outcome === 'NOT_FOUND' && (
               <>
                 <p className="mt-1 text-sm text-slate-700">ข้อความที่สแกน:</p>
-                <pre className="whitespace-pre-wrap break-words rounded bg-white p-2 text-xs">{last.rawText}</pre>
+                <pre className="whitespace-pre-wrap break-words rounded bg-surface p-2 text-xs">{last.rawText}</pre>
                 <ManualSearch onPick={submit} />
               </>
             )}

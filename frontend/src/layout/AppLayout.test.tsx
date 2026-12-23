@@ -102,6 +102,20 @@ describe('AppLayout', () => {
     expect(screen.getByText(auth.user.fullName)).toHaveClass('truncate')
   })
 
+  it('switches between light and dark from the top bar', async () => {
+    const user = userEvent.setup()
+    renderShell()
+
+    const html = document.documentElement
+    const wasDark = html.classList.contains('dark')
+    const button = screen.getByRole('button', { name: wasDark ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด' })
+    await user.click(button)
+    expect(html.classList.contains('dark')).toBe(!wasDark)
+    expect(button).toHaveAccessibleName(wasDark ? 'เปลี่ยนเป็นโหมดมืด' : 'เปลี่ยนเป็นโหมดสว่าง')
+    await user.click(button)
+    expect(html.classList.contains('dark')).toBe(wasDark)
+  })
+
   it('keeps the page content and the copyright line', () => {
     renderShell()
 

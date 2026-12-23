@@ -4,10 +4,11 @@ import { useAuth } from '../auth/useAuth'
 import { Icon } from '../components/icons'
 import { useUnreadCount } from '../features/notifications/api'
 import { roleLabel } from '../lib/labels'
+import { useTheme } from '../lib/theme'
 import { SIDEBAR_ID } from './Sidebar'
 
 const iconButton =
-  'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+  'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-surface text-gray-500 hover:bg-gray-100 hover:text-gray-700'
 
 function UserMenu() {
   const { user, logout } = useAuth()
@@ -50,7 +51,7 @@ function UserMenu() {
         <Icon name="chevron" className={`h-4 w-4 shrink-0 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-xl">
+        <div role="menu" className="absolute right-0 z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-gray-200 bg-surface p-3 shadow-theme-xl">
           <div className="border-b border-gray-200 px-2 pb-3 sm:hidden">
             <p className="truncate text-sm font-medium text-gray-800">{user.fullName}</p>
             <p className="text-xs text-gray-500">{roleLabel[user.role]}</p>
@@ -73,12 +74,22 @@ function UserMenu() {
   )
 }
 
+function ThemeToggle() {
+  const { theme, toggle } = useTheme()
+  const dark = theme === 'dark'
+  return (
+    <button type="button" onClick={toggle} className={iconButton} aria-label={dark ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'}>
+      <Icon name={dark ? 'sun' : 'moon'} />
+    </button>
+  )
+}
+
 export function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
   const unread = useUnreadCount()
   const count = unread.data?.count ?? 0
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-gray-200 bg-white px-4 md:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-gray-200 bg-surface px-4 md:px-6">
       <button
         type="button"
         aria-label="เปิดเมนู"
@@ -90,6 +101,7 @@ export function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boo
         <Icon name="menu" />
       </button>
       <div className="ml-auto flex min-w-0 items-center gap-3">
+        <ThemeToggle />
         <Link to="/notifications" className={iconButton} aria-label={`การแจ้งเตือน (ยังไม่อ่าน ${count})`}>
           <Icon name="bell" />
           {count > 0 && (

@@ -97,7 +97,7 @@ export function MaintenanceTab({ asset }: { asset: AssetDetailDto }) {
       {jobs.data?.items.length === 0 && <p className="text-sm text-slate-600">ยังไม่มีงานซ่อมหรือบำรุงรักษา</p>}
       <ol className="space-y-3">
         {jobs.data?.items.map((job) => (
-          <li key={job.id} className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
+          <li key={job.id} className="rounded-xl border border-gray-200 bg-surface p-4 text-sm">
             <div className="flex flex-wrap justify-between gap-2">
               <span className="font-semibold">
                 {job.kind === 'REPAIR' ? 'ซ่อม' : 'บำรุงรักษา'} — {maintenanceStatusLabel[job.status]}

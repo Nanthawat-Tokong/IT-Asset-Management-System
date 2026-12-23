@@ -99,7 +99,7 @@ export function StockCountDetailPage() {
             ['ยังไม่ตรวจ', c.pending],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="rounded-md border border-slate-200 bg-white p-3">
+          <div key={label} className="rounded-md border border-slate-200 bg-surface p-3">
             <dt className="text-sm text-slate-600">{label}</dt>
             <dd className="text-2xl font-semibold text-slate-900">{value}</dd>
           </div>
