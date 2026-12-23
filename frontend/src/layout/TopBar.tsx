@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { Icon } from '../components/icons'
 import { useUnreadCount } from '../features/notifications/api'
+import { ApiError, apiFetch } from '../lib/api'
 import { roleLabel } from '../lib/labels'
 import { useTheme } from '../lib/theme'
 import { SIDEBAR_ID } from './Sidebar'
@@ -83,6 +84,49 @@ function UserMenu() {
   )
 }
 
+/**
+ * Staff and admins type an asset code to open that asset, or any other text (serial, government number,
+ * brand, model) to see the matching assets in the asset list.
+ */
+function AssetSearch() {
+  const navigate = useNavigate()
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const search = async (event: FormEvent) => {
+    event.preventDefault()
+    const q = text.trim()
+    if (!q || busy) return
+    setBusy(true)
+    try {
+      const asset = await apiFetch<{ id: string }>(`/assets/by-code/${encodeURIComponent(q.toUpperCase())}`)
+      setText('')
+      void navigate(`/assets/${asset.id}`)
+    } catch (error) {
+      if (error instanceof ApiError && error.status !== 404) throw error
+      void navigate(`/assets?${new URLSearchParams({ q })}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form role="search" onSubmit={(event) => void search(event)} className="hidden min-w-0 flex-1 md:block md:max-w-md">
+      <div className="relative">
+        <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-gray-400" />
+        <input
+          type="search"
+          aria-label="ค้นหาทรัพย์สิน"
+          placeholder="ค้นหารหัส, Serial, เลขครุภัณฑ์"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          className="h-11 w-full rounded-lg border border-gray-200 bg-surface py-2 pr-3 pl-10 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-none"
+        />
+      </div>
+    </form>
+  )
+}
+
 function ThemeToggle() {
   const { theme, toggle } = useTheme()
   const dark = theme === 'dark'
@@ -94,6 +138,7 @@ function ThemeToggle() {
 }
 
 export function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
+  const { user } = useAuth()
   const unread = useUnreadCount()
   const count = unread.data?.count ?? 0
 
@@ -109,6 +154,7 @@ export function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boo
       >
         <Icon name="menu" />
       </button>
+      {user && user.role !== 'USER' && <AssetSearch />}
       <div className="ml-auto flex min-w-0 items-center gap-3">
         <ThemeToggle />
         <Link to="/notifications" className={iconButton} aria-label={`การแจ้งเตือน (ยังไม่อ่าน ${count})`}>

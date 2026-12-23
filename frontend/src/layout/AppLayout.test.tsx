@@ -1,8 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Role } from '../types/api'
-import { fakeAuth, jsonResponse, mockFetch, renderRoutes } from '../test/helpers'
+import { fakeAuth, jsonResponse, mockFetch, problem, renderRoutes } from '../test/helpers'
 import { AppLayout } from './AppLayout'
 
 const layoutRoutes = [{ path: '/', element: <AppLayout />, children: [{ path: '*', element: <p>เนื้อหา</p> }] }]
@@ -97,6 +97,53 @@ describe('AppLayout', () => {
 
     const link = await screen.findByRole('link', { name: 'การแจ้งเตือน (ยังไม่อ่าน 120)' })
     expect(link).toHaveTextContent('99+')
+  })
+
+  describe('search in the top bar', () => {
+    function renderWithAssets(found: Record<string, string>) {
+      mockFetch((url) => {
+        if (url.startsWith('/api/v1/notifications/unread-count')) return jsonResponse({ count: 0 })
+        const code = /\/api\/v1\/assets\/by-code\/(.+)$/.exec(url)?.[1]
+        if (code) return found[decodeURIComponent(code)] ? jsonResponse({ id: found[decodeURIComponent(code)] }) : problem(404, 'ไม่พบข้อมูล')
+        return undefined
+      })
+      return renderRoutes(layoutRoutes, '/dashboard', fakeAuth('STAFF'))
+    }
+
+    it('opens the asset when the text is its code, in any letter case', async () => {
+      const user = userEvent.setup()
+      const { router } = renderWithAssets({ 'IT-000001': 'a1' })
+
+      await user.type(screen.getByRole('searchbox', { name: 'ค้นหาทรัพย์สิน' }), ' it-000001 {Enter}')
+
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe('/assets/a1'))
+      expect(screen.getByRole('searchbox', { name: 'ค้นหาทรัพย์สิน' })).toHaveValue('')
+    })
+
+    it('lists matching assets for any other text', async () => {
+      const user = userEvent.setup()
+      const { router } = renderWithAssets({})
+
+      await user.type(screen.getByRole('searchbox', { name: 'ค้นหาทรัพย์สิน' }), 'Dell Latitude{Enter}')
+
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe('/assets'))
+      expect(router.state.location.search).toBe('?q=Dell+Latitude')
+    })
+
+    it('does nothing for an empty search', async () => {
+      const user = userEvent.setup()
+      const { router } = renderWithAssets({})
+
+      await user.type(screen.getByRole('searchbox', { name: 'ค้นหาทรัพย์สิน' }), '   {Enter}')
+
+      expect(router.state.location.pathname).toBe('/dashboard')
+    })
+
+    it('is not shown to a general user, who has no asset list', () => {
+      renderShell('/me', 'USER')
+
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    })
   })
 
   it('a USER sees only ทรัพย์สินของฉัน', () => {
