@@ -96,7 +96,7 @@ powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1
 | Grafana | http://localhost:3000 | ดู log ของระบบ |
 | Loki | http://localhost:3100 | ที่เก็บ log (Grafana อ่านจากที่นี่) |
 | report-service | http://127.0.0.1:8081 | ระบบสร้างรายงาน เปิดให้เฉพาะเครื่องนี้ |
-| PostgreSQL | `localhost:5432` | ฐานข้อมูล: db `itasset`, user `itasset`, password `itasset_dev` |
+| PostgreSQL | `localhost:5433` | ฐานข้อมูล: db `itasset`, user `itasset`, password `itasset_dev` |
 
 ## วิธีทดสอบ
 

@@ -26,7 +26,7 @@ echo "[1/4] Starting Docker services (first run builds report-service, this can 
 # DEV_UP_NO_BUILD=1 skips the image build (use an already built report-service image).
 if [ "${DEV_UP_NO_BUILD:-0}" = "1" ]; then "${COMPOSE[@]}" up -d; else "${COMPOSE[@]}" up -d --build; fi
 echo "[2/4] Waiting for services"
-wait_for "postgres" 120 bash -c "$(declare -f port_open); port_open 5432 && docker compose exec -T postgres pg_isready -U itasset -d itasset"
+wait_for "postgres" 120 bash -c "$(declare -f port_open); port_open 5433 && docker compose exec -T postgres pg_isready -U itasset -d itasset"
 wait_for "report-service (127.0.0.1:8081)" 180 bash -c "$(declare -f http_up); http_up http://127.0.0.1:8081/"
 
 echo "[3/4] Starting the API (http://localhost:5080)"
