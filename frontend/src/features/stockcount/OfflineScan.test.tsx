@@ -100,6 +100,44 @@ describe('offline stock-count scanning', () => {
     expect(screen.getByText(/รอบตรวจนับนี้ปิดแล้ว/)).toBeInTheDocument()
     expect(readQueue()).toHaveLength(0)
   })
+
+  it.each([401, 408, 429])('keeps waiting scans when the server answers %i (signed out, timeout, too many requests)', async (status) => {
+    online = false
+    render(() => problem(status, 'ลองใหม่ภายหลัง'))
+    await scanOnce()
+    await screen.findByText(/รอส่ง 1 รายการ/)
+
+    online = true
+    await act(async () => {
+      window.dispatchEvent(new Event('online'))
+    })
+
+    await waitFor(() => expect(screen.queryByText(/ส่งไม่สำเร็จ/)).not.toBeInTheDocument())
+    expect(readQueue()).toHaveLength(1)
+    expect(screen.getByText(/รอส่ง 1 รายการ/)).toBeInTheDocument()
+  })
+
+  it('remembers who scanned, and never sends another user\'s waiting scans', async () => {
+    localStorage.setItem(
+      'itasset.offlineScans.v1',
+      JSON.stringify([{ id: 'q1', countId: 's1', text: 'IT-000009', locationId: 'l1', scannedAt: '2026-12-01T00:00:00Z', userId: 'someone-else' }]),
+    )
+    online = false
+    const fetchMock = render(() => jsonResponse(found))
+    await scanOnce()
+
+    expect(await screen.findByText(/รอส่ง 1 รายการ/)).toBeInTheDocument()
+    expect(readQueue().find((scan) => scan.id !== 'q1')?.userId).toBe('u1')
+
+    online = true
+    await act(async () => {
+      window.dispatchEvent(new Event('online'))
+    })
+
+    await waitFor(() => expect(scanCalls(fetchMock)).toHaveLength(1))
+    expect(String(scanCalls(fetchMock)[0][1]?.body)).not.toContain('IT-000009')
+    await waitFor(() => expect(readQueue().map((scan) => scan.id)).toEqual(['q1']))
+  })
 })
 
 describe('maskLicenseKeys', () => {

@@ -1,11 +1,14 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useAuth } from '../../auth/useAuth'
 import { ApiError, apiFetch } from '../../lib/api'
 import { toQueryString, type QueryParams } from '../../lib/crud'
 import type { Paged, ScanResultDto, StockCountDto, StockCountItemDto } from '../../types/api'
-import { enqueueScan, readQueue, removeQueuedScan, type QueuedScan } from './offlineQueue'
+import { enqueueScan, readQueue, removeQueuedScan, scansOf, type QueuedScan } from './offlineQueue'
 
 const KEY = 'stock-counts'
+/** Answers that say "not now" rather than "this scan is wrong": 401 signed out, 408 timeout, 429 too many requests. */
+const RETRY_LATER = new Set([401, 408, 429])
 
 export function useStockCounts(params: QueryParams) {
   return useQuery({
@@ -61,24 +64,28 @@ export function useScan(id: string) {
  */
 export function useOfflineScans() {
   const queryClient = useQueryClient()
-  const [waiting, setWaiting] = useState(() => readQueue().length)
+  const userId = useAuth().user?.id
+  const [waiting, setWaiting] = useState(() => scansOf(readQueue(), userId).length)
   const [failures, setFailures] = useState<string[]>([])
   const running = useRef(false)
 
   const flush = useCallback(async () => {
-    if (running.current || !navigator.onLine || readQueue().length === 0) return
+    if (running.current || !navigator.onLine || scansOf(readQueue(), userId).length === 0) return
     running.current = true
+    const left = (queue: QueuedScan[]) => scansOf(queue, userId).length
     try {
-      for (const scan of readQueue()) {
+      for (const scan of scansOf(readQueue(), userId)) {
         try {
           await apiFetch<ScanResultDto>(`/stock-counts/${scan.countId}/scans`, {
             method: 'POST',
             json: { text: scan.text, locationId: scan.locationId, scannedAt: scan.scannedAt },
           })
-          setWaiting(removeQueuedScan(scan.id).length)
+          setWaiting(left(removeQueuedScan(scan.id)))
         } catch (error) {
-          if (!(error instanceof ApiError) || error.status >= 500) break
-          setWaiting(removeQueuedScan(scan.id).length)
+          // Keep the scan and try later when the problem is not the scan itself: no connection, a server fault,
+          // a timeout, too many requests, or a session that ran out while offline (sent again after signing in).
+          if (!(error instanceof ApiError) || error.status >= 500 || RETRY_LATER.has(error.status)) break
+          setWaiting(left(removeQueuedScan(scan.id)))
           setFailures((current) => [...current, error.message])
         }
       }
@@ -86,7 +93,7 @@ export function useOfflineScans() {
       running.current = false
       void queryClient.invalidateQueries({ queryKey: [KEY] })
     }
-  }, [queryClient])
+  }, [queryClient, userId])
 
   useEffect(() => {
     const onOnline = () => void flush()
@@ -99,7 +106,10 @@ export function useOfflineScans() {
     }
   }, [flush])
 
-  const keep = useCallback((scan: Omit<QueuedScan, 'id'>) => setWaiting(enqueueScan(scan).length), [])
+  const keep = useCallback(
+    (scan: Omit<QueuedScan, 'id' | 'userId'>) => setWaiting(scansOf(enqueueScan({ ...scan, userId }), userId).length),
+    [userId],
+  )
   const clearFailures = useCallback(() => setFailures([]), [])
 
   return { waiting, failures, keep, flush, clearFailures }

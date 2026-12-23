@@ -10,6 +10,8 @@ export interface QueuedScan {
   locationId: string
   /** When it was scanned, so the result keeps the real time. */
   scannedAt: string
+  /** Who scanned it: only that user's session sends it, so the audit trail names the right person. */
+  userId?: string
 }
 
 const KEY = 'itasset.offlineScans.v1'
@@ -26,6 +28,11 @@ const PRODUCT_KEY = /\b[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}\b/gi
 /** A licence key never rests on the phone: it is masked before the scan is stored. */
 export function maskLicenseKeys(text: string): string {
   return text.replace(LABELLED, '$1***').replace(KEY_LABEL_SPACE, '$1***').replace(PRODUCT_KEY, '***')
+}
+
+/** Scans that this user may send. Entries saved before userId existed belong to whoever is signed in. */
+export function scansOf(queue: QueuedScan[], userId: string | undefined): QueuedScan[] {
+  return queue.filter((scan) => !scan.userId || scan.userId === userId)
 }
 
 export function readQueue(): QueuedScan[] {
