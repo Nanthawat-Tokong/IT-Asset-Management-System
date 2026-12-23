@@ -134,6 +134,19 @@ public class DisposeAssetTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_disposal_date_must_have_a_christian_year()
+    {
+        var asset = await factory.Data.CreateAssetAsync();
+        var client = await factory.CreateClientAsAsync(UserRole.Staff);
+
+        var response = await PostAsync(client, asset.Id, Body(date: "1483-11-01"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Errors!["disposedAt"].Should().Equal(Messages.ChristianYearRequired);
+        (await StoredAsync(asset.Id)).Status.Should().Be(AssetStatus.Spare);
+    }
+
+    [Fact]
     public async Task Negative_proceeds_are_refused()
     {
         var asset = await factory.Data.CreateAssetAsync();

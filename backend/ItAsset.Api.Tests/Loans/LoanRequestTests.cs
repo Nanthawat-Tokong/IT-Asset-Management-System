@@ -55,6 +55,28 @@ public class LoanRequestTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Loan_dates_must_have_a_christian_year()
+    {
+        var category = await factory.Data.CreateCategoryAsync();
+        var client = await factory.CreateClientAsAsync(UserRole.User);
+
+        // A Buddhist-era year (2569) typed as if it were the Christian year: the loan would never count as overdue.
+        var response = await client.PostAsJsonAsync("/api/v1/loan-requests", new
+        {
+            categoryId = category.Id,
+            purpose = "ใช้ในการอบรม",
+            startDate = "2569-12-24",
+            dueDate = "2569-12-31",
+        }, ApiJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var errors = (await response.ReadProblemAsync()).Errors!;
+        errors["startDate"].Should().Equal(Messages.ChristianYearRequired);
+        errors["dueDate"].Should().Equal(Messages.ChristianYearRequired);
+        (await StoredAsync()).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Request_needs_a_usable_hardware_category_and_valid_dates()
     {
         var category = await factory.Data.CreateCategoryAsync();
