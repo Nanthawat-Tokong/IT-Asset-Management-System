@@ -6,7 +6,7 @@ import { Modal } from '../../components/Modal'
 import { PageHeader } from '../../components/PageHeader'
 import { Pagination } from '../../components/Pagination'
 import { SearchInput } from '../../components/SearchInput'
-import { linkButton, primaryButton } from '../../components/styles'
+import { dangerLinkButton, linkButton, primaryButton } from '../../components/styles'
 import type { createCrudHooks, QueryParams } from '../../lib/crud'
 import { errorMessage } from '../../lib/forms'
 
@@ -88,7 +88,7 @@ export function CrudTablePage<TItem extends { id: string }, TSave>({
           <button type="button" className={linkButton} onClick={() => setEditor({ item: row })}>
             แก้ไข
           </button>
-          <button type="button" className={`${linkButton} text-red-700`} onClick={() => setDeleting(row)}>
+          <button type="button" className={dangerLinkButton} onClick={() => setDeleting(row)}>
             ลบ
           </button>
         </span>

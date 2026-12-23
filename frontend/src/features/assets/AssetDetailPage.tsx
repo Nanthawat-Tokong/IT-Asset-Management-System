@@ -205,7 +205,8 @@ export function AssetDetailPage() {
         <div className="grid items-start gap-4 lg:grid-cols-[1fr_auto]">
           <AssetInfo asset={item} />
           <aside className={`${cardClass} justify-self-start text-center`}>
-            <QRCodeSVG value={`${window.location.origin}/a/${item.assetCode}`} size={160} />
+            {/* A white quiet zone round the code: scanners need it, and the card is dark in dark mode. */}
+            <QRCodeSVG value={`${window.location.origin}/a/${item.assetCode}`} size={160} marginSize={2} bgColor="#ffffff" className="mx-auto rounded-md" />
             <p className="mt-2 text-sm font-semibold">{item.assetCode}</p>
           </aside>
         </div>

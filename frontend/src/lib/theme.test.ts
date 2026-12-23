@@ -1,12 +1,31 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { applyTheme, initialTheme, THEME_KEY, useTheme } from './theme'
+import { applyTheme, initialTheme, resetThemeForTests, THEME_KEY, useTheme } from './theme'
+
+let systemListeners: (() => void)[] = []
+let systemDark = false
 
 function prefersDark(dark: boolean) {
-  vi.stubGlobal('matchMedia', (query: string) => ({ matches: dark && query === '(prefers-color-scheme: dark)' }))
+  systemDark = dark
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    get matches() {
+      return systemDark && query === '(prefers-color-scheme: dark)'
+    },
+    addEventListener: (_: string, listener: () => void) => systemListeners.push(listener),
+    removeEventListener: (_: string, listener: () => void) => {
+      systemListeners = systemListeners.filter((l) => l !== listener)
+    },
+  }))
+}
+
+function changeSystemTheme(dark: boolean) {
+  systemDark = dark
+  systemListeners.forEach((listener) => listener())
 }
 
 afterEach(() => {
+  resetThemeForTests()
+  systemListeners = []
   localStorage.clear()
   document.documentElement.classList.remove('dark')
   document.documentElement.style.colorScheme = ''
@@ -69,5 +88,30 @@ describe('useTheme', () => {
 
     act(() => a.result.current.toggle())
     expect(b.result.current.theme).toBe('dark')
+  })
+
+  it('follows a later change of the computer setting until the user picks one', () => {
+    prefersDark(false)
+    const { result } = renderHook(() => useTheme())
+
+    act(() => changeSystemTheme(true))
+    expect(result.current.theme).toBe('dark')
+    expect(document.documentElement).toHaveClass('dark')
+
+    act(() => result.current.toggle())
+    act(() => changeSystemTheme(true))
+    expect(result.current.theme).toBe('light')
+  })
+
+  it('follows a switch made in another tab', () => {
+    prefersDark(false)
+    const { result } = renderHook(() => useTheme())
+
+    act(() => {
+      localStorage.setItem(THEME_KEY, 'dark')
+      window.dispatchEvent(new StorageEvent('storage', { key: THEME_KEY, newValue: 'dark' }))
+    })
+    expect(result.current.theme).toBe('dark')
+    expect(document.documentElement).toHaveClass('dark')
   })
 })

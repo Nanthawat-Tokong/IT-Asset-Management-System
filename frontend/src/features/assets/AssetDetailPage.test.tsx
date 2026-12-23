@@ -6,7 +6,9 @@ import type { AssetDetailDto, Role } from '../../types/api'
 import { AssetDetailPage } from './AssetDetailPage'
 
 vi.mock('qrcode.react', () => ({
-  QRCodeSVG: ({ value }: { value: string }) => <svg data-testid="qr" data-value={value} />,
+  QRCodeSVG: ({ value, marginSize, bgColor }: { value: string; marginSize?: number; bgColor?: string }) => (
+    <svg data-testid="qr" data-value={value} data-margin={marginSize} data-bg={bgColor} />
+  ),
 }))
 
 const asset: AssetDetailDto = {
@@ -274,6 +276,15 @@ describe('AssetDetailPage', () => {
     const qr = await screen.findByTestId('qr')
 
     expect(qr).toHaveAttribute('data-value', `${window.location.origin}/a/IT-000001`)
+  })
+
+  it('draws the QR with a white quiet zone so it scans on a dark page too', async () => {
+    renderDetail('STAFF')
+
+    const qr = await screen.findByTestId('qr')
+
+    expect(Number(qr.getAttribute('data-margin'))).toBeGreaterThanOrEqual(2)
+    expect(qr).toHaveAttribute('data-bg', '#ffffff')
   })
 
   it('reports an asset that does not exist', async () => {

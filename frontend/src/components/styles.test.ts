@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cardClass, inputClass, primaryButton } from './styles'
+import { cardClass, dangerLinkButton, inputClass, primaryButton } from './styles'
 
 describe('shared control styles', () => {
   it('uses the brand colour for the primary button', () => {
@@ -16,5 +16,11 @@ describe('shared control styles', () => {
     expect(cardClass).toContain('rounded-2xl')
     expect(cardClass).toContain('border-gray-200')
     expect(cardClass).toContain('bg-surface')
+  })
+
+  it('keeps a delete link red, also on hover', () => {
+    expect(dangerLinkButton).toContain('text-red-700')
+    expect(dangerLinkButton).toContain('hover:text-red-800')
+    expect(dangerLinkButton).not.toMatch(/brand/)
   })
 })

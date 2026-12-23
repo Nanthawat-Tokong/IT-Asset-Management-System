@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Modal } from '../../components/Modal'
 import { Spinner } from '../../components/Spinner'
-import { cardClass, linkButton } from '../../components/styles'
+import { cardClass, dangerLinkButton, linkButton } from '../../components/styles'
 import { formatThaiDate } from '../../lib/dates'
 import { errorMessage } from '../../lib/forms'
 import {
@@ -204,7 +204,7 @@ export function AttachmentsPanel(props: AttachmentsPanelProps) {
                 ดาวน์โหลด
               </button>
               {!props.readOnly && (
-                <button type="button" className={`${linkButton} text-red-700`} onClick={() => setDeleting(attachment)}>
+                <button type="button" className={dangerLinkButton} onClick={() => setDeleting(attachment)}>
                   ลบ
                 </button>
               )}
