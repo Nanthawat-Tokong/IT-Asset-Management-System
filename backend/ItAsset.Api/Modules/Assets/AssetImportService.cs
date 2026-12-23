@@ -224,6 +224,7 @@ public sealed class AssetImportService(
                 asset!.AssetCode = await codes.NextAsync(ct);
                 codesByRow[rowNumber] = asset.AssetCode;
                 db.Assets.Add(asset);
+                assets.AddFirstHolderMovement(asset);
             }
 
             await db.SaveChangesAsync(ct);

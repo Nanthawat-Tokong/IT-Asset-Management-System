@@ -156,6 +156,22 @@ public class AssetImportTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task An_imported_asset_with_a_holder_starts_its_history_with_that_assignment()
+    {
+        var holder = await factory.CreateUserAsync(UserRole.User);
+        var row = ValidRow("SN-H1");
+        row["ผู้ถือครอง"] = holder.Username;
+        row["สถานะ"] = "ใช้งาน";
+
+        var result = await ResultAsync(await PostAsync(Workbook(row), dryRun: false));
+
+        ((int)result["imported"]!).Should().Be(1);
+        var movement = await factory.QueryAsync(db => db.AssetMovements.AsNoTracking().Single());
+        movement.ToHolderId.Should().Be(holder.Id);
+        movement.FromHolderId.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Every_problem_is_reported_by_row_and_column_and_nothing_is_saved()
     {
         await factory.Data.CreateAssetAsync(a => a.SerialNumber = AssetsService.NormalizeSerial("EXISTING"));

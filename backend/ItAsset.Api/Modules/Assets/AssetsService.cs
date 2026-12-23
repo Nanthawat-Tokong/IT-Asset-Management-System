@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using ItAsset.Api.Infrastructure.Audit;
+using ItAsset.Api.Infrastructure.Auth;
 using ItAsset.Api.Infrastructure.Errors;
 using ItAsset.Api.Infrastructure.Http;
 using ItAsset.Api.Infrastructure.Persistence;
@@ -7,6 +8,7 @@ using ItAsset.Api.Infrastructure.Security;
 using ItAsset.Api.Infrastructure.Text;
 using ItAsset.Api.Infrastructure.Time;
 using ItAsset.Api.Modules.Assets.Qr;
+using ItAsset.Api.Modules.Movements;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -18,7 +20,8 @@ public sealed class AssetsService(
     TimeProvider timeProvider,
     ILicenseKeyProtector licenseKeys,
     IOptions<LicenseKeyOptions> licenseKeyOptions,
-    IAuditWriter audit)
+    IAuditWriter audit,
+    ICurrentUser currentUser)
 {
     private const string ReferenceNotFound = "ไม่พบข้อมูลที่เลือกหรือถูกปิดใช้งาน";
 
@@ -134,8 +137,27 @@ public sealed class AssetsService(
         // Last, so a rejected request does not use up a number.
         asset.AssetCode = await codes.NextAsync(ct);
         db.Assets.Add(asset);
+        AddFirstHolderMovement(asset);
         await db.SaveChangesAsync(ct);
         return await GetAsync(asset.Id, ct);
+    }
+
+    /// <summary>
+    /// An asset that starts with a holder gets an assignment in its history, so the history and the ledger report
+    /// begin with its first holder. Call it when the new asset is added; the caller saves.
+    /// </summary>
+    public void AddFirstHolderMovement(Asset asset)
+    {
+        if (asset.HolderUserId is not { } holderId)
+        {
+            return;
+        }
+
+        var actorId = currentUser.UserId ?? throw new InvalidOperationException("A new asset needs a signed-in user.");
+        var movement = MovementsService.NewMovement(
+            timeProvider, asset, MovementType.Assign, actorId, "มอบหมายเมื่อเพิ่มทรัพย์สินเข้าระบบ", toHolderId: holderId);
+        movement.FromHolderId = null;
+        db.AssetMovements.Add(movement);
     }
 
     /// <summary>

@@ -163,6 +163,24 @@ public class AssetCreateUpdateTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task An_asset_created_with_a_holder_starts_its_history_with_that_assignment()
+    {
+        var holder = await factory.CreateUserAsync(UserRole.User);
+
+        var withHolder = await CreateAsync(NewAsset() with { HolderUserId = holder.Id, Status = AssetStatus.InUse });
+        var spare = await CreateAsync(NewAsset("SN-SPARE"));
+
+        var movements = await factory.QueryAsync(db => db.AssetMovements.AsNoTracking().ToList());
+        var first = movements.Should().ContainSingle().Subject;
+        first.AssetId.Should().Be(withHolder.Id);
+        first.Type.Should().Be(ItAsset.Api.Modules.Movements.MovementType.Assign);
+        first.FromHolderId.Should().BeNull();
+        first.ToHolderId.Should().Be(holder.Id);
+        first.ToLocationId.Should().Be(_location.Id);
+        movements.Should().NotContain(m => m.AssetId == spare.Id);
+    }
+
+    [Fact]
     public async Task Serial_is_normalized_and_duplicates_detected()
     {
         var first = await CreateAsync(NewAsset("4CE509C1PX"));
