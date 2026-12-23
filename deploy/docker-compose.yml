@@ -43,6 +43,9 @@ services:
       REPORT_DB_URL: jdbc:postgresql://postgres:5432/itasset
       REPORT_DB_USER: report_ro
       REPORT_DB_PASSWORD: ${REPORT_DB_PASSWORD}
+    # A ceiling so a very large export cannot take the server's memory from PostgreSQL and the API.
+    # The Java heap is three quarters of it (see report-service/Dockerfile). Raise it in .env for a large registry.
+    mem_limit: ${REPORT_MEMORY_LIMIT:-1g}
     depends_on:
       postgres:
         condition: service_healthy

@@ -35,6 +35,7 @@ bash deploy/new-env.sh itasset.example.go.th
 |---|---|
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` | เซิร์ฟเวอร์อีเมลขององค์กร ถ้าเว้น `SMTP_HOST` ว่างไว้ ระบบจะไม่ส่งอีเมล แต่ยังแจ้งเตือนในระบบได้ |
 | `BACKUP_KEEP_DAYS`, `BACKUP_HOUR` | จำนวนวันที่เก็บไฟล์ backup (ค่าเริ่มต้น 14) และเวลาที่ backup (ค่าเริ่มต้นตี 2 เวลาไทย) |
+| `REPORT_MEMORY_LIMIT` | หน่วยความจำสูงสุดของ report-service (ค่าเริ่มต้น `1g`) ถ้าออกรายงาน Excel ขนาดใหญ่แล้วได้ 503 ให้เพิ่มเป็น `2g` |
 
 > **สำคัญมาก:** คัดลอก `deploy/.env` เก็บไว้นอกเซิร์ฟเวอร์ทันที (เช่น ตู้นิรภัยรหัสผ่านขององค์กร) เพราะ `LICENSE_KEY_1` เป็นกุญแจเข้ารหัส License Key ที่มีอยู่ที่นี่ที่เดียว ถ้าหาย License Key ในฐานข้อมูลจะเปิดไม่ได้อีกเลย และห้ามสร้าง `.env` ใหม่ทับของเดิม
 
@@ -47,6 +48,15 @@ cd deploy
 docker compose pull
 docker compose up -d
 ```
+
+ถ้า `docker compose pull` แจ้ง `unauthorized` หรือ `denied` แสดงว่าอิมเมจบน GitHub ยังเป็นแบบส่วนตัว (package ที่สร้างใหม่เป็นแบบส่วนตัวเสมอ) แก้ได้ 2 ทาง
+
+- เปิดให้ดึงได้โดยไม่ต้อง login: ที่ GitHub หน้า **Packages** เลือกอิมเมจทีละตัว > **Package settings** > **Change visibility** > **Public** (ในอิมเมจไม่มีรหัสผ่านหรือข้อมูลของหน่วยงาน)
+- หรือ login บนเซิร์ฟเวอร์ครั้งเดียว ด้วย Personal access token (classic) ที่มีสิทธิ์ `read:packages` เท่านั้น:
+
+  ```bash
+  echo '<token>' | docker login ghcr.io -u <ชื่อผู้ใช้ GitHub> --password-stdin
+  ```
 
 ถ้าอยากใช้อิมเมจของ commit ใดโดยเฉพาะ ให้ใส่ `IMAGE_TAG=<รหัส commit 7 ตัวแรก>` ใน `deploy/.env` ถ้าอยาก build เองจากโค้ดบนเซิร์ฟเวอร์ ให้ใช้ `docker compose up -d --build` แทน (ครั้งแรกใช้เวลาหลายนาที)
 
@@ -157,8 +167,16 @@ docker compose logs web report-service backup
 |---|---|
 | API ไม่เริ่มทำงาน และ log บอกว่าขาด `Jwt:SigningKey` หรือ `LicenseKeys` | `deploy/.env` ไม่ครบ หรือรัน `docker compose` จากโฟลเดอร์อื่นที่ไม่ใช่ `deploy/` |
 | หน้าเว็บแจ้งว่าใบรับรองไม่ปลอดภัย | DNS ยังไม่ชี้มาที่เครื่อง หรือพอร์ต 80 ถูกปิดจากอินเทอร์เน็ต (Let's Encrypt ใช้ตรวจสอบ) ดู `docker compose logs web` |
-| รายงานไม่ออก (503) | report-service ยังไม่พร้อม หรือ `REPORT_TOKEN` สองฝั่งไม่ตรงกัน ดู `docker compose logs report-service` |
+| รายงานไม่ออก (503) | report-service ยังไม่พร้อม, `REPORT_TOKEN` สองฝั่งไม่ตรงกัน, มีคนออกรายงานพร้อมกันหลายคนจนรอคิวเกิน 20 วินาที (ลองใหม่อีกครั้ง) หรือหน่วยความจำไม่พอ (เพิ่ม `REPORT_MEMORY_LIMIT`) ดู `docker compose logs report-service` |
+| รายงานไม่ออกหลังเปลี่ยน `REPORT_DB_PASSWORD` ใน `.env` | รหัสผ่านของบัญชีฐานข้อมูล `report_ro` ถูกตั้งครั้งเดียวตอนสร้างฐานข้อมูล การแก้ `.env` อย่างเดียวจึงไม่เปลี่ยนรหัสในฐานข้อมูล ให้ตั้งรหัสใหม่ในฐานข้อมูลให้ตรงกับ `.env` แล้วเริ่ม report-service ใหม่ (ดูด้านล่าง) |
 | network ชนกับเครือข่ายเดิมของเซิร์ฟเวอร์ | เปลี่ยน `EDGE_SUBNET` ใน `.env` แล้วรัน `docker compose up -d` |
+
+เปลี่ยนรหัสผ่านของ `report_ro` ให้ตรงกับ `REPORT_DB_PASSWORD` ใหม่ใน `.env` (รันในโฟลเดอร์ `deploy/` รหัสผ่านใช้ตัวอักษรและตัวเลขเท่านั้น):
+
+```bash
+docker compose exec postgres psql -U itasset -d itasset -c "ALTER ROLE report_ro PASSWORD '<REPORT_DB_PASSWORD ใหม่>'"
+docker compose up -d report-service
+```
 
 ## 9. หลังติดตั้ง
 

@@ -150,29 +150,38 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish images (latest and the commit id)
+      - name: Publish images (the commit id first, then latest)
         if: env.PUBLISH == 'true'
+        # Every image is pushed under its commit id before any "latest" moves, so a denied push leaves "latest"
+        # on the previous, matching set instead of mixing new and old images. Moving "latest" afterwards only
+        # sends tags for layers that are already uploaded, so it takes seconds.
         run: |
           registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
           short="${GITHUB_SHA::7}"
+          names="itasset-api itasset-web itasset-report-service itasset-postgres itasset-backup"
+          push() {
+            echo "::group::push $1"
+            if docker push "$1"; then echo "::endgroup::"; echo "OK      $1"; return 0; fi
+            echo "::endgroup::"
+            echo "::error::push denied for $1"
+            return 1
+          }
           failed=""
-          for name in itasset-api itasset-web itasset-report-service itasset-postgres itasset-backup; do
+          for name in $names; do
             docker tag "$registry/$name:latest" "$registry/$name:$short"
-            for tag in latest "$short"; do
-              echo "::group::push $name:$tag"
-              if docker push "$registry/$name:$tag"; then ok=1; else ok=0; fi
-              echo "::endgroup::"
-              if [ "$ok" = 1 ]; then
-                echo "OK      $registry/$name:$tag"
-              else
-                echo "::error::push denied for $registry/$name:$tag"
-                failed="$failed $name:$tag"
-              fi
-            done
+            push "$registry/$name:$short" || failed="$failed $name:$short"
           done
           if [ -n "$failed" ]; then
             echo "Failed:$failed"
+            echo "\"latest\" was not moved, so servers keep pulling the previous matching set of images."
             echo "If a package with that name already exists, open it on GitHub > Package settings >"
             echo "Manage Actions access > Add repository IT-Asset-Management-System with role Write."
+            exit 1
+          fi
+          for name in $names; do
+            push "$registry/$name:latest" || failed="$failed $name:latest"
+          done
+          if [ -n "$failed" ]; then
+            echo "Failed:$failed (servers can use IMAGE_TAG=$short in deploy/.env meanwhile)"
             exit 1
           fi
