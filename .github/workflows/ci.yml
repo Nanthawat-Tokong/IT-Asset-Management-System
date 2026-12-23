@@ -106,8 +106,8 @@ jobs:
       contents: read
       packages: write
     env:
-      # Images are published only from pushes to these branches, after every test job passes.
-      PUBLISH: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/feature/phase-0-1' || github.ref == 'refs/heads/claude/phase-2') }}
+      # Images are published only from pushes to the main branch, after every test job passes.
+      PUBLISH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/feature/phase-0-1' }}
     needs: [backend, frontend, report-service, windows]
     steps:
       - uses: actions/checkout@v4
