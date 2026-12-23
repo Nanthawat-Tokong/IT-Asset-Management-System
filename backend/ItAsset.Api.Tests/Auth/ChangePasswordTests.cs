@@ -81,6 +81,30 @@ public class ChangePasswordTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Guessing_the_current_password_locks_the_account_and_ends_every_session()
+    {
+        var user = await factory.CreateUserAsync(UserRole.Admin);
+        var otherSession = ApiFactory.RefreshCookieOf(await factory.LoginAsync(factory.CreateApiClient(), user.Username));
+        var client = await factory.CreateClientForAsync(user);
+
+        for (var i = 0; i < 4; i++)
+        {
+            (await ChangeAsync(client, $"Guess-{i}", NewPassword)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
+        var fifth = await ChangeAsync(client, "Guess-4", NewPassword);
+
+        fifth.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await fifth.ReadProblemAsync()).Detail.Should().Be(Messages.AccountLocked);
+        (await factory.RefreshAsync(otherSession)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await factory.FindUserAsync(user.Id)).PasswordHash.Should().Be(user.PasswordHash);
+
+        // Locked: even the right password is refused now, so the guessing cannot go on.
+        (await ChangeAsync(client, ApiFactory.DefaultPassword, NewPassword)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await factory.LoginAsync(factory.CreateApiClient(), user.Username)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task Same_new_password_returns_400()
     {
         var client = await factory.CreateClientAsAsync(UserRole.User);

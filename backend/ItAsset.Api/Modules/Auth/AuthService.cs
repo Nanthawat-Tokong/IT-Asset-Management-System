@@ -19,6 +19,7 @@ public sealed record AuthOutcome(AuthResponse? Session, string? Error);
 public sealed class AuthService(
     AppDbContext db,
     IAuthProvider authProvider,
+    LocalAuthProvider localAuth,
     IPasswordHasher passwordHasher,
     JwtTokenService tokens,
     IAuditWriter audit,
@@ -112,11 +113,25 @@ public sealed class AuthService(
             throw new DomainException(Messages.DirectoryPasswordElsewhere);
         }
 
+        // A wrong current password counts like a failed sign-in, so a borrowed session cannot guess it without end.
+        // When the account locks, every session ends: the guesser is signed out too.
+        if (snapshot.IsActive && snapshot.LockedUntil > timeProvider.GetUtcNow())
+        {
+            return await EndSessionsOfLockedAccountAsync(userId, response, ct);
+        }
+
         string? newHash = null;
         if (snapshot.IsActive)
         {
             if (!passwordHasher.Verify(request.CurrentPassword, snapshot.PasswordHash))
             {
+                await localAuth.RecordFailureAsync(userId, timeProvider.GetUtcNow(), ct);
+                var lockedUntil = await db.Users.Where(u => u.Id == userId).Select(u => u.LockedUntil).SingleAsync(ct);
+                if (lockedUntil > timeProvider.GetUtcNow())
+                {
+                    return await EndSessionsOfLockedAccountAsync(userId, response, ct);
+                }
+
                 throw new ValidationFailedException("currentPassword", WrongCurrentPassword);
             }
 
@@ -151,6 +166,16 @@ public sealed class AuthService(
         var session = await IssueSessionAsync(user, response, ct);
         await transaction.CommitAsync(ct);
         return new AuthOutcome(session, null);
+    }
+
+    private async Task<AuthOutcome> EndSessionsOfLockedAccountAsync(Guid userId, HttpResponse response, CancellationToken ct)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var user = await db.LockUserAsync(userId, ct) ?? throw new NotFoundException();
+        await RevokeAllAsync(user.Id, ct);
+        await transaction.CommitAsync(ct);
+        ClearCookie(response);
+        return new AuthOutcome(null, Messages.AccountLocked);
     }
 
     /// <summary>
