@@ -18,7 +18,7 @@ const asset = {
 
 const job: MaintenanceDto = {
   id: 'j1', assetId: 'a1', assetCode: 'IT-000001', assetName: 'HP ProDesk', kind: 'REPAIR', symptom: 'เปิดไม่ติด', status: 'RESOLVED',
-  reportedByName: 'สมชาย', assignedToName: null, vendorTicketNo: null, cost: 1500, resolution: 'เปลี่ยนแรม',
+  reportedByName: 'สมชาย', assignedToId: null, assignedToName: null, vendorTicketNo: null, cost: 1500, resolution: 'เปลี่ยนแรม',
   reportedAt: '2026-11-18T00:00:00Z', resolvedAt: null, warrantyEnd: null, serviceDeskPhone: null, contractNo: null,
 }
 

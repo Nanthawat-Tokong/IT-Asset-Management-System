@@ -15,6 +15,8 @@ public enum NotificationType
     LoanRequested,
     RepairReported,
     RequestDecided,
+    RepairAssigned,
+    RepairResolved,
 }
 
 public static class NotificationRules

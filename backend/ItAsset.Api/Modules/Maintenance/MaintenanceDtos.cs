@@ -12,6 +12,7 @@ public sealed record MaintenanceDto(
     string Symptom,
     MaintenanceStatus Status,
     string ReportedByName,
+    Guid? AssignedToId,
     string? AssignedToName,
     string? VendorTicketNo,
     decimal? Cost,
@@ -38,5 +39,10 @@ public sealed record SendToVendorRequest(string? VendorTicketNo);
 public sealed record ResolveRepairRequest(string? Resolution, decimal? Cost);
 
 public sealed record CancelMaintenanceRequest(string? Note);
+
+public sealed record AssignRepairRequest(Guid AssigneeId);
+
+/// <summary>A staff member a repair can be given to.</summary>
+public sealed record AssigneeDto(Guid Id, string FullName);
 
 public sealed record RecordPreventiveRequest(Guid AssetId, DateOnly PerformedOn, string? Note, decimal? Cost);

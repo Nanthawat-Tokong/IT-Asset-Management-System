@@ -870,6 +870,15 @@
                     "content": "",
                     "type": "text/plain"
                   },
+                  "key": "Mine",
+                  "value": "true"
+                },
+                {
+                  "disabled": true,
+                  "description": {
+                    "content": "",
+                    "type": "text/plain"
+                  },
                   "key": "Page",
                   "value": "0"
                 },
@@ -1390,6 +1399,88 @@
               "_postman_previewlanguage": "text"
             }
           ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "c9a9afc2-e64d-45a0-8b91-a4ab6c78670e",
+          "name": "/api/v1/maintenance/:id/assign",
+          "request": {
+            "name": "/api/v1/maintenance/:id/assign",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                ":id",
+                "assign"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": \"<uuid>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "b4baefb3-82b6-4ebc-93ab-ef8025d72424",
+          "name": "/api/v1/maintenance/assignees",
+          "request": {
+            "name": "/api/v1/maintenance/assignees",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                "assignees"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
           "event": [],
           "protocolProfileBehavior": {
             "disableBodyPruning": true

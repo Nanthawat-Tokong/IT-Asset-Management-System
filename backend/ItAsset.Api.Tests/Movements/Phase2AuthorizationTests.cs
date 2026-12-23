@@ -47,6 +47,8 @@ public class Phase2AuthorizationTests(ApiFactory factory) : IAsyncLifetime
             ("POST", $"/api/v1/maintenance/{id}/send-to-vendor"),
             ("POST", $"/api/v1/maintenance/{id}/resolve"),
             ("POST", $"/api/v1/maintenance/{id}/cancel"),
+            ("POST", $"/api/v1/maintenance/{id}/assign"),
+            ("GET", "/api/v1/maintenance/assignees"),
         };
         foreach (var (method, path) in routes)
         {

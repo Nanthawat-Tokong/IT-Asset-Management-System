@@ -3,7 +3,7 @@ using ItAsset.Api.Infrastructure.Http;
 
 namespace ItAsset.Api.Modules.Maintenance;
 
-public sealed record MaintenanceListQuery(string? Status);
+public sealed record MaintenanceListQuery(string? Status, bool? Mine);
 
 public static class MaintenanceEndpoints
 {
@@ -28,7 +28,13 @@ public static class MaintenanceEndpoints
 
         var staff = group.MapGroup("").RequireAuthorization(Policies.Staff);
         staff.MapGet("/", async ([AsParameters] MaintenanceListQuery filter, [AsParameters] PageQuery page, MaintenanceService maintenance, CancellationToken ct) =>
-            Results.Ok(await maintenance.ListAsync(filter.Status, null, page, ct)));
+            Results.Ok(await maintenance.ListAsync(filter.Status, null, page, ct, filter.Mine ?? false)));
+
+        staff.MapGet("/assignees", async (MaintenanceService maintenance, CancellationToken ct) =>
+            Results.Ok(await maintenance.ListAssigneesAsync(ct)));
+
+        staff.MapPost("/{id:guid}/assign", async (Guid id, AssignRepairRequest request, MaintenanceService maintenance, CancellationToken ct) =>
+            Results.Ok(await maintenance.AssignAsync(id, request, ct)));
 
         staff.MapPost("/preventive", async (RecordPreventiveRequest request, MaintenanceService maintenance, CancellationToken ct) =>
             {

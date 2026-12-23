@@ -376,6 +376,12 @@ export interface LoanRequestDto {
 
 export type MaintenanceStatus = 'OPEN' | 'IN_PROGRESS' | 'SENT_TO_VENDOR' | 'RESOLVED' | 'CANCELLED'
 
+/** A staff member a repair can be given to. */
+export interface AssigneeDto {
+  id: string
+  fullName: string
+}
+
 export interface MaintenanceDto {
   id: string
   assetId: string
@@ -385,6 +391,7 @@ export interface MaintenanceDto {
   symptom: string
   status: MaintenanceStatus
   reportedByName: string
+  assignedToId: string | null
   assignedToName: string | null
   vendorTicketNo: string | null
   cost: number | null
@@ -425,6 +432,8 @@ export type NotificationType =
   | 'LOAN_REQUESTED'
   | 'REPAIR_REPORTED'
   | 'REQUEST_DECIDED'
+  | 'REPAIR_ASSIGNED'
+  | 'REPAIR_RESOLVED'
 
 export interface NotificationDto {
   id: string

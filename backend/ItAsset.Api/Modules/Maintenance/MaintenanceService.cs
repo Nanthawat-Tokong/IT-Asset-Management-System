@@ -40,6 +40,7 @@ public sealed class MaintenanceService(
         m.Symptom,
         m.Status,
         db.Users.Where(u => u.Id == m.ReportedBy).Select(u => u.FullName).FirstOrDefault() ?? "",
+        m.AssignedTo,
         db.Users.Where(u => u.Id == m.AssignedTo).Select(u => u.FullName).FirstOrDefault(),
         m.VendorTicketNo,
         m.Cost,
@@ -165,7 +166,12 @@ public sealed class MaintenanceService(
             }
 
             record.Status = MaintenanceStatus.InProgress;
-            record.AssignedTo = actor.Id;
+            // Staff who start a job nobody was given take it. Admins hand jobs out but do not repair.
+            if (record.AssignedTo is null && actor.Role == UserRole.Staff)
+            {
+                record.AssignedTo = actor.Id;
+            }
+
             asset.StatusBeforeRepair = asset.Status;
             asset.Status = AssetStatus.Repair;
         });
@@ -185,7 +191,7 @@ public sealed class MaintenanceService(
         });
 
     public Task<MaintenanceDto> ResolveAsync(Guid id, ResolveRepairRequest request, CancellationToken ct) =>
-        ChangeAsync(id, ct, (record, asset, _) =>
+        ChangeAsync(id, ct, async (record, asset, actor) =>
         {
             Require(record, MaintenanceStatus.InProgress, MaintenanceStatus.SentToVendor);
             record.Status = MaintenanceStatus.Resolved;
@@ -193,7 +199,54 @@ public sealed class MaintenanceService(
             record.Cost = request.Cost;
             record.ResolvedAt = timeProvider.GetUtcNow();
             RestoreAsset(asset);
+
+            if (record.ReportedBy != actor.Id)
+            {
+                var reporterRole = await db.Users.Where(u => u.Id == record.ReportedBy).Select(u => (UserRole?)u.Role).SingleOrDefaultAsync(ct);
+                // A general user follows their repairs on their own page; staff on the queue.
+                var link = reporterRole == UserRole.User ? "/me" : "/maintenance";
+                notifications.StageForUser(record.ReportedBy, NotificationType.RepairResolved, asset.Id,
+                    $"ซ่อม {asset.AssetCode} เสร็จแล้ว: {record.Resolution}", link);
+            }
         });
+
+    /// <summary>Gives the job to an active staff member (or hands it to another) and tells them.</summary>
+    public async Task<MaintenanceDto> AssignAsync(Guid id, AssignRepairRequest request, CancellationToken ct)
+    {
+        await guard.RequireAsync(ct);
+        var assignee = await db.Users.AsNoTracking()
+            .SingleOrDefaultAsync(u => u.Id == request.AssigneeId && u.IsActive && u.Role == UserRole.Staff, ct)
+            ?? throw new ValidationFailedException("assigneeId", "เลือกเจ้าหน้าที่ที่ยังใช้งานอยู่");
+
+        return await ChangeAsync(id, ct, (record, asset, actor) =>
+        {
+            Require(record, Active);
+            if (record.AssignedTo == assignee.Id)
+            {
+                return Task.CompletedTask;
+            }
+
+            record.AssignedTo = assignee.Id;
+            if (assignee.Id != actor.Id)
+            {
+                notifications.StageForUser(assignee.Id, NotificationType.RepairAssigned, asset.Id,
+                    $"มอบหมายงานซ่อม {asset.AssetCode}: {record.Symptom}", "/maintenance?mine=true");
+            }
+
+            return Task.CompletedTask;
+        });
+    }
+
+    /// <summary>Active staff, by name: the people a repair can be given to. Admins hand jobs out but do not repair.</summary>
+    public async Task<IReadOnlyList<AssigneeDto>> ListAssigneesAsync(CancellationToken ct)
+    {
+        await guard.RequireAsync(ct);
+        return await db.Users.AsNoTracking()
+            .Where(u => u.IsActive && u.Role == UserRole.Staff)
+            .OrderBy(u => u.FullName).ThenBy(u => u.Username)
+            .Select(u => new AssigneeDto(u.Id, u.FullName))
+            .ToListAsync(ct);
+    }
 
     public Task<MaintenanceDto> CancelAsync(Guid id, CancelMaintenanceRequest request, CancellationToken ct) =>
         ChangeAsync(id, ct, (record, asset, _) =>
@@ -233,8 +286,16 @@ public sealed class MaintenanceService(
     /// Locks the job so two changes to it run one after the other, loads its asset (guarded by the row version),
     /// applies the change and saves both in one transaction.
     /// </summary>
+    private Task<MaintenanceDto> ChangeAsync(
+        Guid id, CancellationToken ct, Action<MaintenanceRecord, Asset, User> change) =>
+        ChangeAsync(id, ct, (record, asset, actor) =>
+        {
+            change(record, asset, actor);
+            return Task.CompletedTask;
+        });
+
     private async Task<MaintenanceDto> ChangeAsync(
-        Guid id, CancellationToken ct, Action<MaintenanceRecord, Asset, User> change)
+        Guid id, CancellationToken ct, Func<MaintenanceRecord, Asset, User, Task> change)
     {
         var actor = await guard.RequireAsync(ct);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -249,16 +310,22 @@ public sealed class MaintenanceService(
             throw new DomainException(Messages.AssetDisposedLocked);
         }
 
-        change(record, asset, actor);
+        await change(record, asset, actor);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return await GetAsync(id, ct);
     }
 
-    public async Task<PagedResult<MaintenanceDto>> ListAsync(string? status, Guid? assetId, PageQuery page, CancellationToken ct)
+    public async Task<PagedResult<MaintenanceDto>> ListAsync(
+        string? status, Guid? assetId, PageQuery page, CancellationToken ct, bool mine = false)
     {
-        await guard.RequireAsync(ct);
+        var caller = await guard.RequireAsync(ct);
         var query = db.MaintenanceRecords.AsNoTracking();
+        if (mine)
+        {
+            query = query.Where(m => m.AssignedTo == caller.Id);
+        }
+
         if (assetId is { } id)
         {
             if (!await db.Assets.AnyAsync(a => a.Id == id, ct))

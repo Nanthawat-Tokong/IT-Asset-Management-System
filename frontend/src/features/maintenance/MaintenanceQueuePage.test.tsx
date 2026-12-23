@@ -7,15 +7,20 @@ import { MaintenanceQueuePage } from './MaintenanceQueuePage'
 
 const job: MaintenanceDto = {
   id: 'j1', assetId: 'a1', assetCode: 'IT-000001', assetName: 'HP ProDesk', kind: 'REPAIR', symptom: 'เปิดไม่ติด', status: 'OPEN',
-  reportedByName: 'สมชาย', assignedToName: null, vendorTicketNo: null, cost: null, resolution: null,
+  reportedByName: 'สมชาย', assignedToId: null, assignedToName: null, vendorTicketNo: null, cost: null, resolution: null,
   reportedAt: '2026-11-18T00:00:00Z', resolvedAt: null, warrantyEnd: '2099-01-01', serviceDeskPhone: '02-202-1133', contractNo: 'จพ.038/2568',
 }
 
-function render(item: MaintenanceDto, extra?: FetchHandler) {
-  const fetchMock = mockFetch((path, init) => extra?.(path, init) ?? jsonResponse({ items: [item], page: 1, pageSize: 20, total: 1 }))
-  renderRoutes([{ path: '/maintenance', element: <MaintenanceQueuePage /> }], '/maintenance', fakeAuth('STAFF'))
+function render(item: MaintenanceDto, extra?: FetchHandler, path = '/maintenance') {
+  const fetchMock = mockFetch((url, init) => extra?.(url, init) ?? jsonResponse({ items: [item], page: 1, pageSize: 20, total: 1 }))
+  renderRoutes([{ path: '/maintenance', element: <MaintenanceQueuePage /> }], path, fakeAuth('STAFF'))
   return fetchMock
 }
+
+const assignees = [
+  { id: 's1', fullName: 'สมชาย ช่างไอที' },
+  { id: 's2', fullName: 'สมหญิง ช่างไอที' },
+]
 
 describe('MaintenanceQueuePage', () => {
   it('links the asset code to the asset page', async () => {
@@ -85,6 +90,54 @@ describe('MaintenanceQueuePage', () => {
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/resolve'))!
       expect(JSON.parse(String(call[1]?.body))).toEqual({ resolution: 'เปลี่ยนแรม', cost: 1500 })
+    })
+  })
+
+  describe('assigning a repair', () => {
+    it('shows who repairs each job', async () => {
+      render({ ...job, assignedToId: 's1', assignedToName: 'สมชาย ช่างไอที' })
+
+      expect(await screen.findByRole('columnheader', { name: 'ผู้ซ่อม' })).toBeInTheDocument()
+      expect(screen.getByText('สมชาย ช่างไอที')).toBeInTheDocument()
+    })
+
+    it('gives a job to a staff member chosen from the list', async () => {
+      const fetchMock = render({ ...job, assignedToId: 's1', assignedToName: 'สมชาย ช่างไอที' }, (path, init) => {
+        if (path === '/api/v1/maintenance/assignees') return jsonResponse(assignees)
+        if (path === '/api/v1/maintenance/j1/assign' && init.method === 'POST') return jsonResponse({ ...job, assignedToId: 's2' })
+        return undefined
+      })
+      const user = userEvent.setup()
+
+      await user.click(await screen.findByRole('button', { name: 'มอบหมาย' }))
+      const dialog = await screen.findByRole('dialog', { name: 'มอบหมายงานซ่อม' })
+      const select = within(dialog).getByLabelText(/ผู้ซ่อม/)
+      await waitFor(() => expect(select).toHaveValue('s1'))
+      await user.selectOptions(select, 's2')
+      await user.click(within(dialog).getByRole('button', { name: 'บันทึก' }))
+
+      await waitFor(() => {
+        const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/j1/assign'))
+        expect(JSON.parse(String(call?.[1]?.body))).toEqual({ assigneeId: 's2' })
+      })
+      expect(await screen.findByText('มอบหมายงานแล้ว')).toBeInTheDocument()
+    })
+
+    it('offers no assigning for a closed job', async () => {
+      render({ ...job, status: 'RESOLVED' })
+
+      await screen.findByRole('link', { name: 'IT-000001' })
+      expect(screen.queryByRole('button', { name: 'มอบหมาย' })).not.toBeInTheDocument()
+    })
+
+    it('"งานของฉัน" asks only for my jobs, and a link from a notification opens with it ticked', async () => {
+      const fetchMock = render(job, undefined, '/maintenance?mine=true')
+
+      expect(await screen.findByRole('checkbox', { name: 'งานของฉัน' })).toBeChecked()
+      await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('mine=true'))).toBe(true))
+
+      await userEvent.click(screen.getByRole('checkbox', { name: 'งานของฉัน' }))
+      await waitFor(() => expect(String(fetchMock.mock.calls.at(-1)?.[0])).not.toContain('mine'))
     })
   })
 })
