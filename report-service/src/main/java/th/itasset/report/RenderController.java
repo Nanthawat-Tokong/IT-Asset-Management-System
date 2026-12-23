@@ -6,10 +6,13 @@ import java.security.MessageDigest;
 import java.sql.Connection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.export.JRPdfExporter;
 import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
@@ -32,11 +35,18 @@ public class RenderController {
     private final ReportRegistry registry;
     private final ObjectProvider<DataSource> dataSource;
     private final String token;
+    // A filled report is held in memory until it is exported, so only a few are built at once.
+    // The API gives up after 30 seconds, so a request waits for a slot for less than that.
+    private final Semaphore renderSlots;
+    private final long queueWaitMs;
 
-    public RenderController(ReportRegistry registry, ObjectProvider<DataSource> dataSource, @Value("${report.token:}") String token) {
+    public RenderController(ReportRegistry registry, ObjectProvider<DataSource> dataSource, @Value("${report.token:}") String token,
+            @Value("${report.max-concurrent:2}") int maxConcurrent, @Value("${report.queue-wait-ms:20000}") long queueWaitMs) {
         this.registry = registry;
         this.dataSource = dataSource;
         this.token = token;
+        this.renderSlots = new Semaphore(maxConcurrent, true);
+        this.queueWaitMs = queueWaitMs;
     }
 
     @PostMapping("/render")
@@ -54,7 +64,18 @@ public class RenderController {
             return ResponseEntity.badRequest().build();
         }
 
-        Map<String, Object> params = new HashMap<>(request.params() == null ? Map.of() : request.params());
+        if (!renderSlots.tryAcquire(queueWaitMs, TimeUnit.MILLISECONDS)) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+        }
+        try {
+            return render(report, pdf, request.params());
+        } finally {
+            renderSlots.release();
+        }
+    }
+
+    private ResponseEntity<byte[]> render(JasperReport report, boolean pdf, Map<String, Object> requestParams) throws Exception {
+        Map<String, Object> params = new HashMap<>(requestParams == null ? Map.of() : requestParams);
         JasperPrint print;
         DataSource ds = dataSource.getIfAvailable();
         if (ds == null) {

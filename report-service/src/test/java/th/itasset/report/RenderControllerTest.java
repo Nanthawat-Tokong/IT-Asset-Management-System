@@ -56,6 +56,29 @@ class RenderControllerTest {
         }
     }
 
+    /**
+     * Thai tone marks above upper vowels ("เสื่อม", "นี้") overlapped when the PDF library placed glyphs one after
+     * another. Thai text now goes through the glyph renderer, which draws the shaped glyphs and keeps the real text
+     * as ActualText so it can still be copied and searched.
+     */
+    @Test
+    void thaiTextIsShapedAndKeepsItsRealTextForCopyAndSearch() throws Exception {
+        var context = net.sf.jasperreports.engine.DefaultJasperReportsContext.getInstance();
+        assertThat(context.getProperty("net.sf.jasperreports.export.pdf.glyph.renderer.blocks.thai")).isEqualTo("thai");
+
+        byte[] body = call("test-token", request("sample", "pdf")).getBody();
+        try (PDDocument doc = PDDocument.load(body)) {
+            var parser = new org.apache.pdfbox.pdfparser.PDFStreamParser(doc.getPage(0));
+            parser.parse();
+            var actualTexts = parser.getTokens().stream()
+                    .filter(t -> t instanceof org.apache.pdfbox.cos.COSDictionary)
+                    .map(t -> ((org.apache.pdfbox.cos.COSDictionary) t).getString(org.apache.pdfbox.cos.COSName.getPDFName("ActualText")))
+                    .filter(java.util.Objects::nonNull)
+                    .reduce("", String::concat);
+            assertThat(actualTexts).contains("ทะเบียนทรัพย์สิน");
+        }
+    }
+
     @Test
     void rendersAnXlsx() {
         var response = call("test-token", request("sample", "xlsx"));

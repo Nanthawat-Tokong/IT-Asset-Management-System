@@ -97,6 +97,15 @@ abstract class ReportDbTestBase {
         }
     }
 
+    /**
+     * Thai text with the marks above and below the line removed (and SARA AM as SARA AA). PDFs draw Thai through
+     * the glyph renderer, which keeps the real text as ActualText for copy and search; PDFBox's text extraction
+     * ignores ActualText and drops some marks, so tests compare Thai PDF text in this form.
+     */
+    static String withoutThaiMarks(String text) {
+        return text.replace('\u0E33', '\u0E32').replaceAll("[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]", "");
+    }
+
     String xlsxText(String report, Map<String, Object> params) throws Exception {
         var sb = new StringBuilder();
         var fmt = new DataFormatter();

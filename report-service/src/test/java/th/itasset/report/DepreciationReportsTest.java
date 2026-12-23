@@ -44,6 +44,26 @@ class DepreciationReportsTest extends ReportDbTestBase {
     }
 
     @Test
+    void summaryTitleNamesTheFiscalYearInBuddhistEra() throws Exception {
+        assertThat(withoutThaiMarks(pdfText("depreciation-summary", Map.of("fiscalYear", "2026"))))
+                .contains(withoutThaiMarks("ปีงบประมาณ พ.ศ. 2569"));
+    }
+
+    @Test
+    void summaryEndsWithTotalsOfEveryColumn() throws Exception {
+        String[] totals = new String[3];
+        try (var c = connection(); var s = c.createStatement(); var rs = s.executeQuery(
+                "SELECT to_char(sum(amount),'FM999,999,990.00'), to_char(sum(accumulated_end),'FM999,999,990.00'), to_char(sum(book_value_end),'FM999,999,990.00') FROM v_asset_depreciation WHERE fiscal_year = 2026")) {
+            rs.next();
+            for (int i = 0; i < 3; i++) totals[i] = rs.getString(i + 1);
+        }
+
+        String pdf = pdfText("depreciation-summary", Map.of("fiscalYear", "2026"));
+        assertThat(pdf).contains("รวม");
+        assertThat(pdf.substring(pdf.lastIndexOf("รวม"))).contains(totals);
+    }
+
+    @Test
     void summaryOfACategoryMatchesTheViewExactly() throws Exception {
         String expected;
         try (var c = connection(); var s = c.createStatement(); var rs = s.executeQuery("SELECT to_char(sum(v.amount),'FM999,999,990.00') FROM v_asset_depreciation v JOIN assets a ON a.id = v.asset_id WHERE v.fiscal_year = 2027 AND a.category_id = '"+CAT+"'::uuid")) {

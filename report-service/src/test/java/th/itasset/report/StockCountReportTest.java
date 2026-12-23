@@ -36,11 +36,23 @@ class StockCountReportTest extends ReportDbTestBase {
 
     @Test
     void summarisesEveryResultAndListsOnlyTheMissingAndMisplacedAssets() throws Exception {
+        String text = withoutThaiMarks(pdfText("stock-count-result", Map.of("stockCountId", COUNT)));
+
+        assertThat(text).contains(
+                withoutThaiMarks("ตรวจนับประจำปี 2569"), "พบ 2", withoutThaiMarks("ผิดที่ 1"), withoutThaiMarks("ไม่พบ 1"));
+        assertThat(text).contains("IT-000002", "IT-000003", withoutThaiMarks("ห้องประชุม"))
+                .doesNotContain("IT-000001").doesNotContain("IT-000004");
+    }
+
+    @Test
+    void misplacedAssetsComeBeforeMissingOnesAsInTheSummaryLine() throws Exception {
+        exec("UPDATE stock_count_items SET result = 'MISSING' WHERE asset_id = ?::uuid", A2);
+        exec("UPDATE stock_count_items SET result = 'MISPLACED', found_location_id = ?::uuid WHERE asset_id = ?::uuid", LOC2, A3);
+        exec("UPDATE assets SET asset_code = 'IT-000009' WHERE id = ?::uuid", A3);
+
         String text = pdfText("stock-count-result", Map.of("stockCountId", COUNT));
 
-        assertThat(text).contains("ตรวจนับประจำปี 2569", "พบ 2", "ผิดที่ 1", "ไม่พบ 1");
-        assertThat(text).contains("IT-000002", "IT-000003", "ห้องประชุม")
-                .doesNotContain("IT-000001").doesNotContain("IT-000004");
+        assertThat(text.indexOf("IT-000009")).isLessThan(text.indexOf("IT-000002"));
     }
 
     @Test

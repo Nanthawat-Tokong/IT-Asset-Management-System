@@ -15,6 +15,7 @@ RUN useradd --system --no-create-home reports
 WORKDIR /app
 COPY --from=build /build/target/report-service-*.jar app.jar
 USER reports
-ENV JAVA_TOOL_OPTIONS="-Djava.awt.headless=true"
+# The heap may use three quarters of the memory the container is given (the JVM default is a quarter).
+ENV JAVA_TOOL_OPTIONS="-Djava.awt.headless=true -XX:MaxRAMPercentage=75"
 # No EXPOSE and no published port: only the API, on the Docker network, can reach this service.
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
