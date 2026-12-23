@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -73,5 +73,52 @@ describe('ConfirmDialog while busy', () => {
     await userEvent.keyboard('{Escape}')
 
     expect(onCancel).not.toHaveBeenCalled()
+  })
+
+  describe('a dialog opened from inside another', () => {
+    function Nested() {
+      const [outer, setOuter] = useState(true)
+      const [inner, setInner] = useState(false)
+      return outer ? (
+        <Modal title="แก้ไขสัญญา" onClose={() => setOuter(false)}>
+          <button type="button">บันทึก</button>
+          <button type="button" onClick={() => setInner(true)}>
+            ลบไฟล์
+          </button>
+          {inner && (
+            <Modal title="ยืนยันการลบ" onClose={() => setInner(false)}>
+              <button type="button">ตกลง</button>
+              <button type="button">ยกเลิก</button>
+            </Modal>
+          )}
+        </Modal>
+      ) : null
+    }
+
+    it('Escape closes only the top one', async () => {
+      const user = userEvent.setup()
+      render(<Nested />)
+      await user.click(screen.getByRole('button', { name: 'ลบไฟล์' }))
+
+      await user.keyboard('{Escape}')
+      expect(screen.queryByRole('dialog', { name: 'ยืนยันการลบ' })).not.toBeInTheDocument()
+      expect(screen.getByRole('dialog', { name: 'แก้ไขสัญญา' })).toBeInTheDocument()
+
+      await user.keyboard('{Escape}')
+      expect(screen.queryByRole('dialog', { name: 'แก้ไขสัญญา' })).not.toBeInTheDocument()
+    })
+
+    it('Tab goes round the top one only', async () => {
+      const user = userEvent.setup()
+      render(<Nested />)
+      await user.click(screen.getByRole('button', { name: 'ลบไฟล์' }))
+      const inner = screen.getByRole('dialog', { name: 'ยืนยันการลบ' })
+      within(inner).getByRole('button', { name: 'ยกเลิก' }).focus()
+
+      await user.tab()
+      expect(within(inner).getByRole('button', { name: 'ปิด' })).toHaveFocus()
+      await user.tab({ shift: true })
+      expect(within(inner).getByRole('button', { name: 'ยกเลิก' })).toHaveFocus()
+    })
   })
 })

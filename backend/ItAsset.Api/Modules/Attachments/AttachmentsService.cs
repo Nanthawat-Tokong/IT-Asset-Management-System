@@ -13,7 +13,7 @@ public sealed class AttachmentsService(AppDbContext db, StaffGuard guard)
     public const long MaxFileBytes = 10 * 1024 * 1024;
     public const int MaxPerAsset = 50;
 
-    private const string UnsupportedType = "รองรับเฉพาะรูปภาพ (JPG, PNG, WEBP) และไฟล์ PDF";
+    internal const string UnsupportedType = "รองรับเฉพาะรูปภาพ (JPG, PNG, WEBP) และไฟล์ PDF";
 
     public async Task<IReadOnlyList<AttachmentDto>> ListAsync(Guid assetId, CancellationToken ct)
     {
@@ -107,7 +107,8 @@ public sealed class AttachmentsService(AppDbContext db, StaffGuard guard)
         _ => null,
     };
 
-    private static string CleanName(string? name, string contentType)
+    /// <summary>The client's file name made safe to store and to offer on download; also used for contract files.</summary>
+    internal static string CleanName(string? name, string contentType)
     {
         // Both separators: a name from Windows arrives with backslashes even on a Linux server.
         var baseName = (name ?? "").Replace('\\', '/').Split('/').Last().Trim();

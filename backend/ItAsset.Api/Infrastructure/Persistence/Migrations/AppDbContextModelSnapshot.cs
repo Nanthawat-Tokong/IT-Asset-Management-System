@@ -866,6 +866,74 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("contracts", (string)null);
                 });
 
+            modelBuilder.Entity("ItAsset.Api.Modules.MasterData.Contracts.ContractAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<Guid>("ContractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contract_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("file_name");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_contract_attachments");
+
+                    b.HasIndex("ContractId")
+                        .HasDatabaseName("ix_contract_attachments_contract_id");
+
+                    b.ToTable("contract_attachments", (string)null);
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.MasterData.Contracts.ContractAttachmentContent", b =>
+                {
+                    b.Property<Guid>("AttachmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("attachment_id");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("data");
+
+                    b.HasKey("AttachmentId")
+                        .HasName("pk_contract_attachment_contents");
+
+                    b.ToTable("contract_attachment_contents", (string)null);
+                });
+
             modelBuilder.Entity("ItAsset.Api.Modules.MasterData.Departments.Department", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1637,6 +1705,26 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_contracts_vendors_vendor_id");
 
                     b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.MasterData.Contracts.ContractAttachment", b =>
+                {
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Contracts.Contract", null)
+                        .WithMany()
+                        .HasForeignKey("ContractId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_contract_attachments_contracts_contract_id");
+                });
+
+            modelBuilder.Entity("ItAsset.Api.Modules.MasterData.Contracts.ContractAttachmentContent", b =>
+                {
+                    b.HasOne("ItAsset.Api.Modules.MasterData.Contracts.ContractAttachment", null)
+                        .WithOne()
+                        .HasForeignKey("ItAsset.Api.Modules.MasterData.Contracts.ContractAttachmentContent", "AttachmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_contract_attachment_contents_contract_attachments_attachmen");
                 });
 
             modelBuilder.Entity("ItAsset.Api.Modules.Movements.AssetMovement", b =>

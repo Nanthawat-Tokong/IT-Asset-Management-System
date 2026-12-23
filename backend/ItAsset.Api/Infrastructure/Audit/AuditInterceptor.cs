@@ -19,8 +19,8 @@ public sealed class AuditInterceptor(TimeProvider timeProvider, ICurrentUser cur
     private static readonly HashSet<string> IgnoredProperties =
         ["FailedLoginCount", "LockedUntil", "UpdatedAt", "UpdatedBy", "RowVersion"];
 
-    // The bytes of a file are never copied into the audit log; its AssetAttachment row is audited.
-    private static readonly HashSet<Type> IgnoredEntities = [typeof(AuditLog), typeof(RefreshToken), typeof(AttachmentContent)];
+    // The bytes of a file are never copied into the audit log; its AssetAttachment or ContractAttachment row is audited.
+    private static readonly HashSet<Type> IgnoredEntities = [typeof(AuditLog), typeof(RefreshToken), typeof(AttachmentContent), typeof(Modules.MasterData.Contracts.ContractAttachmentContent)];
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {

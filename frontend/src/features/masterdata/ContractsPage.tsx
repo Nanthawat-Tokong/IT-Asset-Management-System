@@ -7,6 +7,7 @@ import { FormActions } from '../../components/FormActions'
 import { inputClass } from '../../components/styles'
 import { formatThaiDate } from '../../lib/dates'
 import { submitWithErrors } from '../../lib/forms'
+import { AttachmentsPanel } from '../attachments/AttachmentsPanel'
 import type { ContractDto, SaveContractRequest } from '../../types/api'
 import { CrudTablePage, type CrudFormProps } from './CrudTablePage'
 import { ALL_OPTIONS, contractHooks, vendorHooks } from './hooks'
@@ -66,6 +67,22 @@ function ContractForm({ initial, onSubmit, onCancel }: CrudFormProps<ContractDto
   )
 }
 
+/** The form, then the contract's files: they are saved straight away, apart from the form's บันทึก. */
+function ContractEditor(props: CrudFormProps<ContractDto, SaveContractRequest>) {
+  return (
+    <div className="space-y-6">
+      <ContractForm {...props} />
+      {props.initial ? (
+        <AttachmentsPanel contractId={props.initial.id} />
+      ) : (
+        <p className="rounded-lg bg-gray-100 px-4 py-3 text-sm text-gray-600">
+          ไฟล์สัญญา: บันทึกสัญญาก่อน แล้วกด "แก้ไข" เพื่อแนบไฟล์สัญญา (PDF หรือรูปภาพ)
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function ContractsPage() {
   const [vendorId, setVendorId] = useState('')
   const vendors = vendorHooks.useList(ALL_OPTIONS)
@@ -96,7 +113,7 @@ export function ContractsPage() {
         { header: 'วันเริ่ม', cell: (row) => formatThaiDate(row.startDate) },
         { header: 'วันสิ้นสุด', cell: (row) => formatThaiDate(row.endDate) },
       ]}
-      renderForm={(props) => <ContractForm {...props} />}
+      renderForm={(props) => <ContractEditor {...props} />}
     />
   )
 }

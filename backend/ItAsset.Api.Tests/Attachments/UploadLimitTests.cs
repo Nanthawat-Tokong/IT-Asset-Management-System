@@ -18,7 +18,8 @@ public class UploadLimitTests(ApiFactory factory)
     private const long FormOverhead = 64 * 1024;
 
     [Theory]
-    [InlineData("/attachments", AttachmentsService.MaxFileBytes)]
+    [InlineData("/assets/{assetId:guid}/attachments", AttachmentsService.MaxFileBytes)]
+    [InlineData("/contracts/{contractId:guid}/attachments", AttachmentsService.MaxFileBytes)]
     [InlineData("/assets/import", AssetImportService.MaxFileBytes)]
     public void An_upload_endpoint_refuses_a_body_much_larger_than_its_file_limit(string routeEnd, long maxFileBytes)
     {

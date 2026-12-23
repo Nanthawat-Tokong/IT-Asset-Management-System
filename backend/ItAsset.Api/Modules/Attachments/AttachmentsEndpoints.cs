@@ -56,7 +56,7 @@ public static class AttachmentsEndpoints
         return api;
     }
 
-    private static IResult Download(AttachmentFile file, HttpResponse response)
+    internal static IResult Download(AttachmentFile file, HttpResponse response)
     {
         // Never let a browser guess the type, and keep files out of shared caches.
         response.Headers.XContentTypeOptions = "nosniff";

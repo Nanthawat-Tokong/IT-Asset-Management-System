@@ -28,6 +28,7 @@ public static class ContractsEndpoints
         group.MapPost("/", CreateAsync).WithValidation<SaveContractRequest>();
         group.MapPut("/{id:guid}", UpdateAsync).WithValidation<SaveContractRequest>();
         group.MapDelete("/{id:guid}", DeleteAsync);
+        group.MapContractAttachments();
     }
 
     private static async Task<IResult> ListAsync(
@@ -75,8 +76,15 @@ public static class ContractsEndpoints
     private static async Task<IResult> DeleteAsync(Guid id, AppDbContext db, CancellationToken ct)
     {
         var contract = await db.Contracts.SingleOrDefaultAsync(c => c.Id == id, ct) ?? throw new NotFoundException();
+        // Its files go with it; each removed file row is audited (their bytes never are).
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var files = await db.ContractAttachments.Where(a => a.ContractId == id).ToListAsync(ct);
+        var fileIds = files.Select(f => f.Id).ToList();
+        await db.ContractAttachmentContents.Where(c => fileIds.Contains(c.AttachmentId)).ExecuteDeleteAsync(ct);
+        db.ContractAttachments.RemoveRange(files);
         db.Contracts.Remove(contract);
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
         return Results.NoContent();
     }
 

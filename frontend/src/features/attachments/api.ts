@@ -17,8 +17,9 @@ export function formatSize(bytes: number): string {
 
 export const ATTACHMENT_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf'
 
-/** Staff address by asset id; the holder's own view by asset code, like their asset page. */
-export function attachmentsPath(target: { assetId?: string; assetCode?: string }): string {
+/** Staff address by asset or contract id; the holder's own view by asset code, like their asset page. */
+export function attachmentsPath(target: { assetId?: string; assetCode?: string; contractId?: string }): string {
+  if (target.contractId) return `/contracts/${target.contractId}/attachments`
   return target.assetId
     ? `/assets/${target.assetId}/attachments`
     : `/me/assets/by-code/${encodeURIComponent(target.assetCode ?? '')}/attachments`

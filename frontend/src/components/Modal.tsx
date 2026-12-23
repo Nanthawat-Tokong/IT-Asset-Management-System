@@ -12,17 +12,27 @@ interface ModalProps {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+/** Open dialogs, oldest first. A dialog can open another (a confirm over a form): only the top one answers Escape. */
+const openDialogs: string[] = []
+
 export function Modal({ title, onClose, children, wide, busy }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    openDialogs.push(titleId)
+    return () => {
+      openDialogs.splice(openDialogs.lastIndexOf(titleId), 1)
+    }
+  }, [titleId])
+
+  useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !busy) onClose()
+      if (event.key === 'Escape' && !busy && openDialogs.at(-1) === titleId) onClose()
     }
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [onClose, busy])
+  }, [onClose, busy, titleId])
 
   // Focus goes into the dialog when it opens (unless a field already took it with autoFocus)
   // and back to whatever opened it when it closes.

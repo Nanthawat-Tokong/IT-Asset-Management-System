@@ -18,7 +18,25 @@ import {
   type AttachmentDto,
 } from './api'
 
-type AttachmentsPanelProps = { assetId: string; assetCode?: never; readOnly?: false } | { assetCode: string; assetId?: never; readOnly: true }
+type AttachmentsPanelProps =
+  | { assetId: string; assetCode?: never; contractId?: never; readOnly?: false }
+  | { assetCode: string; assetId?: never; contractId?: never; readOnly: true }
+  | { contractId: string; assetId?: never; assetCode?: never; readOnly?: false }
+
+const TEXT = {
+  asset: {
+    heading: 'รูปภาพและเอกสาร',
+    hint: 'เก็บรูปเครื่อง ใบเสร็จ ใบรับประกัน หรือคู่มือของทรัพย์สินชิ้นนี้',
+    none: 'ยังไม่มีรูปหรือเอกสารของทรัพย์สินชิ้นนี้',
+    from: 'ทรัพย์สินนี้',
+  },
+  contract: {
+    heading: 'ไฟล์สัญญา',
+    hint: 'เก็บสัญญาที่ลงนามแล้ว ภาคผนวก หรือเอกสารแนบของสัญญานี้',
+    none: 'ยังไม่มีไฟล์ของสัญญานี้',
+    from: 'สัญญานี้',
+  },
+}
 
 const isImage = (attachment: AttachmentDto) => attachment.contentType.startsWith('image/')
 
@@ -58,9 +76,10 @@ function ImagePreview({ path, attachment, onClose }: { path: string; attachment:
   )
 }
 
-/** Photos and documents of one asset. Staff upload and delete; the holder can only look and download. */
+/** Photos and documents of one asset or contract. Staff upload and delete; an asset's holder can only look and download. */
 export function AttachmentsPanel(props: AttachmentsPanelProps) {
   const path = attachmentsPath(props)
+  const text = props.contractId ? TEXT.contract : TEXT.asset
   const attachments = useAttachments(path)
   const upload = useUploadAttachment(path)
   const remove = useDeleteAttachment(path)
@@ -131,8 +150,8 @@ export function AttachmentsPanel(props: AttachmentsPanelProps) {
 
   return (
     <section className={cardClass}>
-      <h2 className="font-semibold">รูปภาพและเอกสาร</h2>
-      <p className="mb-3 text-sm text-slate-500">เก็บรูปเครื่อง ใบเสร็จ ใบรับประกัน หรือคู่มือของทรัพย์สินชิ้นนี้</p>
+      <h2 className="font-semibold">{text.heading}</h2>
+      <p className="mb-3 text-sm text-slate-500">{text.hint}</p>
 
       {!props.readOnly && (
         <label
@@ -176,7 +195,7 @@ export function AttachmentsPanel(props: AttachmentsPanelProps) {
 
       {attachments.isLoading && <Spinner />}
       {attachments.data?.length === 0 && (
-        <p className="text-sm text-slate-500">{props.readOnly ? 'ยังไม่มีรูปหรือเอกสารของทรัพย์สินชิ้นนี้' : 'ยังไม่มีไฟล์ เพิ่มได้จากปุ่มด้านบน'}</p>
+        <p className="text-sm text-slate-500">{props.readOnly ? text.none : 'ยังไม่มีไฟล์ เพิ่มได้จากปุ่มด้านบน'}</p>
       )}
       <ul className="divide-y divide-slate-100">
         {attachments.data?.map((attachment) => (
@@ -218,7 +237,7 @@ export function AttachmentsPanel(props: AttachmentsPanelProps) {
       {deleting && (
         <ConfirmDialog
           title="ลบไฟล์แนบ"
-          message={`ลบ ${deleting.fileName} ออกจากทรัพย์สินนี้?`}
+          message={`ลบ ${deleting.fileName} ออกจาก${text.from}?`}
           confirmLabel="ยืนยันการลบ"
           busy={remove.isPending}
           onConfirm={() => void confirmDelete()}
