@@ -63,6 +63,8 @@ services:
   # The API and the web app in Docker too, with the development sample data. Opt-in, so that
   # scripts/dev-up.ps1 (which runs them on this computer with hot reload) does not start a second copy:
   #   docker compose --profile app up -d --build      then open http://localhost:8080
+  # Other computers and phones on the same network open http://<this computer's IP>:8080. For QR labels that
+  # phones can open, set PUBLIC_URL=http://<IP>:8080 in a .env file next to this one.
   api:
     profiles: [app]
     build:
@@ -72,7 +74,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Default: Host=postgres;Port=5432;Database=itasset;Username=itasset;Password=itasset_dev
       ReportService__BaseUrl: http://report-service:8080
-      ReportService__QrBaseUrl: http://localhost:8080
+      ReportService__QrBaseUrl: ${PUBLIC_URL:-http://localhost:8080}
       Smtp__Host: mailhog
       Logging__LokiUrl: http://loki:3100
       Attachments__Root: /data/attachments
@@ -83,7 +85,8 @@ services:
       report-service:
         condition: service_started
 
-  # The same image as production (built React app + Caddy), on plain HTTP for this computer only.
+  # The same image as production (built React app + Caddy), on plain HTTP. The only service here that other
+  # machines can reach: the database and the tools above use development passwords and stay on 127.0.0.1.
   web:
     profiles: [app]
     build:
@@ -92,7 +95,7 @@ services:
     environment:
       SITE_ADDRESS: ":80"
     ports:
-      - "127.0.0.1:8080:80"
+      - "8080:80"
     depends_on:
       - api
 
