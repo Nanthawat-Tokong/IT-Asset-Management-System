@@ -75,7 +75,8 @@ bash verify.sh https://itasset.example.go.th '<ADMIN_INITIAL_PASSWORD>'
 ## 5. Backup และการกู้คืน
 
 - บริการ `backup` เขียนไฟล์ `deploy/backups/itasset-YYYYMMDD-HHMM.dump` วันละครั้ง ไฟล์เดียวมีทั้งข้อมูลและรูปภาพ/เอกสารที่แนบ (เก็บใน PostgreSQL) และลบไฟล์ที่เก่ากว่า `BACKUP_KEEP_DAYS` วัน
-- ควรคัดลอกโฟลเดอร์ `deploy/backups/` ไปเก็บนอกเซิร์ฟเวอร์ด้วย
+- ควรคัดลอกโฟลเดอร์ `deploy/backups/` ไปเก็บนอกเซิร์ฟเวอร์ด้วย ไฟล์สำรองเปิดอ่านได้เฉพาะ root (มีข้อมูลทั้งระบบ) จึงต้องใช้ `sudo` ตอนคัดลอก
+- ถ้าสำรองไม่สำเร็จ ไฟล์เก่าจะไม่ถูกลบ และ log ของบริการ `backup` จะขึ้น `BACKUP FAILED` ถ้าไม่มีไฟล์ใหม่เกิน 26 ชั่วโมง `docker compose ps` จะแสดงบริการ `backup` เป็น `unhealthy` ให้ดูสาเหตุด้วย `docker compose logs backup`
 - ไฟล์ backup ไม่มีกุญแจของ License Key ต้องเก็บ `deploy/.env` แยกไว้ด้วยเสมอ
 
 ทดลองกู้คืนลงฐานข้อมูลชั่วคราวเป็นระยะ เพื่อยืนยันว่าไฟล์ใช้ได้จริง (ไม่กระทบข้อมูลจริง):
@@ -88,9 +89,11 @@ docker compose exec -T backup sh -c 'createdb restore_check && pg_restore -d res
 
 ```bash
 docker compose stop api report-service
-docker compose exec -T backup pg_restore -d itasset --clean --if-exists --no-owner /backups/<ไฟล์>.dump
-docker compose start api report-service
+docker compose exec -T backup pg_restore -d itasset --clean --if-exists --no-owner --single-transaction --exit-on-error /backups/<ไฟล์>.dump \
+  && docker compose start api report-service
 ```
+
+`--single-transaction` ทำให้การกู้คืนสำเร็จทั้งหมดหรือไม่เปลี่ยนอะไรเลย ถ้ามี error ข้อมูลเดิมยังอยู่ครบ และ `&&` ทำให้ API จะเปิดก็ต่อเมื่อกู้คืนสำเร็จ ถ้าไม่สำเร็จให้อ่าน error แก้แล้วสั่งใหม่ (หรือสั่ง `docker compose start api report-service` เพื่อกลับไปใช้ข้อมูลเดิม)
 
 ถ้ากู้คืนจาก backup รุ่นเก่าที่มีไฟล์ `attachments-*.tar.gz` คู่กัน ให้แตกไฟล์แนบลงโฟลเดอร์เดิม แล้วเปิด API ใหม่ ระบบจะย้ายไฟล์เข้าฐานข้อมูลให้เอง:
 

@@ -143,6 +143,13 @@ services:
       TZ: Asia/Bangkok
     volumes:
       - ./backups:/backups
+    # "unhealthy" in `docker compose ps` when no dump has been written for 26 hours (backup.sh logs why).
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -name 'itasset-*.dump' -mmin -1560 | grep -q ."]
+      interval: 30m
+      timeout: 10s
+      start_period: 1h
+      retries: 1
     depends_on:
       postgres:
         condition: service_healthy
