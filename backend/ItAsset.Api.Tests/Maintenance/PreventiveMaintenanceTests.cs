@@ -60,6 +60,46 @@ public class PreventiveMaintenanceTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Keeps_the_date_the_job_was_done_not_the_date_it_was_typed_in()
+    {
+        var asset = await AssetWithIntervalAsync(6);
+        var client = await factory.CreateClientAsAsync(UserRole.Staff);
+        var performed = Today.AddDays(-20);
+
+        (await PreventiveAsync(client, asset.Id, performed)).StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var record = await factory.QueryAsync(db => db.MaintenanceRecords.AsNoTracking().Single());
+        DateOnly.FromDateTime(record.ResolvedAt!.Value.ToOffset(TimeSpan.FromHours(7)).DateTime).Should().Be(performed);
+        DateOnly.FromDateTime(record.ReportedAt.ToOffset(TimeSpan.FromHours(7)).DateTime).Should().Be(performed);
+    }
+
+    [Fact]
+    public async Task An_older_job_entered_late_does_not_move_the_schedule_backwards()
+    {
+        var asset = await AssetWithIntervalAsync(6);
+        var client = await factory.CreateClientAsAsync(UserRole.Staff);
+        var latest = Today.AddDays(-10);
+
+        (await PreventiveAsync(client, asset.Id, latest)).StatusCode.Should().Be(HttpStatusCode.Created);
+        (await PreventiveAsync(client, asset.Id, Today.AddDays(-400))).StatusCode.Should().Be(HttpStatusCode.Created);
+
+        (await StoredAsync(asset.Id)).NextMaintenanceDate.Should().Be(latest.AddMonths(6));
+        (await factory.QueryAsync(db => db.MaintenanceRecords.Count())).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task The_job_date_must_have_a_christian_year()
+    {
+        var asset = await AssetWithIntervalAsync(6);
+        var client = await factory.CreateClientAsAsync(UserRole.Staff);
+
+        var response = await PreventiveAsync(client, asset.Id, new DateOnly(1483, 1, 10));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).Errors!["performedOn"].Should().Equal(Messages.ChristianYearRequired);
+    }
+
+    [Fact]
     public async Task A_category_without_an_interval_sets_no_next_date()
     {
         var asset = await AssetWithIntervalAsync(null, a => a.NextMaintenanceDate = new DateOnly(2031, 1, 1));

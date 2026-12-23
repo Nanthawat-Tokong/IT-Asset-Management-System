@@ -118,16 +118,26 @@ public sealed class MaintenanceService(
             throw new DomainException(Messages.AssetDisposedLocked);
         }
 
+        // The record carries the day the job was done, not the day it was typed in. A past day is stored at noon
+        // Bangkok time, so it shows as that day wherever it is read.
+        var now = timeProvider.GetUtcNow();
+        var performedAt = request.PerformedOn == BangkokTime.Today(timeProvider)
+            ? now
+            : new DateTimeOffset(request.PerformedOn.ToDateTime(new TimeOnly(12, 0)), BangkokTime.Offset).ToUniversalTime();
+
+        // Only the most recent job sets the schedule: an older one entered late must not move it backwards.
+        var latestDone = await db.MaintenanceRecords.AsNoTracking()
+            .Where(r => r.AssetId == asset.Id && r.Kind == MaintenanceKind.Preventive && r.Status == MaintenanceStatus.Resolved)
+            .MaxAsync(r => r.ResolvedAt, ct);
         var intervalMonths = await db.AssetCategories.AsNoTracking()
             .Where(c => c.Id == asset.CategoryId)
             .Select(c => c.MaintenanceIntervalMonths)
             .SingleAsync(ct);
-        if (intervalMonths is > 0)
+        if (intervalMonths is > 0 && (latestDone is null || performedAt >= latestDone))
         {
             asset.NextMaintenanceDate = request.PerformedOn.AddMonths(intervalMonths.Value);
         }
 
-        var now = timeProvider.GetUtcNow();
         var record = new MaintenanceRecord
         {
             AssetId = asset.Id,
@@ -137,8 +147,8 @@ public sealed class MaintenanceService(
             ReportedBy = actor.Id,
             AssignedTo = actor.Id,
             Cost = request.Cost,
-            ReportedAt = now,
-            ResolvedAt = now,
+            ReportedAt = performedAt,
+            ResolvedAt = performedAt,
         };
         db.MaintenanceRecords.Add(record);
         await db.SaveChangesAsync(ct);

@@ -1,3 +1,4 @@
+using ItAsset.Api.Infrastructure.Time;
 using FluentValidation;
 
 namespace ItAsset.Api.Modules.Maintenance;
@@ -38,7 +39,7 @@ public sealed class RecordPreventiveRequestValidator : AbstractValidator<RecordP
     public RecordPreventiveRequestValidator()
     {
         RuleFor(x => x.AssetId).NotEmpty().WithMessage("กรุณาเลือกทรัพย์สิน");
-        RuleFor(x => x.PerformedOn).NotEmpty().WithMessage("กรุณาระบุวันที่ดำเนินการ");
+        RuleFor(x => x.PerformedOn).NotEmpty().WithMessage("กรุณาระบุวันที่ดำเนินการ").ChristianYear();
         RuleFor(x => x.Note).MaximumLength(MaintenanceRules.MaxTextLength);
         RuleFor(x => x.Cost)
             .GreaterThanOrEqualTo(0).WithMessage("ค่าใช้จ่ายต้องไม่ติดลบ")
