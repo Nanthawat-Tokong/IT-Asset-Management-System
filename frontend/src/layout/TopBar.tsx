@@ -52,10 +52,22 @@ function UserMenu() {
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-gray-200 bg-surface p-3 shadow-theme-xl">
-          <div className="border-b border-gray-200 px-2 pb-3 sm:hidden">
+          <div className="border-b border-gray-200 px-2 pb-3">
             <p className="truncate text-sm font-medium text-gray-800">{user.fullName}</p>
-            <p className="text-xs text-gray-500">{roleLabel[user.role]}</p>
+            <p className="truncate text-xs text-gray-500">{`${user.username} · ${roleLabel[user.role]}`}</p>
           </div>
+          {/* An organisation (AD) account changes its password at the organisation, not here. */}
+          {!user.isDirectoryAccount && (
+            <Link
+              to="/change-password"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            >
+              <Icon name="key" className="h-5 w-5 text-gray-500" />
+              เปลี่ยนรหัสผ่าน
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"

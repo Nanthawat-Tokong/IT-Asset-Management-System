@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { toast } from 'sonner'
 import { z } from 'zod'
 import { useAuth } from '../../auth/useAuth'
 import { Field } from '../../components/Field'
@@ -27,6 +28,7 @@ export function ChangePasswordPage() {
   const { user, changePassword, logout } = useAuth()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState<string | null>(null)
+  const home = user ? homePathFor(user.role) : '/'
   const {
     register,
     handleSubmit,
@@ -38,7 +40,8 @@ export function ChangePasswordPage() {
     setServerError(null)
     try {
       await changePassword(currentPassword, newPassword)
-      navigate(user ? homePathFor(user.role) : '/', { replace: true })
+      toast.success('เปลี่ยนรหัสผ่านแล้ว')
+      navigate(home, { replace: true })
     } catch (error) {
       const fields = error instanceof ApiError ? error.errors : undefined
       if (fields?.currentPassword) setError('currentPassword', { message: fields.currentPassword[0] })
@@ -46,6 +49,22 @@ export function ChangePasswordPage() {
       if (!fields) setServerError(error instanceof Error ? error.message : 'ไม่สามารถเปลี่ยนรหัสผ่านได้')
     }
   })
+
+  if (user?.isDirectoryAccount) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4 font-sans">
+        <div className="w-full max-w-sm space-y-4 rounded-lg bg-surface p-6 shadow">
+          <h1 className="text-lg font-semibold">เปลี่ยนรหัสผ่าน</h1>
+          <p className="text-sm text-gray-700">
+            ท่านเข้าสู่ระบบด้วยบัญชีขององค์กร รหัสผ่านจึงต้องเปลี่ยนที่ระบบบัญชีขององค์กร ไม่ใช่ในระบบนี้
+          </p>
+          <Link to={home} className={`${secondaryButton} w-full`}>
+            กลับหน้าหลัก
+          </Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4 font-sans">
@@ -72,9 +91,16 @@ export function ChangePasswordPage() {
           <button type="submit" className={`${primaryButton} flex-1`} disabled={isSubmitting}>
             บันทึก
           </button>
-          <button type="button" className={secondaryButton} onClick={() => void logout()}>
-            ออกจากระบบ
-          </button>
+          {/* A required change cannot be skipped, only left by signing out. */}
+          {user?.mustChangePassword ? (
+            <button type="button" className={secondaryButton} onClick={() => void logout()}>
+              ออกจากระบบ
+            </button>
+          ) : (
+            <button type="button" className={secondaryButton} onClick={() => navigate(home)}>
+              ยกเลิก
+            </button>
+          )}
         </div>
       </form>
     </div>

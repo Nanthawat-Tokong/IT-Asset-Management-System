@@ -6,6 +6,8 @@ export interface AuthUser {
   fullName: string
   role: Role
   mustChangePassword: boolean
+  /** Signs in with the organisation's directory (AD/LDAP): the password is changed there, not here. */
+  isDirectoryAccount: boolean
 }
 
 export interface AuthResponse {

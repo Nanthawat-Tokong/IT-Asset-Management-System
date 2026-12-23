@@ -36,7 +36,7 @@ export function mockFetch(handler: FetchHandler) {
 export function fakeAuth(role: Role = 'STAFF', overrides: Partial<AuthContextValue> = {}): AuthContextValue {
   return {
     status: 'authenticated',
-    user: { id: 'u1', username: 'tester', fullName: 'ผู้ทดสอบ', role, mustChangePassword: false },
+    user: { id: 'u1', username: 'tester', fullName: 'ผู้ทดสอบ', role, mustChangePassword: false, isDirectoryAccount: false },
     login: vi.fn(),
     logout: vi.fn(),
     changePassword: vi.fn(),

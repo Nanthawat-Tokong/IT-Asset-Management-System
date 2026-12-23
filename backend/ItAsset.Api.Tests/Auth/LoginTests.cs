@@ -34,6 +34,7 @@ public class LoginTests(ApiFactory factory) : IAsyncLifetime
         var body = await response.ReadJsonAsync<AuthResponse>();
         body.User.Id.Should().Be(user.Id);
         body.User.Role.Should().Be(UserRole.Admin);
+        body.User.IsDirectoryAccount.Should().BeFalse();
         body.AccessToken.Should().NotBeNullOrEmpty();
         body.ExpiresAt.Should().Be(factory.Clock.Now.AddMinutes(15));
 

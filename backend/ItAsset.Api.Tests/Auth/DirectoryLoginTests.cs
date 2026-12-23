@@ -85,6 +85,7 @@ public class DirectoryLoginTests(ApiFactory factory) : IAsyncLifetime
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
         ((bool)body["user"]!["mustChangePassword"]!).Should().BeFalse();
+        ((bool)body["user"]!["isDirectoryAccount"]!).Should().BeTrue();
         var user = await factory.QueryAsync(db => db.Users.Single(u => u.Username == "somchai"));
         user.Role.Should().Be(UserRole.Staff);
         user.AuthProvider.Should().Be(User.DirectoryProvider);
