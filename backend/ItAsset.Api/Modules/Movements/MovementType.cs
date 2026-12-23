@@ -7,4 +7,6 @@ public enum MovementType
     Transfer,
     LoanOut,
     LoanReturn,
+    /// <summary>A borrowed asset passed from one borrower to the next, who accepted it.</summary>
+    LoanHandover,
 }

@@ -114,7 +114,15 @@ export function LoanQueuePage() {
     { header: 'ประเภท', cell: (l) => l.categoryName },
     { header: 'วัตถุประสงค์', cell: (l) => l.purpose },
     { header: 'ช่วงเวลา', cell: (l) => `${formatThaiDate(l.startDate)} – ${formatThaiDate(l.dueDate)}` },
-    { header: 'สถานะ', cell: (l) => loanStatusLabel[l.status] },
+    {
+      header: 'สถานะ',
+      cell: (l) => (
+        <>
+          {loanStatusLabel[l.status]}
+          {l.handoverToName && <span className="block text-xs text-gray-500">รอส่งต่อให้ {l.handoverToName}</span>}
+        </>
+      ),
+    },
     // The loan carries only the code; /a/:code finds the asset and opens its page.
     { header: 'เครื่อง', cell: (l) => (l.assetCode ? <AssetCodeLink code={l.assetCode} to={`/a/${encodeURIComponent(l.assetCode)}`} /> : '-') },
     {

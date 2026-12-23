@@ -67,6 +67,12 @@ public class Phase2AuthorizationTests(ApiFactory factory) : IAsyncLifetime
         {
             ("POST", "/api/v1/loan-requests"),
             ("POST", $"/api/v1/loan-requests/{id}/cancel"),
+            ("GET", "/api/v1/loan-requests/handover-candidates"),
+            ("GET", "/api/v1/loan-requests/handovers/incoming"),
+            ("POST", $"/api/v1/loan-requests/{id}/handover"),
+            ("POST", $"/api/v1/loan-requests/{id}/handover/cancel"),
+            ("POST", $"/api/v1/loan-requests/{id}/handover/accept"),
+            ("POST", $"/api/v1/loan-requests/{id}/handover/decline"),
             ("POST", "/api/v1/maintenance"),
             ("GET", "/api/v1/me/requests"),
             ("GET", "/api/v1/me/maintenance"),
@@ -123,6 +129,7 @@ public class Phase2AuthorizationTests(ApiFactory factory) : IAsyncLifetime
     private static readonly object ValidBody = new
     {
         holderId = Guid.NewGuid(),
+        toUserId = Guid.NewGuid(),
         assetId = Guid.NewGuid(),
         toLocationId = Guid.NewGuid(),
         categoryId = Guid.NewGuid(),

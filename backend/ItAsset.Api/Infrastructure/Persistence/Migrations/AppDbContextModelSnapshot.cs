@@ -595,6 +595,23 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("due_date");
 
+                    b.Property<Guid?>("HandedOverFromId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("handed_over_from_id");
+
+                    b.Property<string>("HandoverNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("handover_note");
+
+                    b.Property<DateTimeOffset?>("HandoverOfferedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("handover_offered_at");
+
+                    b.Property<Guid?>("HandoverToId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("handover_to_id");
+
                     b.Property<string>("Purpose")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -638,6 +655,12 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DecidedBy")
                         .HasDatabaseName("ix_loan_requests_decided_by");
+
+                    b.HasIndex("HandedOverFromId")
+                        .HasDatabaseName("ix_loan_requests_handed_over_from_id");
+
+                    b.HasIndex("HandoverToId")
+                        .HasDatabaseName("ix_loan_requests_handover_to_id");
 
                     b.HasIndex("RequesterId")
                         .HasDatabaseName("ix_loan_requests_requester_id");
@@ -1656,6 +1679,18 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_loan_requests_users_decided_by");
 
+                    b.HasOne("ItAsset.Api.Modules.Loans.LoanRequest", null)
+                        .WithMany()
+                        .HasForeignKey("HandedOverFromId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_loan_requests_loan_requests_handed_over_from_id");
+
+                    b.HasOne("ItAsset.Api.Modules.Users.User", "HandoverTo")
+                        .WithMany()
+                        .HasForeignKey("HandoverToId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_loan_requests_users_handover_to_id");
+
                     b.HasOne("ItAsset.Api.Modules.Users.User", "Requester")
                         .WithMany()
                         .HasForeignKey("RequesterId")
@@ -1666,6 +1701,8 @@ namespace ItAsset.Api.Infrastructure.Persistence.Migrations
                     b.Navigation("Asset");
 
                     b.Navigation("Category");
+
+                    b.Navigation("HandoverTo");
 
                     b.Navigation("Requester");
                 });

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '../../lib/api'
-import type { LoanRequestDto, Paged } from '../../types/api'
+import type { HandoverCandidateDto, LoanHandoverOfferDto, LoanRequestDto, Paged } from '../../types/api'
 
 export interface MyMaintenanceDto {
   id: string
@@ -47,6 +47,44 @@ export function useCancelLoan() {
   return useMutation({
     mutationFn: (id: string) => apiFetch<LoanRequestDto>(`/loan-requests/${id}/cancel`, { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['loan-requests'] }),
+  })
+}
+
+/** People the borrower can hand a borrowed asset on to, found by name. */
+export function useHandoverCandidates(q: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['handover-candidates', q],
+    queryFn: ({ signal }) =>
+      apiFetch<HandoverCandidateDto[]>(`/loan-requests/handover-candidates?q=${encodeURIComponent(q)}`, { signal }),
+    enabled,
+  })
+}
+
+/** Assets someone else is offering the caller. */
+export function useIncomingHandovers() {
+  return useQuery({
+    queryKey: ['loan-requests', 'handovers', 'incoming'],
+    queryFn: ({ signal }) => apiFetch<LoanHandoverOfferDto[]>('/loan-requests/handovers/incoming', { signal }),
+  })
+}
+
+export function useOfferHandover() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ loanId, ...body }: { loanId: string; toUserId: string; note: string | null }) =>
+      apiFetch<LoanRequestDto>(`/loan-requests/${loanId}/handover`, { method: 'POST', json: body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['loan-requests'] }),
+  })
+}
+
+/** cancel: the borrower takes the offer back; accept / decline: the person offered it answers. */
+export function useAnswerHandover() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ loanId, action }: { loanId: string; action: 'cancel' | 'accept' | 'decline' }) =>
+      apiFetch<LoanRequestDto>(`/loan-requests/${loanId}/handover/${action}`, { method: 'POST' }),
+    // Accepting also changes the caller's assets: refresh everything on the page.
+    onSuccess: () => queryClient.invalidateQueries(),
   })
 }
 

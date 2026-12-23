@@ -8,7 +8,7 @@ import { LoanQueuePage } from './LoanQueuePage'
 const loan: LoanRequestDto = {
   id: 'r1', requesterName: 'สมหญิง ใจดี', categoryId: 'c1', categoryName: 'โน้ตบุ๊ก', assetCode: null, purpose: 'อบรม',
   startDate: '2026-12-01', dueDate: '2026-12-05', status: 'PENDING', decisionNote: null, decidedAt: null, returnedAt: null,
-  createdAt: '2026-11-18T00:00:00Z',
+  createdAt: '2026-11-18T00:00:00Z', handoverToName: null,
 }
 
 function render(items: LoanRequestDto[], extra?: FetchHandler) {

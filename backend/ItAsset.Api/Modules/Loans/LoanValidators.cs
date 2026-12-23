@@ -30,6 +30,15 @@ public sealed class RejectLoanRequestValidator : AbstractValidator<RejectLoanReq
         RuleFor(x => x.Note).NotEmpty().WithMessage("กรุณาระบุเหตุผล").MaximumLength(LoanRules.MaxNoteLength);
 }
 
+public sealed class StartHandoverRequestValidator : AbstractValidator<StartHandoverRequest>
+{
+    public StartHandoverRequestValidator()
+    {
+        RuleFor(x => x.ToUserId).NotEmpty().WithMessage("กรุณาเลือกผู้รับ");
+        RuleFor(x => x.Note).MaximumLength(LoanRules.MaxNoteLength);
+    }
+}
+
 public sealed class ReturnLoanRequestValidator : AbstractValidator<ReturnLoanRequest>
 {
     public ReturnLoanRequestValidator() => RuleFor(x => x.Note).MaximumLength(LoanRules.MaxNoteLength);

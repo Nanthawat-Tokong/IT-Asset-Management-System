@@ -7,4 +7,6 @@ public enum LoanStatus
     Rejected,
     Returned,
     Cancelled,
+    /// <summary>The borrower handed the asset on; the person who accepted it has a new loan (<see cref="LoanRequest.HandedOverFromId"/>).</summary>
+    HandedOver,
 }

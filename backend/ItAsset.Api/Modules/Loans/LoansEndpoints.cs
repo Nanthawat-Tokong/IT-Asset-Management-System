@@ -28,6 +28,26 @@ public static class LoansEndpoints
         group.MapPost("/{id:guid}/cancel", async (Guid id, LoansService loans, CancellationToken ct) =>
             Results.Ok(await loans.CancelAsync(id, ct)));
 
+        // Handing a borrowed asset on: the borrower offers, the named person accepts or declines.
+        group.MapGet("/handover-candidates", async (string? q, LoansService loans, CancellationToken ct) =>
+            Results.Ok(await loans.HandoverCandidatesAsync(q, ct)));
+
+        group.MapGet("/handovers/incoming", async (LoansService loans, CancellationToken ct) =>
+            Results.Ok(await loans.IncomingHandoversAsync(ct)));
+
+        group.MapPost("/{id:guid}/handover", async (Guid id, StartHandoverRequest request, LoansService loans, CancellationToken ct) =>
+                Results.Ok(await loans.OfferHandoverAsync(id, request, ct)))
+            .WithValidation<StartHandoverRequest>();
+
+        group.MapPost("/{id:guid}/handover/cancel", async (Guid id, LoansService loans, CancellationToken ct) =>
+            Results.Ok(await loans.CancelHandoverAsync(id, ct)));
+
+        group.MapPost("/{id:guid}/handover/accept", async (Guid id, LoansService loans, CancellationToken ct) =>
+            Results.Ok(await loans.AcceptHandoverAsync(id, ct)));
+
+        group.MapPost("/{id:guid}/handover/decline", async (Guid id, LoansService loans, CancellationToken ct) =>
+            Results.Ok(await loans.DeclineHandoverAsync(id, ct)));
+
         var staff = group.MapGroup("").RequireAuthorization(Policies.Staff);
 
         staff.MapGet("/", async ([AsParameters] LoanListQuery filter, [AsParameters] PageQuery page, LoansService loans, CancellationToken ct) =>

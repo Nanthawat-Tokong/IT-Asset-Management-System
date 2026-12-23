@@ -55,6 +55,7 @@ export const movementTypeLabel = {
   TRANSFER: 'โอนย้าย',
   LOAN_OUT: 'ให้ยืม',
   LOAN_RETURN: 'รับคืน',
+  LOAN_HANDOVER: 'ส่งต่อการยืม',
 } as const
 
 export const loanStatusLabel = {
@@ -63,6 +64,7 @@ export const loanStatusLabel = {
   REJECTED: 'ไม่อนุมัติ',
   RETURNED: 'คืนแล้ว',
   CANCELLED: 'ยกเลิก',
+  HANDED_OVER: 'ส่งต่อแล้ว',
 } as const
 
 export const maintenanceStatusLabel = {

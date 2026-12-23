@@ -8009,6 +8009,229 @@
           "protocolProfileBehavior": {
             "disableBodyPruning": true
           }
+        },
+        {
+          "id": "d92d57b3-4a31-4a58-a773-6e5ac6048d7f",
+          "name": "/api/v1/loan-requests/handover-candidates",
+          "request": {
+            "name": "/api/v1/loan-requests/handover-candidates",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests",
+                "handover-candidates"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "<string>",
+                  "disabled": false
+                }
+              ],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [],
+          "event": []
+        },
+        {
+          "id": "0d09c82d-d515-4f28-883d-62072a879df1",
+          "name": "/api/v1/loan-requests/handovers/incoming",
+          "request": {
+            "name": "/api/v1/loan-requests/handovers/incoming",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests",
+                "handovers",
+                "incoming"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET",
+            "body": {}
+          },
+          "response": [],
+          "event": []
+        },
+        {
+          "id": "2010b66f-f054-4d09-b147-d01d2710900f",
+          "name": "/api/v1/loan-requests/:id/handover",
+          "request": {
+            "name": "/api/v1/loan-requests/:id/handover",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests",
+                ":id",
+                "handover"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toUserId\": \"<uuid>\",\n  \"note\": \"<string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "response": [],
+          "event": []
+        },
+        {
+          "id": "434b1fa7-5b04-4d2a-8807-b4527121e703",
+          "name": "/api/v1/loan-requests/:id/handover/cancel",
+          "request": {
+            "name": "/api/v1/loan-requests/:id/handover/cancel",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests",
+                ":id",
+                "handover",
+                "cancel"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {}
+          },
+          "response": [],
+          "event": []
+        },
+        {
+          "id": "e4717017-6325-4bba-893f-8db658970369",
+          "name": "/api/v1/loan-requests/:id/handover/accept",
+          "request": {
+            "name": "/api/v1/loan-requests/:id/handover/accept",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests",
+                ":id",
+                "handover",
+                "accept"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {}
+          },
+          "response": [],
+          "event": []
+        },
+        {
+          "id": "9173bdc6-23d3-423e-be4d-729f62c8cf5b",
+          "name": "/api/v1/loan-requests/:id/handover/decline",
+          "request": {
+            "name": "/api/v1/loan-requests/:id/handover/decline",
+            "description": {},
+            "url": {
+              "path": [
+                "api",
+                "v1",
+                "loan-requests",
+                ":id",
+                "handover",
+                "decline"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<uuid>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {}
+          },
+          "response": [],
+          "event": []
         }
       ]
     },

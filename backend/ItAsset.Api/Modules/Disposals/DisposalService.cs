@@ -76,6 +76,7 @@ public sealed class DisposalService(AppDbContext db, StaffGuard guard, TimeProvi
         {
             loan.Status = LoanStatus.Cancelled;
             loan.DecisionNote = Messages.LoanClosedByDisposal;
+            loan.HandoverToId = null; // an offer to hand it on goes too
         }
 
         // A disposed asset cannot be counted: drop it from an open round unless it was already scanned.

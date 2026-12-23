@@ -30,6 +30,15 @@ public class LoanRequest : Entity
     public DateTimeOffset? DecidedAt { get; set; }
     public string? DecisionNote { get; set; }
     public DateTimeOffset? ReturnedAt { get; set; }
+
+    /// <summary>While the borrower offers the asset to someone else: who. Cleared when the offer is answered or withdrawn.</summary>
+    public Guid? HandoverToId { get; set; }
+    public User? HandoverTo { get; set; }
+    public string? HandoverNote { get; set; }
+    public DateTimeOffset? HandoverOfferedAt { get; set; }
+
+    /// <summary>On a loan that began by accepting a handover: the loan it came from.</summary>
+    public Guid? HandedOverFromId { get; set; }
 }
 
 public sealed class LoanRequestConfiguration : IEntityTypeConfiguration<LoanRequest>
@@ -44,5 +53,9 @@ public sealed class LoanRequestConfiguration : IEntityTypeConfiguration<LoanRequ
         builder.HasOne(l => l.Category).WithMany().HasForeignKey(l => l.CategoryId);
         builder.HasOne(l => l.Asset).WithMany().HasForeignKey(l => l.AssetId);
         builder.HasOne<User>().WithMany().HasForeignKey(l => l.DecidedBy);
+        builder.Property(l => l.HandoverNote).HasMaxLength(LoanRules.MaxNoteLength);
+        builder.HasOne(l => l.HandoverTo).WithMany().HasForeignKey(l => l.HandoverToId);
+        builder.HasIndex(l => l.HandoverToId);
+        builder.HasOne<LoanRequest>().WithMany().HasForeignKey(l => l.HandedOverFromId);
     }
 }

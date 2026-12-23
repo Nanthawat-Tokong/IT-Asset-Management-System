@@ -304,7 +304,7 @@ export interface ProblemDetails {
   code?: string
 }
 
-export type MovementType = 'ASSIGN' | 'UNASSIGN' | 'TRANSFER' | 'LOAN_OUT' | 'LOAN_RETURN'
+export type MovementType = 'ASSIGN' | 'UNASSIGN' | 'TRANSFER' | 'LOAN_OUT' | 'LOAN_RETURN' | 'LOAN_HANDOVER'
 
 export interface MovementDto {
   id: string
@@ -356,7 +356,7 @@ export interface BulkBody {
   holderId?: string
 }
 
-export type LoanStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED'
+export type LoanStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED' | 'HANDED_OVER'
 
 export interface LoanRequestDto {
   id: string
@@ -372,6 +372,25 @@ export interface LoanRequestDto {
   decidedAt: string | null
   returnedAt: string | null
   createdAt: string
+  /** While the borrower offers the asset to someone else: their name. */
+  handoverToName: string | null
+}
+
+/** Someone offers the caller an asset they borrowed. */
+export interface LoanHandoverOfferDto {
+  loanId: string
+  fromName: string
+  assetCode: string
+  categoryName: string
+  dueDate: string
+  note: string | null
+  offeredAt: string
+}
+
+export interface HandoverCandidateDto {
+  id: string
+  fullName: string
+  departmentName: string | null
 }
 
 export type MaintenanceStatus = 'OPEN' | 'IN_PROGRESS' | 'SENT_TO_VENDOR' | 'RESOLVED' | 'CANCELLED'
@@ -434,6 +453,7 @@ export type NotificationType =
   | 'REQUEST_DECIDED'
   | 'REPAIR_ASSIGNED'
   | 'REPAIR_RESOLVED'
+  | 'LOAN_HANDOVER'
 
 export interface NotificationDto {
   id: string
