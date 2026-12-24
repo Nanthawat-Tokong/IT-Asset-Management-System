@@ -167,6 +167,29 @@ describe('My assets: requests and repairs', () => {
       expect(sent(fetchMock, '/r5/handover')).toBeUndefined()
     })
 
+    it('a new search drops the person picked from the old list', async () => {
+      const user = userEvent.setup()
+      const fetchMock = render([out], (path) => {
+        if (!path.startsWith('/api/v1/loan-requests/handover-candidates')) return undefined
+        return decodeURIComponent(path).includes('q=สมหญิง')
+          ? jsonResponse([{ id: 'u2', fullName: 'สมหญิง ยืมต่อ', departmentName: null }])
+          : jsonResponse([{ id: 'u3', fullName: 'สมชาย ใจดี', departmentName: null }])
+      })
+
+      await user.click(await screen.findByRole('button', { name: 'ส่งต่อให้คนอื่น' }))
+      const dialog = screen.getByRole('dialog', { name: 'ส่งต่อ IT-000009' })
+      const search = within(dialog).getByRole('searchbox', { name: 'ค้นหาชื่อผู้รับ' })
+      await user.type(search, 'สมหญิง')
+      await user.click(await within(dialog).findByRole('radio', { name: /สมหญิง ยืมต่อ/ }))
+      await user.clear(search)
+      await user.type(search, 'สมชาย')
+      await within(dialog).findByRole('radio', { name: /สมชาย ใจดี/ })
+      await user.click(within(dialog).getByRole('button', { name: 'ส่งต่อ' }))
+
+      expect(await within(dialog).findByText('กรุณาเลือกผู้รับ')).toBeInTheDocument()
+      expect(sent(fetchMock, '/r5/handover')).toBeUndefined()
+    })
+
     it('while waiting, shows who it was offered to and lets the borrower take it back', async () => {
       const user = userEvent.setup()
       const fetchMock = render([{ ...out, handoverToName: 'สมหญิง ยืมต่อ' }], (path, init) =>

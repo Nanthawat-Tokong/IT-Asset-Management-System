@@ -152,7 +152,11 @@ export function HandoverDialog({ loanId, assetCode, onClose }: { loanId: string;
           className={inputClass}
           autoFocus
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            // A new search replaces the list: never send the offer to someone no longer on screen.
+            setToUserId('')
+          }}
         />
         <fieldset>
           <legend className="sr-only">ผู้รับ</legend>
